@@ -1,0 +1,225 @@
+import 'avatar.dart';
+
+/// Which language the learner is studying. Adding a language means adding a
+/// value here plus a content folder under `assets/content/<code>/`.
+enum LearningLanguage {
+  spanish('es', 'Spanish', 'es-ES', 'Spain'),
+  german('de', 'German', 'de-DE', 'Germany');
+
+  const LearningLanguage(this.code, this.englishName, this.bcp47, this.countryName);
+
+  /// Short code used for content folder names: `assets/content/es/...`
+  final String code;
+  final String englishName;
+
+  /// Locale tag handed to the TTS/STT providers.
+  final String bcp47;
+  final String countryName;
+
+  /// Key used by the flag and map code, e.g. 'spain'.
+  String get countryId => countryName.toLowerCase();
+
+  static LearningLanguage fromCode(String code) =>
+      values.firstWhere((l) => l.code == code, orElse: () => LearningLanguage.spanish);
+}
+
+/// The learner's level, set by the placement exam and used to pace
+/// conversations. Follows the official six-band CEFR scale, plus one bucket
+/// below it: `beginner` is for someone who skips the exam outright and has
+/// never studied the language, which A1 (a real, if small, foothold) doesn't
+/// cover. `label` is what we show the user; `cefrHint` is the scale's own
+/// name for the band.
+enum ProficiencyLevel {
+  beginner('beginner', 'Beginner', 'below A1'),
+  a1('a1', 'A1', 'Breakthrough'),
+  a2('a2', 'A2', 'Waystage'),
+  b1('b1', 'B1', 'Threshold'),
+  b2('b2', 'B2', 'Vantage'),
+  c1('c1', 'C1', 'Advanced'),
+  c2('c2', 'C2', 'Mastery');
+
+  const ProficiencyLevel(this.id, this.label, this.cefrHint);
+
+  final String id;
+  final String label;
+  final String cefrHint;
+
+  /// Beginner and A1 both get the walked-through intro and the simplified
+  /// phrasing variant; A2 and above have already got the basics, per the
+  /// same forgiving cutoff the placement exam used to draw at a single line.
+  bool get isBeginnerPaced => this == beginner || this == a1;
+
+  /// Starting point for the speaking-speed setting — still just a default,
+  /// the learner can move the slider afterward. Beginners get a slow, clear
+  /// pace; C2 gets close to natural speed. Matches the slider's 0.25..0.7
+  /// range in settings_screen.dart.
+  double get defaultSpeechRate => switch (this) {
+        beginner => 0.30,
+        a1 => 0.35,
+        a2 => 0.40,
+        b1 => 0.45,
+        b2 => 0.50,
+        c1 => 0.60,
+        c2 => 0.70,
+      };
+
+  static ProficiencyLevel fromId(String? id) =>
+      values.firstWhere((l) => l.id == id, orElse: () => ProficiencyLevel.beginner);
+}
+
+/// Everything the learner can toggle. Text is off by default — the brief wants
+/// an audio-first app, with written support strictly opt-in.
+class AppSettings {
+  const AppSettings({
+    this.showSubtitles = false,
+    this.showMotherTongueClues = false,
+    this.speechRate = 0.45,
+    this.autoListen = true,
+  });
+
+  /// Captions in the target language.
+  final bool showSubtitles;
+
+  /// English glosses under the captions.
+  final bool showMotherTongueClues;
+
+  /// flutter_tts rate, 0..1. 0.45 is close to natural speed for es-ES.
+  final double speechRate;
+
+  /// Open the mic automatically once the avatar stops talking.
+  final bool autoListen;
+
+  AppSettings copyWith({
+    bool? showSubtitles,
+    bool? showMotherTongueClues,
+    double? speechRate,
+    bool? autoListen,
+  }) {
+    return AppSettings(
+      showSubtitles: showSubtitles ?? this.showSubtitles,
+      showMotherTongueClues: showMotherTongueClues ?? this.showMotherTongueClues,
+      speechRate: speechRate ?? this.speechRate,
+      autoListen: autoListen ?? this.autoListen,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'showSubtitles': showSubtitles,
+        'showMotherTongueClues': showMotherTongueClues,
+        'speechRate': speechRate,
+        'autoListen': autoListen,
+      };
+
+  factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
+        showSubtitles: j['showSubtitles'] as bool? ?? false,
+        showMotherTongueClues: j['showMotherTongueClues'] as bool? ?? false,
+        speechRate: (j['speechRate'] as num?)?.toDouble() ?? 0.45,
+        autoListen: j['autoListen'] as bool? ?? true,
+      );
+}
+
+/// How the account was created. Social values exist so the storage format
+/// doesn't change when the real providers get wired up.
+enum AuthProvider { email, google, apple }
+
+class UserProfile {
+  const UserProfile({
+    required this.id,
+    required this.email,
+    required this.displayName,
+    required this.provider,
+    required this.language,
+    required this.level,
+    required this.createdAt,
+    this.settings = const AppSettings(),
+    this.avatar = const AvatarConfig(),
+    this.placementTaken = false,
+    this.introCompleted = false,
+    this.avatarChosen = false,
+  });
+
+  final String id;
+  final String email;
+  final String displayName;
+  final AuthProvider provider;
+  final LearningLanguage language;
+  final ProficiencyLevel level;
+  final DateTime createdAt;
+  final AppSettings settings;
+
+  /// The character the player built. Applies everywhere they appear.
+  final AvatarConfig avatar;
+
+  /// True once the exam has been either completed or explicitly skipped, so
+  /// we don't ask twice.
+  final bool placementTaken;
+
+  /// True once the "hello / goodbye / name / age" opening conversation is done.
+  final bool introCompleted;
+
+  /// True once the player has been through the avatar creator.
+  final bool avatarChosen;
+
+  UserProfile copyWith({
+    String? displayName,
+    LearningLanguage? language,
+    ProficiencyLevel? level,
+    AppSettings? settings,
+    AvatarConfig? avatar,
+    bool? placementTaken,
+    bool? introCompleted,
+    bool? avatarChosen,
+  }) {
+    return UserProfile(
+      id: id,
+      email: email,
+      displayName: displayName ?? this.displayName,
+      provider: provider,
+      language: language ?? this.language,
+      level: level ?? this.level,
+      createdAt: createdAt,
+      settings: settings ?? this.settings,
+      avatar: avatar ?? this.avatar,
+      placementTaken: placementTaken ?? this.placementTaken,
+      introCompleted: introCompleted ?? this.introCompleted,
+      avatarChosen: avatarChosen ?? this.avatarChosen,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'email': email,
+        'displayName': displayName,
+        'provider': provider.name,
+        'language': language.code,
+        'level': level.id,
+        'createdAt': createdAt.toIso8601String(),
+        'settings': settings.toJson(),
+        'avatar': avatar.toJson(),
+        'placementTaken': placementTaken,
+        'introCompleted': introCompleted,
+        'avatarChosen': avatarChosen,
+      };
+
+  factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
+        id: j['id'] as String,
+        email: j['email'] as String,
+        displayName: j['displayName'] as String? ?? '',
+        provider: AuthProvider.values.firstWhere(
+          (p) => p.name == j['provider'],
+          orElse: () => AuthProvider.email,
+        ),
+        language: LearningLanguage.fromCode(j['language'] as String? ?? 'es'),
+        level: ProficiencyLevel.fromId(j['level'] as String?),
+        createdAt: DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
+        settings: AppSettings.fromJson(
+          (j['settings'] as Map?)?.cast<String, dynamic>() ?? const {},
+        ),
+        avatar: AvatarConfig.fromJson(
+          (j['avatar'] as Map?)?.cast<String, dynamic>() ?? const {},
+        ),
+        placementTaken: j['placementTaken'] as bool? ?? false,
+        introCompleted: j['introCompleted'] as bool? ?? false,
+        avatarChosen: j['avatarChosen'] as bool? ?? false,
+      );
+}

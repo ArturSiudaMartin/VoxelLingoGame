@@ -1,0 +1,166 @@
+{
+  "_comment": "Sport station. Teaches gustar, which English speakers reliably build backwards ('yo gusto'), so that's the slip it corrects.",
+  "id": "madrid_football",
+  "title": "At the Santiago Bernabéu",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "javi",
+        "simple": "¡Hola! Yo me llamo Javi.",
+        "standard": "¡Hola! Yo me llamo Javi. ¿Juegas al fútbol?",
+        "english": "Hello! My name is Javi. Do you play football?",
+        "cues": [
+          { "type": "nameBadge", "badgeText": "Javi" },
+          { "type": "icon", "icon": "football" }
+        ]
+      },
+      "autoAdvanceTo": "ask_likes"
+    },
+    {
+      "id": "ask_likes",
+      "line": {
+        "speaker": "javi",
+        "simple": "¿Te gusta el fútbol?",
+        "standard": "Dime, ¿te gusta el fútbol?",
+        "english": "Tell me, do you like football?",
+        "cues": [{ "type": "highlight", "word": "gusta" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "me gusta",
+          "accept": ["si me gusta", "me gusta el futbol", "si me gusta mucho"],
+          "requireAny": [["gusta", "si"]],
+          "next": "likes",
+          "slips": [
+            {
+              "id": "slip_yo_gusto",
+              "triggers": ["yo gusto", "me gusto"],
+              "correctedNodeId": "correct_me_gusta",
+              "targetWord": "gusta"
+            }
+          ]
+        },
+        {
+          "id": "r_no",
+          "accept": ["no me gusta", "no", "prefiero otro deporte"],
+          "requireAny": [["no", "prefiero"]],
+          "next": "no_likes"
+        }
+      ]
+    },
+    {
+      "id": "correct_me_gusta",
+      "line": {
+        "speaker": "javi",
+        "simple": "¡A mí también me gusta mucho!",
+        "standard": "¡Ah, te gusta! A mí también me gusta mucho.",
+        "english": "Ah, you like it! I like it a lot too.",
+        "emphasize": "gusta",
+        "cues": [{ "type": "highlight", "word": "gusta" }]
+      },
+      "autoAdvanceTo": "ask_team"
+    },
+    {
+      "id": "likes",
+      "line": {
+        "speaker": "javi",
+        "simple": "¡A mí también!",
+        "standard": "¡A mí también! Aquí en Madrid es una pasión.",
+        "english": "Me too! Here in Madrid it's a passion."
+      },
+      "autoAdvanceTo": "ask_team"
+    },
+    {
+      "id": "no_likes",
+      "line": {
+        "speaker": "javi",
+        "simple": "No pasa nada. ¿Y el baloncesto?",
+        "standard": "No pasa nada, hombre. Aquí también jugamos al baloncesto.",
+        "english": "No problem. We play basketball here too."
+      },
+      "autoAdvanceTo": "ask_team"
+    },
+    {
+      "id": "ask_team",
+      "line": {
+        "speaker": "javi",
+        "simple": "Yo juego los domingos. ¿Quieres jugar?",
+        "standard": "Nosotros jugamos aquí los domingos. ¿Quieres jugar con nosotros?",
+        "english": "We play here on Sundays. Do you want to play with us?",
+        "cues": [{ "type": "highlight", "word": "jugar" }]
+      },
+      "expected": [
+        {
+          "id": "r_play",
+          "teaches": "quiero jugar",
+          "accept": ["si quiero jugar", "si", "vale quiero jugar"],
+          "requireAny": [["si", "quiero", "vale", "jugar"]],
+          "next": "great"
+        },
+        {
+          "id": "r_watch",
+          "accept": ["prefiero mirar", "solo mirar", "no gracias"],
+          "requireAny": [["mirar", "ver", "no"]],
+          "next": "watch"
+        }
+      ]
+    },
+    {
+      "id": "great",
+      "line": {
+        "speaker": "javi",
+        "simple": "¡Estupendo! El domingo a las diez.",
+        "standard": "¡Estupendo! Te esperamos el domingo a las diez.",
+        "english": "Wonderful! We'll expect you on Sunday at ten.",
+        "cues": [{ "type": "icon", "icon": "clock" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "watch",
+      "line": {
+        "speaker": "javi",
+        "simple": "Vale, puedes mirar. Es gratis.",
+        "standard": "Vale, puedes venir a mirar. No cuesta nada.",
+        "english": "Fine, you can come and watch. It costs nothing."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "javi",
+        "simple": "¡Hasta el domingo! ¡Adiós!",
+        "standard": "¡Nos vemos el domingo entonces! ¡Adiós!",
+        "english": "See you Sunday then! Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "javi",
+        "simple": "¿Cómo? Otra vez.",
+        "standard": "¿Cómo dices? Repite, que aquí hay mucho ruido.",
+        "english": "What's that? Say it again, it's noisy here."
+      }
+    },
+    {
+      "id": "fb_team",
+      "keywords": ["equipo", "madrid", "barcelona"],
+      "line": {
+        "speaker": "javi",
+        "simple": "¿Tu equipo? ¡Yo soy del Madrid!",
+        "standard": "¿Y cuál es tu equipo? Yo soy del Madrid, claro.",
+        "english": "And which is your team? I'm a Madrid fan, of course."
+      }
+    }
+  ]
+}

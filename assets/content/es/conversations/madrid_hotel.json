@@ -1,0 +1,157 @@
+{
+  "id": "madrid_hotel",
+  "title": "Hotel on Gran Vía",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "marta",
+        "simple": "¡Hola! Yo me llamo Marta.",
+        "standard": "Buenas tardes, bienvenido. Yo me llamo Marta.",
+        "english": "Good afternoon, welcome. My name is Marta.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Marta" }]
+      },
+      "autoAdvanceTo": "ask_reservation"
+    },
+    {
+      "id": "ask_reservation",
+      "line": {
+        "speaker": "marta",
+        "simple": "¿Tienes una reserva?",
+        "standard": "¿Tiene usted una reserva con nosotros?",
+        "english": "Do you have a reservation?",
+        "cues": [{ "type": "highlight", "word": "reserva" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "tengo una reserva",
+          "accept": ["si tengo una reserva", "si", "tengo una reserva"],
+          "requireAny": [["si", "tengo", "reserva"]],
+          "next": "ask_name"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no tengo reserva", "no", "no tengo"],
+          "requireAny": [["no"]],
+          "next": "no_reservation"
+        }
+      ]
+    },
+    {
+      "id": "no_reservation",
+      "line": {
+        "speaker": "marta",
+        "simple": "No hay problema. Tengo una habitación.",
+        "standard": "No se preocupe, tenemos una habitación libre.",
+        "english": "Don't worry, we have a room free."
+      },
+      "autoAdvanceTo": "ask_name"
+    },
+    {
+      "id": "ask_name",
+      "line": {
+        "speaker": "marta",
+        "simple": "¿Cómo te llamas?",
+        "standard": "¿A nombre de quién, por favor?",
+        "english": "Under what name, please?",
+        "cues": [{ "type": "highlight", "word": "nombre" }]
+      },
+      "expected": [
+        {
+          "id": "r_name",
+          "teaches": "me llamo",
+          "accept": ["me llamo", "yo me llamo", "soy"],
+          "requireAny": [["llamo", "soy", "me"]],
+          "next": "room_key",
+          "slips": [
+            {
+              "id": "slip_mi_llamo",
+              "triggers": ["mi llamo"],
+              "correctedNodeId": "correct_me_llamo",
+              "targetWord": "me"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_me_llamo",
+      "line": {
+        "speaker": "marta",
+        "simple": "Perfecto. Yo me llamo Marta.",
+        "standard": "Perfecto, ya le encuentro. Yo me llamo Marta, por cierto.",
+        "english": "Perfect, I've found you. I'm called Marta, by the way.",
+        "emphasize": "me",
+        "cues": [{ "type": "highlight", "word": "me" }]
+      },
+      "autoAdvanceTo": "room_key"
+    },
+    {
+      "id": "room_key",
+      "line": {
+        "speaker": "marta",
+        "simple": "Aquí está la llave. Habitación doce.",
+        "standard": "Aquí tiene la llave. Es la habitación doce, segunda planta.",
+        "english": "Here is the key. Room twelve, second floor.",
+        "cues": [
+          { "type": "icon", "icon": "key" },
+          { "type": "highlight", "word": "llave" }
+        ]
+      },
+      "autoAdvanceTo": "ask_understood"
+    },
+    {
+      "id": "ask_understood",
+      "line": {
+        "speaker": "marta",
+        "simple": "¿Está bien?",
+        "standard": "¿Le parece bien?",
+        "english": "Is that alright?"
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "teaches": "gracias",
+          "accept": ["si gracias", "gracias", "muchas gracias", "perfecto gracias"],
+          "requireAny": [["gracias", "si", "vale", "perfecto"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "marta",
+        "simple": "De nada. ¡Hasta luego!",
+        "standard": "De nada, que descanse. ¡Hasta luego!",
+        "english": "You're welcome, rest well. See you later!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "marta",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Disculpe, ¿me lo repite por favor?",
+        "english": "Sorry, could you repeat that?"
+      }
+    },
+    {
+      "id": "fb_price",
+      "keywords": ["cuanto", "precio", "euros", "dinero"],
+      "line": {
+        "speaker": "marta",
+        "simple": "Son cincuenta euros la noche.",
+        "standard": "Son cincuenta euros por noche, desayuno incluido.",
+        "english": "It's fifty euros a night, breakfast included."
+      }
+    }
+  ]
+}

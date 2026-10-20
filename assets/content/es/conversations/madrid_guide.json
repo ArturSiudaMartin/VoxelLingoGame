@@ -1,0 +1,169 @@
+{
+  "id": "madrid_guide",
+  "title": "Puerta del Sol",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "andres",
+        "simple": "¡Hola! Yo me llamo Andrés.",
+        "standard": "¡Buenos días! Yo me llamo Andrés, soy guía.",
+        "english": "Good morning! My name is Andrés, I'm a guide.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Andrés" }]
+      },
+      "autoAdvanceTo": "ask_help"
+    },
+    {
+      "id": "ask_help",
+      "line": {
+        "speaker": "andres",
+        "simple": "¿Qué necesitas?",
+        "standard": "¿En qué puedo ayudarte hoy?",
+        "english": "What do you need?",
+        "cues": [{ "type": "icon", "icon": "map" }]
+      },
+      "expected": [
+        {
+          "id": "r_map",
+          "teaches": "quiero + un/una",
+          "accept": [
+            "quiero un mapa",
+            "un mapa por favor",
+            "necesito un mapa",
+            "quisiera un mapa"
+          ],
+          "requireAny": [["mapa", "plano"]],
+          "next": "give_map",
+          "slips": [
+            {
+              "id": "slip_no_article",
+              "triggers": ["quiero mapa", "necesito mapa"],
+              "correctedNodeId": "correct_article",
+              "targetWord": "un"
+            }
+          ]
+        },
+        {
+          "id": "r_museum",
+          "teaches": "dónde está",
+          "accept": [
+            "donde esta el museo",
+            "quiero ir al museo",
+            "el museo por favor"
+          ],
+          "requireAny": [["museo"]],
+          "next": "museum"
+        }
+      ]
+    },
+    {
+      "id": "give_map",
+      "line": {
+        "speaker": "andres",
+        "simple": "Aquí tienes un mapa.",
+        "standard": "Claro, aquí tienes un mapa de la ciudad.",
+        "english": "Of course, here is a map of the city.",
+        "cues": [
+          { "type": "highlight", "word": "mapa" },
+          { "type": "icon", "icon": "map" }
+        ]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "correct_article",
+      "line": {
+        "speaker": "andres",
+        "simple": "Claro, un mapa. Aquí tienes.",
+        "standard": "Claro que sí, un mapa. Aquí tienes.",
+        "english": "Of course, a map. Here you go.",
+        "emphasize": "un",
+        "cues": [
+          { "type": "highlight", "word": "un" },
+          { "type": "icon", "icon": "map" }
+        ]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "museum",
+      "line": {
+        "speaker": "andres",
+        "simple": "El museo está allí. Muy cerca.",
+        "standard": "El museo está allí, a cinco minutos andando.",
+        "english": "The museum is over there, five minutes on foot.",
+        "cues": [{ "type": "highlight", "word": "está" }]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "anything_else",
+      "line": {
+        "speaker": "andres",
+        "simple": "¿Algo más?",
+        "standard": "¿Necesitas alguna cosa más?",
+        "english": "Anything else?"
+      },
+      "expected": [
+        {
+          "id": "r_no_thanks",
+          "teaches": "no, gracias",
+          "accept": ["no gracias", "no", "nada mas gracias", "eso es todo"],
+          "requireAny": [["no", "nada", "gracias"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_yes",
+          "accept": ["si", "si por favor", "una cosa mas"],
+          "requireAny": [["si"]],
+          "next": "extra_tip"
+        }
+      ]
+    },
+    {
+      "id": "extra_tip",
+      "line": {
+        "speaker": "andres",
+        "simple": "El parque es bonito. Ve allí.",
+        "standard": "Te recomiendo el parque del Retiro, es precioso.",
+        "english": "I recommend the Retiro park, it's beautiful."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "andres",
+        "simple": "¡Muy bien! Adiós.",
+        "standard": "¡Perfecto! Que disfrutes de Madrid. ¡Adiós!",
+        "english": "Perfect! Enjoy Madrid. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "andres",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_hotel",
+      "keywords": ["hotel", "dormir", "habitacion"],
+      "line": {
+        "speaker": "andres",
+        "simple": "¿El hotel? Está allí, muy cerca.",
+        "standard": "¿Buscas un hotel? Hay uno aquí al lado, muy bueno.",
+        "english": "Looking for a hotel? There's a good one right next door.",
+        "cues": [{ "type": "icon", "icon": "hotel" }]
+      }
+    }
+  ]
+}

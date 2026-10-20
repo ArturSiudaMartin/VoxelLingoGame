@@ -1,0 +1,16 @@
+{
+  "_comment": "Conversation files to load. An app can't list an asset folder at runtime, so new files must be added here.",
+  "conversations": [
+    "intro_basics.json",
+    "madrid_guide.json",
+    "madrid_hotel.json",
+    "madrid_taxi.json",
+    "bcn_directions.json",
+    "bcn_hotel.json",
+    "valencia_market.json",
+    "valencia_order.json",
+    "valencia_paella.json",
+    "madrid_station.json",
+    "madrid_football.json"
+  ]
+}

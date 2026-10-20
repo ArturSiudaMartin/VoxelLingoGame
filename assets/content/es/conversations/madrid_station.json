@@ -1,0 +1,165 @@
+{
+  "_comment": "Arrival point. Ramón also runs departures, so this is the conversation you come back to when you want a different city.",
+  "id": "madrid_station",
+  "title": "Arriving at Atocha",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "ramon",
+        "simple": "¡Bienvenido a Madrid! Yo me llamo Ramón.",
+        "standard": "¡Bienvenido a Madrid! Yo me llamo Ramón, jefe de estación.",
+        "english": "Welcome to Madrid! My name is Ramón, the station master.",
+        "cues": [
+          { "type": "nameBadge", "badgeText": "Ramón" },
+          { "type": "icon", "icon": "map" }
+        ]
+      },
+      "autoAdvanceTo": "ask_first_time"
+    },
+    {
+      "id": "ask_first_time",
+      "line": {
+        "speaker": "ramon",
+        "simple": "¿Es tu primera vez aquí?",
+        "standard": "¿Es su primera vez en Madrid?",
+        "english": "Is this your first time in Madrid?",
+        "cues": [{ "type": "highlight", "word": "primera" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "sí / primera vez",
+          "accept": ["si", "si es mi primera vez", "si primera vez"],
+          "requireAny": [["si", "primera"]],
+          "next": "first_time"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no", "no es mi primera vez", "ya conozco madrid"],
+          "requireAny": [["no", "conozco", "otra"]],
+          "next": "welcome_back"
+        }
+      ]
+    },
+    {
+      "id": "first_time",
+      "line": {
+        "speaker": "ramon",
+        "simple": "¡Qué bien! Madrid es muy bonito.",
+        "standard": "¡Qué bien! Madrid le va a gustar mucho.",
+        "english": "How nice! You're going to like Madrid a lot."
+      },
+      "autoAdvanceTo": "ask_where_going"
+    },
+    {
+      "id": "welcome_back",
+      "line": {
+        "speaker": "ramon",
+        "simple": "¡Bienvenido otra vez!",
+        "standard": "¡Ah, entonces ya conoce la ciudad! Bienvenido otra vez.",
+        "english": "Ah, so you already know the city! Welcome back."
+      },
+      "autoAdvanceTo": "ask_where_going"
+    },
+    {
+      "id": "ask_where_going",
+      "line": {
+        "speaker": "ramon",
+        "simple": "¿A dónde vas ahora?",
+        "standard": "¿Y a dónde va usted ahora?",
+        "english": "And where are you going now?",
+        "cues": [{ "type": "highlight", "word": "dónde" }]
+      },
+      "expected": [
+        {
+          "id": "r_hotel",
+          "teaches": "voy a + lugar",
+          "accept": ["voy al hotel", "al hotel", "voy a un hotel"],
+          "requireAny": [["hotel"]],
+          "next": "directions",
+          "slips": [
+            {
+              "id": "slip_a_el",
+              "triggers": ["a el hotel"],
+              "correctedNodeId": "correct_al",
+              "targetWord": "al"
+            }
+          ]
+        },
+        {
+          "id": "r_city",
+          "accept": ["voy a la ciudad", "a ver la ciudad", "no se"],
+          "requireAny": [["ciudad", "ver", "se"]],
+          "next": "directions"
+        }
+      ]
+    },
+    {
+      "id": "correct_al",
+      "line": {
+        "speaker": "ramon",
+        "simple": "Al hotel, muy bien.",
+        "standard": "Al hotel, perfecto. Está muy cerca de aquí.",
+        "english": "To the hotel, perfect. It's very close to here.",
+        "emphasize": "Al",
+        "cues": [{ "type": "highlight", "word": "Al" }]
+      },
+      "autoAdvanceTo": "directions"
+    },
+    {
+      "id": "directions",
+      "line": {
+        "speaker": "ramon",
+        "simple": "Sigue el camino. Andrés está allí.",
+        "standard": "Siga el camino a la derecha. Andrés, el guía, está allí.",
+        "english": "Follow the path to the right. Andrés the guide is over there.",
+        "cues": [{ "type": "highlight", "word": "camino" }]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": ["gracias", "muchas gracias", "vale gracias"],
+          "requireAny": [["gracias", "vale"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "ramon",
+        "simple": "¡De nada! ¡Buen viaje!",
+        "standard": "De nada. Cuando quiera cambiar de ciudad, vuelva aquí. ¡Buen viaje!",
+        "english": "You're welcome. When you want to change city, come back here. Have a good trip!",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "ramon",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Disculpe, con el ruido de los trenes no le oigo. ¿Otra vez?",
+        "english": "Sorry, I can't hear you over the trains. Again?"
+      }
+    },
+    {
+      "id": "fb_train",
+      "keywords": ["tren", "billete", "hora"],
+      "line": {
+        "speaker": "ramon",
+        "simple": "Los trenes salen cada hora.",
+        "standard": "Los trenes salen cada hora, desde este andén.",
+        "english": "The trains leave every hour, from this platform.",
+        "cues": [{ "type": "icon", "icon": "clock" }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "id": "valencia_market",
+  "title": "Fruit stall",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "paco",
+        "simple": "¡Hola! Yo me llamo Paco.",
+        "standard": "¡Buenas! Paco, para servirle. Todo fresquísimo hoy.",
+        "english": "Hello! Paco, at your service. Everything's fresh today.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Paco" }]
+      },
+      "autoAdvanceTo": "ask_what"
+    },
+    {
+      "id": "ask_what",
+      "line": {
+        "speaker": "paco",
+        "simple": "¿Qué quieres?",
+        "standard": "¿Qué le pongo hoy?",
+        "english": "What can I get you?",
+        "cues": [{ "type": "icon", "icon": "bread" }]
+      },
+      "expected": [
+        {
+          "id": "r_oranges",
+          "teaches": "quiero + cantidad",
+          "accept": [
+            "quiero naranjas",
+            "un kilo de naranjas",
+            "quiero un kilo de naranjas",
+            "naranjas por favor"
+          ],
+          "requireAny": [["naranjas", "naranja"]],
+          "next": "ask_quantity"
+        },
+        {
+          "id": "r_bread",
+          "accept": ["quiero pan", "pan por favor", "un pan"],
+          "requireAny": [["pan"]],
+          "next": "bread"
+        }
+      ]
+    },
+    {
+      "id": "bread",
+      "line": {
+        "speaker": "paco",
+        "simple": "Pan no tengo. Naranjas sí.",
+        "standard": "Pan aquí no, hijo. Yo vendo fruta. ¿Naranjas?",
+        "english": "No bread here. I sell fruit. Oranges?",
+        "cues": [{ "type": "highlight", "word": "Naranjas" }]
+      },
+      "autoAdvanceTo": "ask_quantity"
+    },
+    {
+      "id": "ask_quantity",
+      "line": {
+        "speaker": "paco",
+        "simple": "¿Cuántos kilos?",
+        "standard": "Muy bien. ¿Cuántos kilos quiere?",
+        "english": "Very good. How many kilos do you want?",
+        "cues": [{ "type": "highlight", "word": "kilos" }]
+      },
+      "expected": [
+        {
+          "id": "r_quantity",
+          "teaches": "números + kilos",
+          "accept": ["un kilo", "dos kilos", "tres kilos", "medio kilo"],
+          "requireAny": [["kilo", "kilos", "uno", "dos", "tres"]],
+          "next": "price",
+          "slips": [
+            {
+              "id": "slip_uno_kilo",
+              "triggers": ["uno kilo"],
+              "correctedNodeId": "correct_un_kilo",
+              "targetWord": "un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "paco",
+        "simple": "Son dos euros.",
+        "standard": "Pues son dos euros con cincuenta. Una ganga.",
+        "english": "That's two euros fifty. A bargain."
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "correct_un_kilo",
+      "line": {
+        "speaker": "paco",
+        "simple": "Un kilo. Muy bien. Son dos euros.",
+        "standard": "Un kilo, marchando. Son dos euros con cincuenta.",
+        "english": "One kilo, coming up. That's two euros fifty.",
+        "emphasize": "Un",
+        "cues": [{ "type": "highlight", "word": "Un" }]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "ask_more",
+      "line": {
+        "speaker": "paco",
+        "simple": "¿Algo más?",
+        "standard": "¿Le pongo alguna cosita más?",
+        "english": "Anything else?"
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "nada mas gracias", "no", "eso es todo"],
+          "requireAny": [["no", "nada", "gracias", "todo"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "paco",
+        "simple": "¡Gracias! ¡Hasta luego!",
+        "standard": "¡Muchas gracias! Que aproveche. ¡Hasta luego!",
+        "english": "Thank you! Enjoy. See you later!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "paco",
+        "simple": "¿Cómo? Otra vez.",
+        "standard": "¿Cómo dice? Con el jaleo del mercado no oigo nada.",
+        "english": "What's that? I can't hear a thing with all this market noise."
+      }
+    },
+    {
+      "id": "fb_price",
+      "keywords": ["cuanto", "precio", "cuesta", "euros"],
+      "line": {
+        "speaker": "paco",
+        "simple": "Dos euros el kilo.",
+        "standard": "Dos euros con cincuenta el kilo, y son buenísimas.",
+        "english": "Two euros fifty a kilo, and they're excellent."
+      }
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "_comment": "Teaches estar for location — the ser/estar split, drilled by repetition rather than explained.",
+  "id": "bcn_directions",
+  "title": "Asking directions",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "andres",
+        "simple": "¡Hola otra vez! Soy Andrés.",
+        "standard": "¡Hombre, otra vez tú! Andrés, ¿te acuerdas?",
+        "english": "Hey, you again! Andrés, remember?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Andrés" }]
+      },
+      "autoAdvanceTo": "ask_lost"
+    },
+    {
+      "id": "ask_lost",
+      "line": {
+        "speaker": "andres",
+        "simple": "¿Estás perdido?",
+        "standard": "Parece que estás perdido. ¿Qué buscas?",
+        "english": "You look lost. What are you looking for?",
+        "cues": [{ "type": "highlight", "word": "perdido" }]
+      },
+      "expected": [
+        {
+          "id": "r_beach",
+          "teaches": "dónde está",
+          "accept": [
+            "donde esta la playa",
+            "busco la playa",
+            "quiero ir a la playa"
+          ],
+          "requireAny": [["playa", "mar"]],
+          "next": "beach",
+          "slips": [
+            {
+              "id": "slip_ser_estar",
+              "triggers": ["donde es la playa", "donde es"],
+              "correctedNodeId": "correct_esta",
+              "targetWord": "está"
+            }
+          ]
+        },
+        {
+          "id": "r_station",
+          "teaches": "dónde está",
+          "accept": ["donde esta el metro", "busco el metro", "la estacion"],
+          "requireAny": [["metro", "estacion"]],
+          "next": "metro"
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "line": {
+        "speaker": "andres",
+        "simple": "La playa está allí. Todo recto.",
+        "standard": "La playa está allí, todo recto y a la derecha.",
+        "english": "The beach is over there, straight on and to the right.",
+        "cues": [{ "type": "highlight", "word": "está" }]
+      },
+      "autoAdvanceTo": "ask_far"
+    },
+    {
+      "id": "correct_esta",
+      "line": {
+        "speaker": "andres",
+        "simple": "La playa está allí, muy cerca.",
+        "standard": "¡Ah, la playa! La playa está allí, muy cerca.",
+        "english": "Ah, the beach! The beach is over there, very close.",
+        "emphasize": "está",
+        "cues": [{ "type": "highlight", "word": "está" }]
+      },
+      "autoAdvanceTo": "ask_far"
+    },
+    {
+      "id": "metro",
+      "line": {
+        "speaker": "andres",
+        "simple": "El metro está a la izquierda.",
+        "standard": "El metro está a la izquierda, en la esquina.",
+        "english": "The metro is on the left, on the corner.",
+        "cues": [{ "type": "highlight", "word": "izquierda" }]
+      },
+      "autoAdvanceTo": "ask_far"
+    },
+    {
+      "id": "ask_far",
+      "line": {
+        "speaker": "andres",
+        "simple": "¿Vas andando?",
+        "standard": "¿Vas andando o coges el autobús?",
+        "english": "Are you walking, or taking the bus?"
+      },
+      "expected": [
+        {
+          "id": "r_walk",
+          "accept": ["voy andando", "andando", "a pie", "camino"],
+          "requireAny": [["andando", "pie", "camino", "andar"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_bus",
+          "accept": ["el autobus", "cojo el autobus", "en autobus"],
+          "requireAny": [["autobus", "bus"]],
+          "next": "bus_tip"
+        }
+      ]
+    },
+    {
+      "id": "bus_tip",
+      "line": {
+        "speaker": "andres",
+        "simple": "El autobús cuesta dos euros.",
+        "standard": "El billete de autobús cuesta dos euros con veinte.",
+        "english": "The bus ticket costs two euros twenty.",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "andres",
+        "simple": "¡Muy bien! ¡Hasta luego!",
+        "standard": "¡Estupendo! Que lo pases bien. ¡Hasta luego!",
+        "english": "Great! Have a good time. See you later!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "andres",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, con el ruido no te oigo. ¿Otra vez?",
+        "english": "Sorry, I can't hear you over the noise. Again?"
+      }
+    },
+    {
+      "id": "fb_food",
+      "keywords": ["comer", "restaurante", "hambre", "comida"],
+      "line": {
+        "speaker": "andres",
+        "simple": "¿Tienes hambre? Valencia es mejor.",
+        "standard": "¿Tienes hambre? Para comer bien, vete a Valencia.",
+        "english": "Hungry? For really good food, go to Valencia.",
+        "cues": [{ "type": "icon", "icon": "paella" }]
+      }
+    }
+  ]
+}

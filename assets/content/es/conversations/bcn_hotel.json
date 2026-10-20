@@ -1,0 +1,132 @@
+{
+  "id": "bcn_hotel",
+  "title": "Hotel breakfast",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "marta",
+        "simple": "¡Buenos días! Soy Marta.",
+        "standard": "¡Buenos días! Marta otra vez, ahora en Barcelona.",
+        "english": "Good morning! Marta again, in Barcelona now.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Marta" }]
+      },
+      "autoAdvanceTo": "ask_breakfast"
+    },
+    {
+      "id": "ask_breakfast",
+      "line": {
+        "speaker": "marta",
+        "simple": "¿Quieres desayunar?",
+        "standard": "¿Va a desayunar esta mañana?",
+        "english": "Are you having breakfast this morning?",
+        "cues": [{ "type": "icon", "icon": "coffee" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": ["si por favor", "si quiero desayunar", "si"],
+          "requireAny": [["si", "quiero", "claro"]],
+          "next": "ask_time"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no", "ahora no"],
+          "requireAny": [["no"]],
+          "next": "no_breakfast"
+        }
+      ]
+    },
+    {
+      "id": "no_breakfast",
+      "line": {
+        "speaker": "marta",
+        "simple": "Vale, no hay problema.",
+        "standard": "Muy bien, no hay problema. Si cambia de idea, avíseme.",
+        "english": "Fine, no problem. If you change your mind, let me know."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "ask_time",
+      "line": {
+        "speaker": "marta",
+        "simple": "El desayuno es a las ocho. ¿A qué hora vienes?",
+        "standard": "El desayuno es de ocho a diez. ¿A qué hora baja usted?",
+        "english": "Breakfast is from eight to ten. What time will you come down?",
+        "cues": [
+          { "type": "icon", "icon": "clock" },
+          { "type": "highlight", "word": "hora" }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_time",
+          "teaches": "a las + hora",
+          "accept": [
+            "a las ocho",
+            "a las nueve",
+            "a las nueve por favor",
+            "a las diez"
+          ],
+          "requireAny": [["ocho", "nueve", "diez", "las"]],
+          "next": "confirm_time",
+          "slips": [
+            {
+              "id": "slip_en_las",
+              "triggers": ["en ocho", "en las ocho", "en nueve"],
+              "correctedNodeId": "correct_a_las",
+              "targetWord": "a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "confirm_time",
+      "line": {
+        "speaker": "marta",
+        "simple": "Muy bien. Te espero.",
+        "standard": "Perfecto, la espero en el comedor.",
+        "english": "Perfect, I'll expect you in the dining room."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "correct_a_las",
+      "line": {
+        "speaker": "marta",
+        "simple": "Muy bien, a las nueve.",
+        "standard": "Muy bien, a las nueve entonces. La espero.",
+        "english": "Very good, at nine then. I'll expect you.",
+        "emphasize": "a",
+        "cues": [{ "type": "highlight", "word": "a" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "marta",
+        "simple": "¡Hasta luego!",
+        "standard": "Que tenga un buen día. ¡Hasta luego!",
+        "english": "Have a good day. See you later!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "marta",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Disculpe, ¿cómo dice?",
+        "english": "Sorry, what was that?"
+      }
+    }
+  ]
+}

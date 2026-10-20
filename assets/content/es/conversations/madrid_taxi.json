@@ -1,0 +1,142 @@
+{
+  "_comment": "Teaches the a + el -> al contraction, which English speakers reliably get wrong first time.",
+  "id": "madrid_taxi",
+  "title": "Taxi rank",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "tomas",
+        "simple": "¡Hola! Yo me llamo Tomás.",
+        "standard": "¡Buenas! Soy Tomás. Suba, por favor.",
+        "english": "Hi! I'm Tomás. Get in, please.",
+        "cues": [
+          { "type": "nameBadge", "badgeText": "Tomás" },
+          { "type": "icon", "icon": "taxi" }
+        ]
+      },
+      "autoAdvanceTo": "ask_where"
+    },
+    {
+      "id": "ask_where",
+      "line": {
+        "speaker": "tomas",
+        "simple": "¿A dónde vamos?",
+        "standard": "Muy bien, ¿a dónde vamos?",
+        "english": "Where are we going?",
+        "cues": [{ "type": "highlight", "word": "dónde" }]
+      },
+      "expected": [
+        {
+          "id": "r_hotel",
+          "teaches": "a + el = al",
+          "accept": ["al hotel", "vamos al hotel", "al hotel por favor"],
+          "requireAny": [["hotel"]],
+          "next": "confirm_hotel",
+          "slips": [
+            {
+              "id": "slip_a_el",
+              "triggers": ["a el hotel"],
+              "correctedNodeId": "correct_al",
+              "targetWord": "al"
+            }
+          ]
+        },
+        {
+          "id": "r_station",
+          "teaches": "a la estación",
+          "accept": ["a la estacion", "a la estacion por favor", "vamos a la estacion"],
+          "requireAny": [["estacion", "tren"]],
+          "next": "confirm_station"
+        }
+      ]
+    },
+    {
+      "id": "confirm_hotel",
+      "line": {
+        "speaker": "tomas",
+        "simple": "Al hotel. Muy bien.",
+        "standard": "Al hotel, perfecto. Son diez minutos.",
+        "english": "To the hotel, perfect. It's ten minutes.",
+        "cues": [{ "type": "highlight", "word": "hotel" }]
+      },
+      "autoAdvanceTo": "price"
+    },
+    {
+      "id": "correct_al",
+      "line": {
+        "speaker": "tomas",
+        "simple": "Al hotel. Muy bien, vamos.",
+        "standard": "Al hotel, muy bien. Vamos para allá.",
+        "english": "To the hotel, very good. Off we go.",
+        "emphasize": "Al",
+        "cues": [{ "type": "highlight", "word": "Al" }]
+      },
+      "autoAdvanceTo": "price"
+    },
+    {
+      "id": "confirm_station",
+      "line": {
+        "speaker": "tomas",
+        "simple": "A la estación. Muy bien.",
+        "standard": "A la estación, perfecto. Vamos.",
+        "english": "To the station, perfect. Let's go.",
+        "cues": [{ "type": "highlight", "word": "estación" }]
+      },
+      "autoAdvanceTo": "price"
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "tomas",
+        "simple": "Ya estamos. Son diez euros.",
+        "standard": "Ya hemos llegado. Son diez euros, por favor.",
+        "english": "We've arrived. That's ten euros, please.",
+        "cues": [{ "type": "highlight", "word": "diez" }]
+      },
+      "expected": [
+        {
+          "id": "r_pay",
+          "teaches": "aquí tiene / gracias",
+          "accept": ["aqui tiene", "gracias", "aqui tiene gracias", "vale gracias"],
+          "requireAny": [["gracias", "aqui", "vale", "toma"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "tomas",
+        "simple": "¡Gracias! ¡Adiós!",
+        "standard": "Muchas gracias, ¡buen viaje! ¡Adiós!",
+        "english": "Thank you very much, have a good trip! Bye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "tomas",
+        "simple": "¿Cómo? Otra vez, por favor.",
+        "standard": "¿Cómo dice? Repítamelo, por favor.",
+        "english": "Sorry? Say that again, please."
+      }
+    },
+    {
+      "id": "fb_slow",
+      "keywords": ["despacio", "lento", "no entiendo"],
+      "line": {
+        "speaker": "tomas",
+        "simple": "Vale, hablo despacio.",
+        "standard": "Vale, vale. Hablo más despacio.",
+        "english": "Alright, I'll speak more slowly."
+      }
+    }
+  ]
+}

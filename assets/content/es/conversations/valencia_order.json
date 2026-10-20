@@ -1,0 +1,202 @@
+{
+  "_comment": "The Food path's main conversation. Icon cues carry the meaning of café/agua/paella so no English is needed.",
+  "id": "valencia_order",
+  "title": "Ordering lunch",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "lucia",
+        "simple": "¡Hola! Yo me llamo Lucía.",
+        "standard": "¡Hola, buenas! Yo me llamo Lucía. Siéntese donde quiera.",
+        "english": "Hello! My name is Lucía. Sit wherever you like.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Lucía" }]
+      },
+      "autoAdvanceTo": "ask_drink"
+    },
+    {
+      "id": "ask_drink",
+      "line": {
+        "speaker": "lucia",
+        "simple": "¿Qué quieres beber?",
+        "standard": "¿Qué va a tomar de beber?",
+        "english": "What would you like to drink?",
+        "cues": [{ "type": "icon", "icon": "coffee" }]
+      },
+      "expected": [
+        {
+          "id": "r_coffee",
+          "teaches": "un café con leche",
+          "accept": [
+            "un cafe con leche",
+            "quiero un cafe",
+            "un cafe por favor",
+            "un cafe con leche por favor"
+          ],
+          "requireAny": [["cafe"]],
+          "next": "coffee_ok",
+          "slips": [
+            {
+              "id": "slip_no_article",
+              "triggers": ["quiero cafe", "cafe con leche por favor"],
+              "correctedNodeId": "correct_un_cafe",
+              "targetWord": "un"
+            }
+          ]
+        },
+        {
+          "id": "r_water",
+          "teaches": "agua",
+          "accept": ["agua por favor", "quiero agua", "una botella de agua"],
+          "requireAny": [["agua"]],
+          "next": "water_ok"
+        }
+      ]
+    },
+    {
+      "id": "coffee_ok",
+      "line": {
+        "speaker": "lucia",
+        "simple": "Un café. Muy bien.",
+        "standard": "Un café con leche, marchando.",
+        "english": "One coffee with milk, coming up.",
+        "cues": [
+          { "type": "highlight", "word": "café" },
+          { "type": "icon", "icon": "coffee" }
+        ]
+      },
+      "autoAdvanceTo": "ask_food"
+    },
+    {
+      "id": "correct_un_cafe",
+      "line": {
+        "speaker": "lucia",
+        "simple": "Un café con leche. Muy bien.",
+        "standard": "Perfecto, un café con leche. Marchando.",
+        "english": "Perfect, one coffee with milk. Coming up.",
+        "emphasize": "Un",
+        "cues": [
+          { "type": "highlight", "word": "Un" },
+          { "type": "icon", "icon": "coffee" }
+        ]
+      },
+      "autoAdvanceTo": "ask_food"
+    },
+    {
+      "id": "water_ok",
+      "line": {
+        "speaker": "lucia",
+        "simple": "Agua. Muy bien.",
+        "standard": "Una botella de agua, perfecto.",
+        "english": "A bottle of water, perfect.",
+        "cues": [
+          { "type": "highlight", "word": "agua" },
+          { "type": "icon", "icon": "water" }
+        ]
+      },
+      "autoAdvanceTo": "ask_food"
+    },
+    {
+      "id": "ask_food",
+      "line": {
+        "speaker": "lucia",
+        "simple": "¿Y para comer?",
+        "standard": "¿Y para comer, qué le apetece?",
+        "english": "And to eat, what do you fancy?",
+        "cues": [{ "type": "icon", "icon": "paella" }]
+      },
+      "expected": [
+        {
+          "id": "r_paella",
+          "teaches": "una paella",
+          "accept": ["una paella", "quiero una paella", "la paella por favor"],
+          "requireAny": [["paella", "arroz"]],
+          "next": "paella_ok"
+        },
+        {
+          "id": "r_bread",
+          "accept": ["pan", "un bocadillo", "quiero pan"],
+          "requireAny": [["pan", "bocadillo"]],
+          "next": "bread_ok"
+        }
+      ]
+    },
+    {
+      "id": "paella_ok",
+      "line": {
+        "speaker": "lucia",
+        "simple": "¡Una paella! Muy bien.",
+        "standard": "¡Una paella! Excelente elección, es la especialidad.",
+        "english": "A paella! Excellent choice, it's the speciality.",
+        "cues": [
+          { "type": "highlight", "word": "paella" },
+          { "type": "icon", "icon": "paella" }
+        ]
+      },
+      "autoAdvanceTo": "confirm"
+    },
+    {
+      "id": "bread_ok",
+      "line": {
+        "speaker": "lucia",
+        "simple": "Un bocadillo. Muy bien.",
+        "standard": "Un bocadillo entonces. Ahora mismo.",
+        "english": "A sandwich then. Right away.",
+        "cues": [{ "type": "icon", "icon": "bread" }]
+      },
+      "autoAdvanceTo": "confirm"
+    },
+    {
+      "id": "confirm",
+      "line": {
+        "speaker": "lucia",
+        "simple": "¿Está bien así?",
+        "standard": "¿Alguna cosa más o está bien así?",
+        "english": "Anything else, or is that everything?"
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": ["esta bien gracias", "nada mas gracias", "gracias", "no gracias"],
+          "requireAny": [["gracias", "nada", "bien", "no"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "lucia",
+        "simple": "¡Gracias! ¡Que aproveche!",
+        "standard": "¡Muchas gracias! Enseguida se lo traigo. ¡Que aproveche!",
+        "english": "Thank you! I'll bring it right over. Enjoy your meal!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "lucia",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdone, no la he oído bien. ¿Otra vez?",
+        "english": "Sorry, I didn't hear that. Once more?"
+      }
+    },
+    {
+      "id": "fb_recommend",
+      "keywords": ["no se", "que hay", "recomienda", "tipico"],
+      "line": {
+        "speaker": "lucia",
+        "simple": "La paella es muy buena aquí.",
+        "standard": "Le recomiendo la paella, es lo típico de Valencia.",
+        "english": "I recommend the paella, it's the local speciality.",
+        "cues": [{ "type": "icon", "icon": "paella" }]
+      }
+    }
+  ]
+}

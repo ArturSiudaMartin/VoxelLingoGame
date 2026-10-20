@@ -1,0 +1,52 @@
+{
+  "_comment": [
+    "Badges are the unlock currency. A badge is granted automatically once",
+    "every station in 'awardedFor' is complete, and it can open cities and",
+    "stations. Keeping the rules here means adding a path is a content edit,",
+    "not a code change."
+  ],
+  "badges": [
+    {
+      "id": "badge_first_words",
+      "name": "First Words",
+      "description": "Said hello, your name and your age out loud.",
+      "icon": "person",
+      "grantsCosmeticId": "cos_name_badge",
+      "awardedFor": ["intro_basics"]
+    },
+    {
+      "id": "badge_travel",
+      "name": "Travel Badge",
+      "description": "Handled a guide, a hotel and a taxi in Madrid.",
+      "icon": "suitcase",
+      "grantsCosmeticId": "cos_travel_cap",
+      "awardedFor": ["madrid_guide", "madrid_hotel", "madrid_taxi"],
+      "unlocksCities": ["barcelona", "valencia"]
+    },
+    {
+      "id": "badge_explorer",
+      "name": "Explorer Badge",
+      "description": "Found your way around Barcelona.",
+      "icon": "map",
+      "grantsCosmeticId": "cos_suitcase",
+      "awardedFor": ["bcn_directions", "bcn_hotel"]
+    },
+    {
+      "id": "badge_food",
+      "name": "Food Badge",
+      "description": "Shopped and ordered in Valencia.",
+      "icon": "bread",
+      "grantsCosmeticId": "cos_chef_hat",
+      "awardedFor": ["valencia_market", "valencia_order"],
+      "unlocksStations": ["valencia_paella"]
+    },
+    {
+      "id": "badge_paella",
+      "name": "Paella Badge",
+      "description": "Cooked a paella with Rosa, in Spanish.",
+      "icon": "paella",
+      "grantsCosmeticId": "cos_paella_pan",
+      "awardedFor": ["valencia_paella"]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "_comment": [
+    "Placement bank: ~10 questions, roughly 5-7 minutes.",
+    "Mixed formats per the brief — written multiple choice, listening",
+    "comprehension, and spoken answers judged by the same local fuzzy matcher",
+    "the conversations use.",
+    "Weights make harder items count for more, so a lucky guess on one easy",
+    "question can't push a true beginner into the A1+ track.",
+    "",
+    "Every item carries the CEFR 'level' it tests, matching the 'level' on",
+    "the course's conversations (intro/Atocha/Sol are A1, the rest of the",
+    "Travel and Food paths A2, the paella station B1). Placement is decided",
+    "band by band — pass 60% of a band's weight, and every band below it, to",
+    "start there — and capped at the highest band the course actually",
+    "teaches. See lib/services/placement_scorer.dart."
+  ],
+  "language": "es",
+  "questions": [
+    {
+      "id": "q1_greeting",
+      "type": "multipleChoice",
+      "level": "a1",
+      "weight": 1.0,
+      "prompt": "¿Cómo se dice \"good morning\"?",
+      "options": ["Buenos días", "Buenas noches", "Hasta luego", "Por favor"],
+      "correctIndex": 0
+    },
+    {
+      "id": "q2_listen_name",
+      "type": "listening",
+      "level": "a1",
+      "weight": 1.0,
+      "audioText": "Hola, me llamo Andrés.",
+      "promptEnglish": "What did you just hear?",
+      "options": [
+        "He said his name",
+        "He asked for the bill",
+        "He said goodbye",
+        "He asked the time"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q3_speak_name",
+      "type": "spoken",
+      "level": "a1",
+      "weight": 1.5,
+      "prompt": "¿Cómo te llamas?",
+      "promptEnglish": "Answer out loud: say your name in Spanish.",
+      "icon": "person",
+      "accept": ["me llamo", "yo me llamo", "soy"],
+      "requireAny": [["llamo", "soy"]]
+    },
+    {
+      "id": "q4_numbers",
+      "type": "listening",
+      "level": "a1",
+      "weight": 1.5,
+      "audioText": "Son doce euros con cincuenta.",
+      "promptEnglish": "How much is it?",
+      "options": ["12.50", "20.50", "2.15", "50.12"],
+      "correctIndex": 0
+    },
+    {
+      "id": "q5_ser_estar",
+      "type": "multipleChoice",
+      "level": "a2",
+      "weight": 2.0,
+      "prompt": "¿Dónde ___ la playa?",
+      "promptEnglish": "Choose the correct word.",
+      "options": ["está", "es", "son", "estar"],
+      "correctIndex": 0
+    },
+    {
+      "id": "q6_speak_order",
+      "type": "spoken",
+      "level": "a2",
+      "weight": 2.0,
+      "promptEnglish": "You are in a café. Order a coffee with milk, out loud.",
+      "icon": "coffee",
+      "accept": ["un cafe con leche por favor", "quiero un cafe con leche", "un cafe con leche"],
+      "requireAny": [["cafe"], ["leche", "por favor", "quiero"]]
+    },
+    {
+      "id": "q7_listen_directions",
+      "type": "listening",
+      "level": "a2",
+      "weight": 2.0,
+      "audioText": "El museo está a la izquierda, después de la plaza.",
+      "promptEnglish": "Where is the museum?",
+      "options": [
+        "On the left, after the square",
+        "On the right, before the square",
+        "Straight on, next to the station",
+        "Behind the hotel"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q8_article",
+      "type": "multipleChoice",
+      "level": "a1",
+      "weight": 1.5,
+      "prompt": "Quiero ___ mapa de la ciudad.",
+      "promptEnglish": "Choose the correct word.",
+      "options": ["un", "una", "el la", "unos"],
+      "correctIndex": 0
+    },
+    {
+      "id": "q9_speak_age",
+      "type": "spoken",
+      "level": "a1",
+      "weight": 1.5,
+      "prompt": "¿Cuántos años tienes?",
+      "promptEnglish": "Answer out loud: how old are you?",
+      "icon": "clock",
+      "accept": ["tengo años", "tengo veinte años", "tengo treinta años"],
+      "requireAny": [["tengo"]]
+    },
+    {
+      "id": "q10_past",
+      "type": "multipleChoice",
+      "level": "b1",
+      "weight": 2.0,
+      "prompt": "Ayer ___ a Valencia en tren.",
+      "promptEnglish": "Choose the correct word.",
+      "options": ["fui", "voy", "iré", "ir"],
+      "correctIndex": 0
+    }
+  ]
+}

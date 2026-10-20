@@ -1,0 +1,172 @@
+{
+  "_comment": "Badge-gated advanced content: only reachable once the Food Badge is earned. This is the pattern for path-specific deep content.",
+  "id": "valencia_paella",
+  "title": "Cooking paella",
+  "language": "es",
+  "level": "b1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "rosa",
+        "simple": "¡Hola! Yo me llamo Rosa. Vamos a cocinar.",
+        "standard": "¡Hola! Yo me llamo Rosa. Hoy cocinamos una paella de verdad.",
+        "english": "Hello! My name is Rosa. Today we cook a real paella.",
+        "cues": [
+          { "type": "nameBadge", "badgeText": "Rosa" },
+          { "type": "icon", "icon": "paella" }
+        ]
+      },
+      "autoAdvanceTo": "ask_ingredient"
+    },
+    {
+      "id": "ask_ingredient",
+      "line": {
+        "speaker": "rosa",
+        "simple": "¿Qué lleva la paella? Primero...",
+        "standard": "A ver, ¿qué lleva una buena paella? Lo primero de todo...",
+        "english": "So, what goes in a good paella? First of all...",
+        "cues": [{ "type": "highlight", "word": "lleva" }]
+      },
+      "expected": [
+        {
+          "id": "r_rice",
+          "teaches": "el arroz",
+          "accept": ["el arroz", "arroz", "lleva arroz"],
+          "requireAny": [["arroz"]],
+          "next": "rice_ok"
+        },
+        {
+          "id": "r_chicken",
+          "teaches": "el pollo",
+          "accept": ["el pollo", "pollo", "lleva pollo"],
+          "requireAny": [["pollo", "carne"]],
+          "next": "chicken_ok"
+        }
+      ]
+    },
+    {
+      "id": "rice_ok",
+      "line": {
+        "speaker": "rosa",
+        "simple": "¡Sí! El arroz. Muy bien.",
+        "standard": "¡Exacto! El arroz, lo más importante de todo.",
+        "english": "Exactly! The rice, the most important thing.",
+        "cues": [{ "type": "highlight", "word": "arroz" }]
+      },
+      "autoAdvanceTo": "ask_second"
+    },
+    {
+      "id": "chicken_ok",
+      "line": {
+        "speaker": "rosa",
+        "simple": "Sí, el pollo. Y el arroz también.",
+        "standard": "Sí, el pollo va dentro. Pero lo primero es el arroz.",
+        "english": "Yes, the chicken goes in. But first of all comes the rice.",
+        "cues": [{ "type": "highlight", "word": "arroz" }]
+      },
+      "autoAdvanceTo": "ask_second"
+    },
+    {
+      "id": "ask_second",
+      "line": {
+        "speaker": "rosa",
+        "simple": "¿Y el color amarillo? El azafrán.",
+        "standard": "¿Y de dónde viene el color amarillo? Del azafrán. Repite: azafrán.",
+        "english": "And where does the yellow colour come from? Saffron. Repeat: azafrán.",
+        "cues": [{ "type": "highlight", "word": "azafrán" }]
+      },
+      "expected": [
+        {
+          "id": "r_saffron",
+          "teaches": "el azafrán",
+          "accept": ["azafran", "el azafran", "lleva azafran"],
+          "requireAny": [["azafran", "amarillo"]],
+          "next": "saffron_ok"
+        }
+      ]
+    },
+    {
+      "id": "saffron_ok",
+      "line": {
+        "speaker": "rosa",
+        "simple": "¡Perfecto! El azafrán.",
+        "standard": "¡Perfecto! El azafrán le da el color y el sabor.",
+        "english": "Perfect! The saffron gives it the colour and the flavour.",
+        "cues": [{ "type": "highlight", "word": "azafrán" }]
+      },
+      "autoAdvanceTo": "ask_taste"
+    },
+    {
+      "id": "ask_taste",
+      "line": {
+        "speaker": "rosa",
+        "simple": "Prueba. ¿Está buena?",
+        "standard": "Venga, pruébala. ¿Qué tal está?",
+        "english": "Go on, try it. How is it?"
+      },
+      "expected": [
+        {
+          "id": "r_good",
+          "teaches": "está buena / está rica",
+          "accept": ["esta buena", "esta muy buena", "esta rica", "buenisima"],
+          "requireAny": [["buena", "rica", "buenisima", "bueno"]],
+          "next": "goodbye",
+          "slips": [
+            {
+              "id": "slip_es_buena",
+              "triggers": ["es buena", "es muy buena", "es rica"],
+              "correctedNodeId": "correct_esta_buena",
+              "targetWord": "está"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_esta_buena",
+      "line": {
+        "speaker": "rosa",
+        "simple": "¿Verdad que está buena?",
+        "standard": "¿A que está buena? ¡Está buenísima!",
+        "english": "It's good, isn't it? It's delicious!",
+        "emphasize": "está",
+        "cues": [{ "type": "highlight", "word": "está" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "rosa",
+        "simple": "¡Muy bien! Ya sabes cocinar paella.",
+        "standard": "¡Estupendo! Ya eres de Valencia. ¡Hasta pronto!",
+        "english": "Wonderful! You're a Valencian now. See you soon!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "rosa",
+        "simple": "Otra vez, despacio.",
+        "standard": "A ver, otra vez. Despacito, que no hay prisa.",
+        "english": "Let's try again. Slowly, there's no rush."
+      }
+    },
+    {
+      "id": "fb_dontknow",
+      "keywords": ["no se", "no lo se", "no entiendo", "ayuda"],
+      "line": {
+        "speaker": "rosa",
+        "simple": "Te ayudo. Escucha: el arroz.",
+        "standard": "Tranquila, te ayudo. Escucha bien: el arroz.",
+        "english": "Don't worry, I'll help. Listen carefully: the rice.",
+        "cues": [{ "type": "highlight", "word": "arroz" }]
+      }
+    }
+  ]
+}

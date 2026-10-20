@@ -1,0 +1,58 @@
+{
+  "_comment": [
+    "Wearables shown on the player character in the open world.",
+    "'sprite' must match a key in lib/art/voxel_characters.dart -> voxelCosmetics.",
+    "Add 'assetKey' to point at generated art instead of the painted version."
+  ],
+  "items": [
+    {
+      "id": "cos_name_badge",
+      "name": "Name Badge",
+      "slot": "chest",
+      "sprite": "name_badge",
+      "color": "#FFE44D"
+    },
+    {
+      "id": "cos_travel_cap",
+      "name": "Guide's Cap",
+      "slot": "head",
+      "sprite": "travel_cap",
+      "color": "#FFE44D"
+    },
+    {
+      "id": "cos_suitcase",
+      "name": "Suitcase",
+      "slot": "hand",
+      "sprite": "suitcase",
+      "color": "#FFE44D"
+    },
+    {
+      "id": "cos_chef_hat",
+      "name": "Chef's Hat",
+      "slot": "head",
+      "sprite": "chef_hat",
+      "color": "#FFFFFF"
+    },
+    {
+      "id": "cos_paella_pan",
+      "name": "Paella Pan",
+      "slot": "hand",
+      "sprite": "paella_pan",
+      "color": "#15161A"
+    },
+    {
+      "id": "cos_sun_hat",
+      "name": "Sun Hat",
+      "slot": "head",
+      "sprite": "sun_hat",
+      "color": "#FFE44D"
+    },
+    {
+      "id": "cos_scarf",
+      "name": "Grey Scarf",
+      "slot": "chest",
+      "sprite": "scarf",
+      "color": "#C2C5CB"
+    }
+  ]
+}

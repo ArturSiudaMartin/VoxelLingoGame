@@ -1,0 +1,33 @@
+name: voxel_lingo
+description: "Voxel-style speaking & listening language learning app."
+publish_to: 'none'
+
+# Recovered from the debug build on the phone (Flutter stable, Dart 3.12.2).
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  crypto: ^3.0.7
+  flutter_tts: ^4.2.5
+  provider: ^6.1.5+1
+  speech_to_text: ^7.4.0
+  sqflite: ^2.4.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/art/
+    - assets/content/common/
+    - assets/content/es/
+    - assets/content/es/conversations/

@@ -1,0 +1,1070 @@
+{
+  "_comment": [
+    "The Spanish world. Copy this file to another language folder, translate",
+    "the names, and you have a new country — no code changes.",
+    "Voices are given different pitch/rate per path so the learner can tell",
+    "characters apart by ear. 'sprite' keys map to lib/art/voxel_characters.dart;",
+    "'assetKey' can point at generated art in assets/art/ instead.",
+    "",
+    "City layouts follow the illustrated tourist maps in MapImages/. Each city",
+    "has: 'areas' (park / water / sand / plaza polygons painted on the ground),",
+    "'districts' (neighbourhood names lettered across the ground), 'paths'",
+    "(named streets), 'props' (buildings and furniture) and 'blockAngle' /",
+    "'blockJitter' (how the city-block fabric is drawn). Station positions and",
+    "the labelled landmarks are real map projections — see each city's",
+    "_comment_geo — and are not moved; the surroundings are built around them."
+  ],
+  "countryId": "spain",
+  "countryName": "Spain",
+  "language": "es",
+  "introConversation": "intro_basics",
+  "paths": [
+    {
+      "id": "travel",
+      "name": "Travel",
+      "icon": "suitcase",
+      "badge": "badge_travel"
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "icon": "paella",
+      "badge": "badge_food"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "sol",
+      "name": "Sol",
+      "sprite": "greeter_sol",
+      "accentHint": "Neutral",
+      "voice": {
+        "pitch": 1.15,
+        "rate": 0.36
+      }
+    },
+    {
+      "id": "andres",
+      "name": "Andrés",
+      "sprite": "guide_andres",
+      "accentHint": "Madrid",
+      "voice": {
+        "pitch": 0.92,
+        "rate": 0.45
+      }
+    },
+    {
+      "id": "marta",
+      "name": "Marta",
+      "sprite": "hotel_marta",
+      "accentHint": "Madrid",
+      "voice": {
+        "pitch": 1.22,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "tomas",
+      "name": "Tomás",
+      "sprite": "taxi_tomas",
+      "accentHint": "Madrid",
+      "voice": {
+        "pitch": 0.82,
+        "rate": 0.5
+      }
+    },
+    {
+      "id": "lucia",
+      "name": "Lucía",
+      "sprite": "waiter_lucia",
+      "accentHint": "Valencia",
+      "voice": {
+        "pitch": 1.1,
+        "rate": 0.42
+      }
+    },
+    {
+      "id": "paco",
+      "name": "Paco",
+      "sprite": "market_paco",
+      "accentHint": "Valencia",
+      "voice": {
+        "pitch": 0.88,
+        "rate": 0.48
+      }
+    },
+    {
+      "id": "rosa",
+      "name": "Rosa",
+      "sprite": "chef_rosa",
+      "accentHint": "Valencia",
+      "voice": {
+        "pitch": 1.04,
+        "rate": 0.4
+      }
+    },
+    {
+      "id": "javi",
+      "name": "Javi",
+      "sprite": "futbol_javi",
+      "accentHint": "Madrid",
+      "voice": {
+        "pitch": 1.0,
+        "rate": 0.5
+      }
+    },
+    {
+      "id": "ramon",
+      "name": "Ramón",
+      "sprite": "tren_ramon",
+      "accentHint": "Madrid",
+      "voice": {
+        "pitch": 0.86,
+        "rate": 0.42
+      }
+    }
+  ],
+  "cities": [
+    {
+      "id": "madrid",
+      "name": "Madrid",
+      "path": "travel",
+      "hub": true,
+      "theme": "plaza",
+      "mapX": 0.47,
+      "mapY": 0.47,
+      "_comment_geo": [
+        "Station and prop coordinates are a real equirectangular projection",
+        "of Atocha / Puerta del Sol / Gran Vía-Callao / Cibeles / Santiago",
+        "Bernabéu (lat/lon, cos-corrected for Madrid's latitude) into this",
+        "city's own 0..1 box, the same technique geography.dart uses for the",
+        "country map — so the relative distances and bearings between them",
+        "are the real ones: a short hop from Atocha to Sol, a longer walk up",
+        "Castellana to the stadium, matching the real ~5km. worldAspect is",
+        "the box's own real width:height ratio, not a hand guess.",
+        "",
+        "Layout after MapImages/Madrid.jpg: the Manzanares down the west",
+        "side with Casa de Campo beyond it, the Retiro east of the Prado,",
+        "Gran Vía cutting across from Plaza de España to Cibeles, the Paseo",
+        "del Prado / Castellana spine running north to the Bernabéu, and the",
+        "old-town streets radiating from Sol (blockJitter high). Landmarks",
+        "from the picture — the Almudena, the Prado, Puerta de Alcalá, El",
+        "Rastro, Las Ventas — are added at their projected positions; the",
+        "stations and the landmarks already here keep their coordinates."
+      ],
+      "stations": [
+        {
+          "id": "madrid_station",
+          "name": "Arriving at Atocha",
+          "npc": "ramon",
+          "conversation": "madrid_station",
+          "x": 0.2922,
+          "y": 0.8571,
+          "prop": "train_station"
+        },
+        {
+          "id": "madrid_guide",
+          "name": "Puerta del Sol",
+          "npc": "andres",
+          "conversation": "madrid_guide",
+          "x": 0.2113,
+          "y": 0.6989,
+          "prop": "kiosk",
+          "requiresStation": "madrid_station"
+        },
+        {
+          "id": "madrid_hotel",
+          "name": "Hotel on Gran Vía",
+          "npc": "marta",
+          "conversation": "madrid_hotel",
+          "x": 0.1995,
+          "y": 0.6513,
+          "prop": "hotel",
+          "requiresStation": "madrid_guide"
+        },
+        {
+          "id": "madrid_taxi",
+          "name": "Taxi rank",
+          "npc": "tomas",
+          "conversation": "madrid_taxi",
+          "x": 0.2729,
+          "y": 0.6544,
+          "prop": "taxi",
+          "requiresStation": "madrid_hotel"
+        },
+        {
+          "id": "madrid_football",
+          "name": "At the Santiago Bernabéu",
+          "npc": "javi",
+          "conversation": "madrid_football",
+          "x": 0.3047,
+          "y": 0.1429,
+          "prop": "stadium",
+          "requiresStation": "madrid_taxi"
+        }
+      ],
+      "worldAspect": 1.88,
+      "blockAngle": 0,
+      "blockJitter": 0.85,
+      "areas": [
+        {
+          "kind": "park",
+          "label": "Casa de Campo",
+          "points": [[0.0, 0.0], [0.03, 0.0], [0.035, 0.3], [0.04, 0.55], [0.045, 0.72], [0.07, 0.88], [0.105, 1.0], [0.0, 1.0]]
+        },
+        {
+          "kind": "water",
+          "label": "Río Manzanares",
+          "points": [[0.03, 0.0], [0.055, 0.0], [0.06, 0.3], [0.062, 0.55], [0.065, 0.7], [0.09, 0.86], [0.13, 1.0], [0.1, 1.0], [0.065, 0.88], [0.04, 0.72], [0.035, 0.55], [0.03, 0.3]]
+        },
+        {
+          "kind": "park",
+          "label": "Parque del Oeste",
+          "points": [[0.065, 0.4], [0.115, 0.42], [0.12, 0.56], [0.072, 0.55]]
+        },
+        {
+          "kind": "park",
+          "points": [[0.31, 0.665], [0.365, 0.655], [0.38, 0.73], [0.365, 0.835], [0.315, 0.835]]
+        },
+        {
+          "kind": "park",
+          "label": "Parque Juan Carlos I",
+          "points": [[0.74, 0.0], [0.86, 0.0], [0.88, 0.12], [0.76, 0.15]]
+        },
+        {
+          "kind": "plaza",
+          "points": [[0.195, 0.68], [0.228, 0.68], [0.228, 0.715], [0.195, 0.715]]
+        },
+        {
+          "kind": "plaza",
+          "points": [[0.11, 0.77], [0.15, 0.77], [0.15, 0.805], [0.11, 0.805]]
+        }
+      ],
+      "districts": [
+        { "name": "Malasaña", "x": 0.175, "y": 0.6 },
+        { "name": "Chueca", "x": 0.245, "y": 0.6 },
+        { "name": "Austrias", "x": 0.17, "y": 0.745 },
+        { "name": "La Latina", "x": 0.12, "y": 0.84 },
+        { "name": "Lavapiés", "x": 0.23, "y": 0.83 },
+        { "name": "Barrio de las Letras", "x": 0.228, "y": 0.775 },
+        { "name": "Salamanca", "x": 0.34, "y": 0.56 },
+        { "name": "Chamberí", "x": 0.22, "y": 0.45 },
+        { "name": "Chamartín", "x": 0.33, "y": 0.22 },
+        { "name": "Argüelles", "x": 0.11, "y": 0.5 },
+        { "name": "Ventas", "x": 0.46, "y": 0.58 },
+        { "name": "Ciudad Lineal", "x": 0.6, "y": 0.35 },
+        { "name": "San Blas", "x": 0.72, "y": 0.55 },
+        { "name": "Hortaleza", "x": 0.55, "y": 0.15 },
+        { "name": "Retiro", "x": 0.42, "y": 0.85 }
+      ],
+      "props": [
+        {
+          "sprite": "train_station",
+          "x": 0.2922,
+          "y": 0.79,
+          "scale": 1.0
+        },
+        {
+          "sprite": "train",
+          "x": 0.24,
+          "y": 0.84,
+          "scale": 0.7
+        },
+        {
+          "sprite": "kiosk",
+          "x": 0.2113,
+          "y": 0.63,
+          "scale": 0.55,
+          "label": "Puerta del Sol"
+        },
+        {
+          "sprite": "landmark_tower",
+          "x": 0.13,
+          "y": 0.79,
+          "scale": 0.55,
+          "label": "Plaza Mayor"
+        },
+        {
+          "sprite": "palace",
+          "x": 0.1,
+          "y": 0.66,
+          "scale": 0.6,
+          "label": "Palacio Real"
+        },
+        {
+          "sprite": "cathedral",
+          "x": 0.115,
+          "y": 0.735,
+          "scale": 0.7,
+          "label": "Catedral de la Almudena"
+        },
+        {
+          "sprite": "hotel",
+          "x": 0.1995,
+          "y": 0.56,
+          "scale": 0.9
+        },
+        {
+          "sprite": "fountain",
+          "x": 0.3,
+          "y": 0.6,
+          "scale": 0.6,
+          "label": "Fuente de Cibeles"
+        },
+        {
+          "sprite": "arch",
+          "x": 0.305,
+          "y": 0.675,
+          "scale": 0.6,
+          "label": "Puerta de Alcalá"
+        },
+        {
+          "sprite": "museum",
+          "x": 0.246,
+          "y": 0.75,
+          "scale": 0.7,
+          "label": "Museo del Prado"
+        },
+        {
+          "sprite": "taxi",
+          "x": 0.365,
+          "y": 0.7,
+          "scale": 0.55
+        },
+        {
+          "sprite": "tree",
+          "x": 0.34,
+          "y": 0.66,
+          "scale": 0.7,
+          "label": "Parque del Retiro"
+        },
+        {
+          "sprite": "tree",
+          "x": 0.37,
+          "y": 0.63,
+          "scale": 0.6
+        },
+        {
+          "sprite": "tree",
+          "x": 0.335,
+          "y": 0.79,
+          "scale": 0.7
+        },
+        {
+          "sprite": "stadium",
+          "x": 0.3047,
+          "y": 0.105,
+          "scale": 1.0,
+          "label": "Santiago Bernabéu"
+        },
+        {
+          "sprite": "goal",
+          "x": 0.26,
+          "y": 0.19,
+          "scale": 0.6
+        },
+        {
+          "sprite": "stadium_atletico",
+          "x": 0.8571,
+          "y": 0.4025,
+          "scale": 1.1,
+          "label": "Wanda Metropolitano"
+        },
+        {
+          "sprite": "bullring",
+          "x": 0.457,
+          "y": 0.466,
+          "scale": 0.8,
+          "label": "Las Ventas"
+        },
+        {
+          "sprite": "stall",
+          "x": 0.165,
+          "y": 0.85,
+          "scale": 0.6,
+          "label": "El Rastro"
+        },
+        {
+          "sprite": "tree",
+          "x": 0.2,
+          "y": 0.87,
+          "scale": 0.7
+        },
+        {
+          "sprite": "bench",
+          "x": 0.11,
+          "y": 0.87,
+          "scale": 0.6
+        },
+        {
+          "sprite": "lamp",
+          "x": 0.23,
+          "y": 0.9,
+          "scale": 0.6
+        },
+        {
+          "sprite": "tree",
+          "x": 0.31,
+          "y": 0.5,
+          "scale": 0.6
+        },
+        {
+          "sprite": "lamp",
+          "x": 0.315,
+          "y": 0.35,
+          "scale": 0.6
+        },
+        {
+          "sprite": "bench",
+          "x": 0.08,
+          "y": 0.62,
+          "scale": 0.6
+        },
+        {
+          "sprite": "tree",
+          "x": 0.09,
+          "y": 0.48,
+          "scale": 0.7
+        },
+        {
+          "sprite": "tree",
+          "x": 0.8,
+          "y": 0.09,
+          "scale": 0.8
+        }
+      ],
+      "paths": [
+        {
+          "name": "Gran Vía",
+          "points": [[0.15, 0.6], [0.1905, 0.648], [0.1995, 0.6513], [0.2729, 0.6544]]
+        },
+        {
+          "name": "Paseo del Prado",
+          "points": [[0.2922, 0.8571], [0.2815, 0.75], [0.2729, 0.6544]]
+        },
+        {
+          "name": "Paseo de la Castellana",
+          "points": [[0.2729, 0.6544], [0.286, 0.574], [0.2985, 0.4], [0.3047, 0.1429]]
+        },
+        {
+          "name": "Calle de Alcalá",
+          "points": [[0.2113, 0.6989], [0.2729, 0.6544], [0.305, 0.67], [0.36, 0.66]]
+        },
+        {
+          "name": "Calle Mayor",
+          "points": [[0.2113, 0.6989], [0.18, 0.715], [0.14, 0.7]]
+        },
+        {
+          "name": "Calle de Atocha",
+          "points": [[0.2113, 0.6989], [0.25, 0.78], [0.2922, 0.8571]]
+        },
+        {
+          "name": "Calle de Hortaleza",
+          "points": [[0.225, 0.66], [0.245, 0.55], [0.255, 0.42]]
+        },
+        {
+          "name": "Calle de Bailén",
+          "points": [[0.14, 0.6], [0.14, 0.7], [0.145, 0.78]]
+        },
+        {
+          "name": "Calle de la Princesa",
+          "points": [[0.15, 0.6], [0.11, 0.45]]
+        },
+        {
+          "name": "Calle de Toledo",
+          "points": [[0.18, 0.715], [0.165, 0.8], [0.155, 0.9]]
+        },
+        {
+          "name": "Avenida Luis Aragonés",
+          "points": [[0.3047, 0.1429], [0.8571, 0.4025]]
+        },
+        {
+          "name": "Calle de Alcalá",
+          "points": [[0.36, 0.66], [0.457, 0.5], [0.6, 0.35]]
+        }
+      ]
+    },
+    {
+      "id": "barcelona",
+      "name": "Barcelona",
+      "path": "travel",
+      "theme": "seafront",
+      "mapX": 0.79,
+      "mapY": 0.3,
+      "requiresBadge": "badge_travel",
+      "_comment_geo": [
+        "Same real-projection treatment as Madrid: Plaça Catalunya, Passeig",
+        "de Gràcia, Font de Canaletes/La Rambla, Sagrada Família, Park Güell",
+        "and Camp Nou, projected from their real lat/lon into this box.",
+        "",
+        "Layout after MapImages/Barcelona.jpg: the sea and Barceloneta beach",
+        "along the bottom-right, Montjuïc bottom-centre, Park Güell and the",
+        "Collserola hills across the top, the Eixample grid at 45° (blockAngle)",
+        "with the Diagonal and Gran Via cutting through it, and La Rambla /",
+        "Via Laietana dropping through the old town to the port. Landmarks",
+        "from the picture — the cathedral, the Boqueria, Arc de Triomf, the",
+        "Picasso museum, Estació de França, Sants, La Pedrera, Montjuïc's",
+        "castle — are added at their projected positions."
+      ],
+      "stations": [
+        {
+          "id": "bcn_directions",
+          "name": "Asking directions",
+          "npc": "andres",
+          "conversation": "bcn_directions",
+          "x": 0.6276,
+          "y": 0.6491,
+          "prop": "kiosk"
+        },
+        {
+          "id": "bcn_hotel",
+          "name": "Hotel breakfast",
+          "npc": "marta",
+          "conversation": "bcn_hotel",
+          "x": 0.5743,
+          "y": 0.5645,
+          "prop": "hotel"
+        }
+      ],
+      "worldAspect": 1.35,
+      "blockAngle": -45,
+      "blockJitter": 0.1,
+      "areas": [
+        {
+          "kind": "water",
+          "label": "Mar Mediterrani",
+          "points": [[0.62, 1.0], [0.7, 0.93], [0.76, 0.88], [0.8, 0.86], [0.85, 0.8], [0.9, 0.72], [0.95, 0.62], [1.0, 0.52], [1.0, 1.0]]
+        },
+        {
+          "kind": "sand",
+          "label": "Platja de la Barceloneta",
+          "points": [[0.78, 0.87], [0.8, 0.86], [0.85, 0.8], [0.9, 0.72], [0.95, 0.62], [1.0, 0.52], [1.0, 0.49], [0.94, 0.6], [0.89, 0.7], [0.84, 0.78], [0.79, 0.84]]
+        },
+        {
+          "kind": "park",
+          "label": "Montjuïc",
+          "points": [[0.4, 0.92], [0.55, 0.9], [0.62, 1.0], [0.38, 1.0]]
+        },
+        {
+          "kind": "park",
+          "points": [[0.37, 0.09], [0.5, 0.08], [0.54, 0.16], [0.48, 0.22], [0.38, 0.21]]
+        },
+        {
+          "kind": "park",
+          "label": "Parc del Guinardó",
+          "points": [[0.57, 0.05], [0.68, 0.04], [0.7, 0.14], [0.6, 0.16]]
+        },
+        {
+          "kind": "park",
+          "label": "Collserola",
+          "points": [[0.0, 0.0], [0.35, 0.0], [0.3, 0.1], [0.15, 0.2], [0.0, 0.28]]
+        },
+        {
+          "kind": "park",
+          "label": "Parc de la Ciutadella",
+          "points": [[0.77, 0.58], [0.84, 0.57], [0.85, 0.64], [0.78, 0.65]]
+        },
+        {
+          "kind": "plaza",
+          "points": [[0.612, 0.63], [0.645, 0.63], [0.645, 0.667], [0.612, 0.667]]
+        }
+      ],
+      "districts": [
+        { "name": "Eixample", "x": 0.45, "y": 0.6 },
+        { "name": "Gràcia", "x": 0.53, "y": 0.36 },
+        { "name": "Barri Gòtic", "x": 0.69, "y": 0.77 },
+        { "name": "El Raval", "x": 0.6, "y": 0.83 },
+        { "name": "Barceloneta", "x": 0.8, "y": 0.83 },
+        { "name": "Les Corts", "x": 0.18, "y": 0.62 },
+        { "name": "Sants", "x": 0.33, "y": 0.85 },
+        { "name": "Poblenou", "x": 0.86, "y": 0.5 },
+        { "name": "Horta", "x": 0.75, "y": 0.1 },
+        { "name": "Sarrià", "x": 0.2, "y": 0.35 },
+        { "name": "Sant Andreu", "x": 0.88, "y": 0.22 }
+      ],
+      "props": [
+        {
+          "sprite": "kiosk",
+          "x": 0.66,
+          "y": 0.62,
+          "scale": 0.6,
+          "label": "Plaça Catalunya"
+        },
+        {
+          "sprite": "fountain",
+          "x": 0.655,
+          "y": 0.74,
+          "scale": 0.6,
+          "label": "Font de Canaletes"
+        },
+        {
+          "sprite": "hotel",
+          "x": 0.5743,
+          "y": 0.5,
+          "scale": 1.0
+        },
+        {
+          "sprite": "landmark_tower",
+          "x": 0.6716,
+          "y": 0.3436,
+          "scale": 1.4,
+          "label": "Sagrada Família"
+        },
+        {
+          "sprite": "tree",
+          "x": 0.4493,
+          "y": 0.15,
+          "scale": 0.8,
+          "label": "Park Güell"
+        },
+        {
+          "sprite": "tree",
+          "x": 0.39,
+          "y": 0.18,
+          "scale": 0.7
+        },
+        {
+          "sprite": "tree",
+          "x": 0.53,
+          "y": 0.13,
+          "scale": 0.7
+        },
+        {
+          "sprite": "stadium",
+          "x": 0.1429,
+          "y": 0.7614,
+          "scale": 1.3,
+          "label": "Camp Nou"
+        },
+        {
+          "sprite": "cathedral",
+          "x": 0.7,
+          "y": 0.695,
+          "scale": 0.7,
+          "label": "Catedral de Barcelona"
+        },
+        {
+          "sprite": "market",
+          "x": 0.585,
+          "y": 0.78,
+          "scale": 0.7,
+          "label": "Mercat de la Boqueria"
+        },
+        {
+          "sprite": "arch",
+          "x": 0.736,
+          "y": 0.575,
+          "scale": 0.7,
+          "label": "Arc de Triomf"
+        },
+        {
+          "sprite": "museum",
+          "x": 0.76,
+          "y": 0.683,
+          "scale": 0.6,
+          "label": "Museu Picasso"
+        },
+        {
+          "sprite": "train_station",
+          "x": 0.83,
+          "y": 0.74,
+          "scale": 0.8,
+          "label": "Estació de França"
+        },
+        {
+          "sprite": "train_station",
+          "x": 0.32,
+          "y": 0.796,
+          "scale": 0.8,
+          "label": "Estació de Sants"
+        },
+        {
+          "sprite": "landmark_tower",
+          "x": 0.5,
+          "y": 0.5,
+          "scale": 0.7,
+          "label": "La Pedrera"
+        },
+        {
+          "sprite": "landmark_tower",
+          "x": 0.5,
+          "y": 0.98,
+          "scale": 0.8,
+          "label": "Castell de Montjuïc"
+        },
+        {
+          "sprite": "boat",
+          "x": 0.72,
+          "y": 0.96,
+          "scale": 0.7,
+          "label": "Port de Barcelona"
+        },
+        {
+          "sprite": "boat",
+          "x": 0.83,
+          "y": 0.9,
+          "scale": 0.5
+        },
+        {
+          "sprite": "tree",
+          "x": 0.53,
+          "y": 0.63,
+          "scale": 0.7
+        },
+        {
+          "sprite": "bench",
+          "x": 0.42,
+          "y": 0.94,
+          "scale": 0.8
+        },
+        {
+          "sprite": "lamp",
+          "x": 0.66,
+          "y": 0.75,
+          "scale": 0.8
+        },
+        {
+          "sprite": "lamp",
+          "x": 0.6,
+          "y": 0.58,
+          "scale": 0.8
+        },
+        {
+          "sprite": "bench",
+          "x": 0.72,
+          "y": 0.82,
+          "scale": 0.8
+        },
+        {
+          "sprite": "tree",
+          "x": 0.85,
+          "y": 0.78,
+          "scale": 0.7
+        },
+        {
+          "sprite": "tree",
+          "x": 0.81,
+          "y": 0.62,
+          "scale": 0.6
+        },
+        {
+          "sprite": "tree",
+          "x": 0.63,
+          "y": 0.11,
+          "scale": 0.7
+        }
+      ],
+      "paths": [
+        {
+          "name": "Passeig de Gràcia",
+          "points": [[0.6276, 0.6491], [0.6, 0.605], [0.5743, 0.5645], [0.53, 0.493]]
+        },
+        {
+          "name": "La Rambla",
+          "points": [[0.6276, 0.6491], [0.647, 0.7135], [0.7023, 0.8571]]
+        },
+        {
+          "name": "Avinguda Diagonal",
+          "points": [[0.063, 0.677], [0.34, 0.548], [0.525, 0.484], [0.628, 0.41], [0.8, 0.344], [0.95, 0.3]]
+        },
+        {
+          "name": "Gran Via de les Corts Catalanes",
+          "points": [[0.3, 1.0], [0.417, 0.868], [0.6, 0.618], [0.8, 0.344]]
+        },
+        {
+          "name": "Carrer de Mallorca",
+          "points": [[0.551, 0.511], [0.655, 0.37]]
+        },
+        {
+          "name": "Via Laietana",
+          "points": [[0.664, 0.607], [0.741, 0.76]]
+        },
+        {
+          "name": "Passeig Marítim",
+          "points": [[0.7023, 0.8571], [0.78, 0.81], [0.8541, 0.7614]]
+        }
+      ]
+    },
+    {
+      "id": "valencia",
+      "name": "Valencia",
+      "path": "food",
+      "theme": "market",
+      "mapX": 0.74,
+      "mapY": 0.55,
+      "requiresBadge": "badge_travel",
+      "_comment_geo": [
+        "Same real-projection treatment: Mercado Central / La Lonja, Plaza",
+        "del Ayuntamiento, Estación del Norte, Ciudad de las Artes y las",
+        "Ciencias, Torres de Serranos and Malvarrosa beach, projected from",
+        "their real lat/lon into this box — the beach genuinely is a few km",
+        "from the old town, which is why the paella station is the far walk.",
+        "",
+        "Layout after MapImages/Valencia.jpg: the green Turia riverbed curving",
+        "from the top-left round the old town and down to the City of Arts",
+        "and Sciences, the beach and port along the right edge, the old",
+        "town's crooked lanes (blockJitter high) around the cathedral and",
+        "the market, and Colón / Avenida del Puerto / Blasco Ibáñez running",
+        "out to the sea. The cathedral, Torres de Quart, the bullring by the",
+        "station, Mercado de Colón and the Bellas Artes museum are added at",
+        "their projected positions."
+      ],
+      "stations": [
+        {
+          "id": "valencia_market",
+          "name": "Fruit stall",
+          "npc": "paco",
+          "conversation": "valencia_market",
+          "x": 0.155,
+          "y": 0.281,
+          "prop": "stall"
+        },
+        {
+          "id": "valencia_order",
+          "name": "Ordering lunch",
+          "npc": "lucia",
+          "conversation": "valencia_order",
+          "x": 0.1899,
+          "y": 0.3801,
+          "prop": "table"
+        },
+        {
+          "id": "valencia_paella",
+          "name": "Cooking paella",
+          "npc": "rosa",
+          "conversation": "valencia_paella",
+          "x": 0.8571,
+          "y": 0.1879,
+          "prop": "stove",
+          "requiresBadge": "badge_food"
+        }
+      ],
+      "worldAspect": 1.73,
+      "blockAngle": 0,
+      "blockJitter": 0.7,
+      "areas": [
+        {
+          "kind": "park",
+          "label": "Jardín del Turia",
+          "points": [[0.0, 0.1], [0.1, 0.07], [0.21, 0.07], [0.32, 0.12], [0.42, 0.23], [0.5, 0.35], [0.54, 0.53], [0.55, 0.8], [0.66, 0.9], [0.73, 1.0], [0.67, 1.0], [0.6, 0.94], [0.49, 0.82], [0.485, 0.56], [0.45, 0.4], [0.375, 0.28], [0.29, 0.18], [0.2, 0.13], [0.1, 0.13], [0.0, 0.16]]
+        },
+        {
+          "kind": "water",
+          "label": "Mar Mediterráneo",
+          "points": [[0.985, 0.0], [1.0, 0.0], [1.0, 1.0], [0.88, 1.0], [0.87, 0.8], [0.885, 0.62], [0.93, 0.5], [0.975, 0.38]]
+        },
+        {
+          "kind": "sand",
+          "label": "Playa de la Malvarrosa",
+          "points": [[0.945, 0.0], [0.985, 0.0], [0.975, 0.38], [0.93, 0.5], [0.905, 0.5], [0.94, 0.36], [0.95, 0.2]]
+        },
+        {
+          "kind": "park",
+          "label": "Jardines del Real",
+          "points": [[0.3, 0.02], [0.4, 0.02], [0.42, 0.1], [0.36, 0.14], [0.31, 0.11]]
+        },
+        {
+          "kind": "plaza",
+          "points": [[0.185, 0.33], [0.225, 0.33], [0.225, 0.395], [0.185, 0.395]]
+        },
+        {
+          "kind": "plaza",
+          "points": [[0.19, 0.24], [0.235, 0.24], [0.235, 0.27], [0.19, 0.27]]
+        }
+      ],
+      "districts": [
+        { "name": "Ciutat Vella", "x": 0.17, "y": 0.33 },
+        { "name": "El Carmen", "x": 0.1, "y": 0.17 },
+        { "name": "Ruzafa", "x": 0.27, "y": 0.6 },
+        { "name": "Eixample", "x": 0.36, "y": 0.45 },
+        { "name": "Extramurs", "x": 0.07, "y": 0.46 },
+        { "name": "Benimaclet", "x": 0.62, "y": 0.08 },
+        { "name": "Camins al Grau", "x": 0.7, "y": 0.4 },
+        { "name": "El Cabanyal", "x": 0.87, "y": 0.42 },
+        { "name": "Quatre Carreres", "x": 0.62, "y": 0.75 },
+        { "name": "Algirós", "x": 0.72, "y": 0.1 }
+      ],
+      "props": [
+        {
+          "sprite": "stall",
+          "x": 0.13,
+          "y": 0.24,
+          "scale": 0.7
+        },
+        {
+          "sprite": "landmark_tower",
+          "x": 0.1429,
+          "y": 0.26,
+          "scale": 0.7,
+          "label": "Llotja de la Seda"
+        },
+        {
+          "sprite": "cathedral",
+          "x": 0.212,
+          "y": 0.238,
+          "scale": 0.7,
+          "label": "Catedral de Valencia"
+        },
+        {
+          "sprite": "landmark_tower",
+          "x": 0.075,
+          "y": 0.25,
+          "scale": 0.6,
+          "label": "Torres de Quart"
+        },
+        {
+          "sprite": "fountain",
+          "x": 0.205,
+          "y": 0.345,
+          "scale": 0.7,
+          "label": "Plaza del Ayuntamiento"
+        },
+        {
+          "sprite": "train_station",
+          "x": 0.1804,
+          "y": 0.476,
+          "scale": 1.1,
+          "label": "Estación del Norte"
+        },
+        {
+          "sprite": "bullring",
+          "x": 0.255,
+          "y": 0.52,
+          "scale": 0.6,
+          "label": "Plaza de Toros"
+        },
+        {
+          "sprite": "market",
+          "x": 0.315,
+          "y": 0.5,
+          "scale": 0.6,
+          "label": "Mercado de Colón"
+        },
+        {
+          "sprite": "museum",
+          "x": 0.33,
+          "y": 0.1,
+          "scale": 0.7,
+          "label": "Museo de Bellas Artes"
+        },
+        {
+          "sprite": "landmark_tower",
+          "x": 0.5201,
+          "y": 0.8,
+          "scale": 1.5,
+          "label": "Ciudad de las Artes y las Ciencias"
+        },
+        {
+          "sprite": "landmark_tower",
+          "x": 0.2046,
+          "y": 0.1429,
+          "scale": 1.0,
+          "label": "Torres de Serranos"
+        },
+        {
+          "sprite": "boat",
+          "x": 0.93,
+          "y": 0.68,
+          "scale": 0.7,
+          "label": "Puerto de Valencia"
+        },
+        {
+          "sprite": "boat",
+          "x": 0.95,
+          "y": 0.86,
+          "scale": 0.5
+        },
+        {
+          "sprite": "tree",
+          "x": 0.82,
+          "y": 0.16,
+          "scale": 0.8
+        },
+        {
+          "sprite": "bench",
+          "x": 0.9,
+          "y": 0.28,
+          "scale": 0.8
+        },
+        {
+          "sprite": "lamp",
+          "x": 0.8,
+          "y": 0.2,
+          "scale": 0.8
+        },
+        {
+          "sprite": "tree",
+          "x": 0.11,
+          "y": 0.3,
+          "scale": 0.8
+        },
+        {
+          "sprite": "lamp",
+          "x": 0.24,
+          "y": 0.38,
+          "scale": 0.8
+        },
+        {
+          "sprite": "bench",
+          "x": 0.06,
+          "y": 0.39,
+          "scale": 0.6
+        },
+        {
+          "sprite": "tree",
+          "x": 0.25,
+          "y": 0.1,
+          "scale": 0.7
+        },
+        {
+          "sprite": "tree",
+          "x": 0.45,
+          "y": 0.32,
+          "scale": 0.7
+        },
+        {
+          "sprite": "tree",
+          "x": 0.51,
+          "y": 0.6,
+          "scale": 0.7
+        },
+        {
+          "sprite": "tree",
+          "x": 0.36,
+          "y": 0.07,
+          "scale": 0.6
+        }
+      ],
+      "paths": [
+        {
+          "name": "Calle San Vicente Mártir",
+          "points": [[0.155, 0.281], [0.1899, 0.3801]]
+        },
+        {
+          "name": "Jardín del Turia",
+          "points": [[0.02, 0.115], [0.1, 0.1], [0.2046, 0.1], [0.307, 0.15], [0.398, 0.257], [0.474, 0.376], [0.512, 0.548], [0.515, 0.62]]
+        },
+        {
+          "name": "Calle de Colón",
+          "points": [[0.1899, 0.3801], [0.26, 0.405], [0.322, 0.389]]
+        },
+        {
+          "name": "Calle de la Paz",
+          "points": [[0.212, 0.245], [0.322, 0.389]]
+        },
+        {
+          "name": "Puente del Real",
+          "points": [[0.322, 0.389], [0.34, 0.3], [0.352, 0.2], [0.36, 0.14]]
+        },
+        {
+          "name": "Avenida del Puerto",
+          "points": [[0.322, 0.389], [0.55, 0.47], [0.88, 0.63]]
+        },
+        {
+          "name": "Avenida de Blasco Ibáñez",
+          "points": [[0.36, 0.14], [0.443, 0.238], [0.6, 0.215], [0.75, 0.2], [0.8571, 0.1879], [0.94, 0.17]]
+        }
+      ]
+    }
+  ]
+}

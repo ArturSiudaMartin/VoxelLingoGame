@@ -1,0 +1,198 @@
+{
+  "_comment": [
+    "The opening conversation for beginners: hello, name, age, goodbye.",
+    "",
+    "This file is also the reference for the correction mechanic. Look at",
+    "'r_name' -> slips -> 'slip_mi_llamo': if the learner says 'yo MI llamo',",
+    "we still treat the answer as understood, but branch to a node where Sol",
+    "replies using the correct form with 'me' emphasised in speech and glowing",
+    "on screen. Nobody is ever told they were wrong."
+  ],
+  "id": "intro_basics",
+  "title": "First words",
+  "language": "es",
+  "level": "a1",
+  "start": "welcome",
+
+  "nodes": [
+    {
+      "id": "welcome",
+      "line": {
+        "speaker": "sol",
+        "simple": "¡Hola! Yo me llamo Sol.",
+        "standard": "¡Hola, buenos días! Yo me llamo Sol.",
+        "english": "Hello, good morning! My name is Sol.",
+        "cues": [
+          { "type": "nameBadge", "badgeText": "Sol" },
+          { "type": "highlight", "word": "Sol" }
+        ]
+      },
+      "autoAdvanceTo": "ask_name"
+    },
+    {
+      "id": "ask_name",
+      "line": {
+        "speaker": "sol",
+        "simple": "¿Cómo te llamas?",
+        "standard": "Y tú, ¿cómo te llamas?",
+        "english": "And you, what is your name?",
+        "cues": [{ "type": "highlight", "word": "llamas" }]
+      },
+      "expected": [
+        {
+          "id": "r_name",
+          "teaches": "me llamo / soy",
+          "accept": [
+            "me llamo",
+            "yo me llamo",
+            "soy",
+            "yo soy",
+            "me llamo arturo"
+          ],
+          "requireAny": [["llamo", "soy", "me"]],
+          "next": "nice_to_meet",
+          "slips": [
+            {
+              "id": "slip_mi_llamo",
+              "triggers": ["mi llamo", "yo mi llamo"],
+              "correctedNodeId": "correct_me_llamo",
+              "targetWord": "me"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nice_to_meet",
+      "line": {
+        "speaker": "sol",
+        "simple": "¡Mucho gusto!",
+        "standard": "¡Mucho gusto! Encantada.",
+        "english": "Nice to meet you!"
+      },
+      "autoAdvanceTo": "ask_age"
+    },
+    {
+      "id": "correct_me_llamo",
+      "line": {
+        "speaker": "sol",
+        "simple": "¡Mucho gusto! Yo me llamo Sol.",
+        "standard": "¡Mucho gusto! Yo me llamo Sol.",
+        "english": "Nice to meet you! My name is Sol.",
+        "emphasize": "me",
+        "cues": [
+          { "type": "highlight", "word": "me" },
+          { "type": "nameBadge", "badgeText": "Sol" }
+        ]
+      },
+      "autoAdvanceTo": "ask_age"
+    },
+    {
+      "id": "ask_age",
+      "line": {
+        "speaker": "sol",
+        "simple": "¿Cuántos años tienes?",
+        "standard": "Dime, ¿cuántos años tienes?",
+        "english": "How old are you?",
+        "cues": [{ "type": "highlight", "word": "años" }]
+      },
+      "expected": [
+        {
+          "id": "r_age",
+          "teaches": "tener + años",
+          "accept": [
+            "tengo años",
+            "tengo veinte años",
+            "tengo treinta años",
+            "tengo veinticinco años"
+          ],
+          "requireAny": [["tengo", "soy", "tener", "anos"]],
+          "next": "age_reply",
+          "slips": [
+            {
+              "id": "slip_soy_anos",
+              "triggers": ["soy", "yo soy"],
+              "correctedNodeId": "correct_tengo",
+              "targetWord": "tengo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "age_reply",
+      "line": {
+        "speaker": "sol",
+        "simple": "¡Qué bien!",
+        "standard": "¡Qué bien! Yo tengo treinta años.",
+        "english": "How nice! I am thirty years old.",
+        "cues": [{ "type": "highlight", "word": "años" }]
+      },
+      "autoAdvanceTo": "teach_bye"
+    },
+    {
+      "id": "correct_tengo",
+      "line": {
+        "speaker": "sol",
+        "simple": "¡Ah! Yo tengo treinta años.",
+        "standard": "¡Ah, muy bien! Yo tengo treinta años.",
+        "english": "Ah, very good! I am thirty years old.",
+        "emphasize": "tengo",
+        "cues": [{ "type": "highlight", "word": "tengo" }]
+      },
+      "autoAdvanceTo": "teach_bye"
+    },
+    {
+      "id": "teach_bye",
+      "line": {
+        "speaker": "sol",
+        "simple": "Ahora, adiós. ¡Hasta luego!",
+        "standard": "Bueno, me voy. ¡Hasta luego!",
+        "english": "Right, I'm off. See you later!",
+        "cues": [{ "type": "highlight", "word": "luego" }]
+      },
+      "expected": [
+        {
+          "id": "r_bye",
+          "teaches": "adiós / hasta luego",
+          "accept": ["adios", "hasta luego", "adios hasta luego", "chao"],
+          "requireAny": [["adios", "hasta", "chao", "luego"]],
+          "next": "farewell"
+        }
+      ]
+    },
+    {
+      "id": "farewell",
+      "line": {
+        "speaker": "sol",
+        "simple": "¡Muy bien! ¡Hasta pronto!",
+        "standard": "¡Perfecto! Hasta pronto, ¡buen viaje!",
+        "english": "Perfect! See you soon, have a good trip!"
+      },
+      "end": true,
+      "awardsCosmeticId": "cos_name_badge"
+    }
+  ],
+
+  "fallbacks": [
+    {
+      "id": "fb_no_entiendo",
+      "line": {
+        "speaker": "sol",
+        "simple": "Perdona, otra vez, despacio.",
+        "standard": "Perdona, no te he oído bien. Otra vez, despacio.",
+        "english": "Sorry, I didn't catch that. Again, slowly."
+      }
+    },
+    {
+      "id": "fb_english",
+      "keywords": ["english", "sorry", "i dont know", "no se", "no entiendo"],
+      "line": {
+        "speaker": "sol",
+        "simple": "Tranquilo. Escucha y repite.",
+        "standard": "Tranquilo, no pasa nada. Escucha y repite conmigo.",
+        "english": "Relax, it's fine. Listen and repeat after me."
+      }
+    }
+  ]
+}
