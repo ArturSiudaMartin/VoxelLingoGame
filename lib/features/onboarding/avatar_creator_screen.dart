@@ -45,7 +45,7 @@ class _AvatarCreatorScreenState extends State<AvatarCreatorScreen> {
   @override
   Widget build(BuildContext context) {
     final layout = Layout.of(context);
-    final wide = Breakpoints.isWide(context);
+    final wide = Breakpoints.isSpacious(context);
 
     final preview = _Spotlight(
       child: AvatarSprite(

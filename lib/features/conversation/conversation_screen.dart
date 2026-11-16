@@ -13,6 +13,7 @@ import '../../theme/layout.dart';
 import '../../theme/palette.dart';
 import '../../widgets/backgrounds/scene_backdrop.dart';
 import '../../widgets/mic_button.dart';
+import '../../widgets/responsive.dart';
 import '../../widgets/teaching_cues.dart';
 import '../../widgets/voxel_sprite.dart';
 import '../../widgets/voxel_ui.dart';
@@ -86,8 +87,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
     );
 
     if (conversation == null) {
-      setState(() => _loadError =
-          'Conversation "${widget.conversationId}" is missing from content.');
+      setState(
+        () => _loadError =
+            'Conversation "${widget.conversationId}" is missing from content.',
+      );
       return;
     }
 
@@ -113,10 +116,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final engine = _engine!;
     // A small tick when it becomes your turn: you can look away while they
     // talk and still know when to answer.
-    if (engine.phase == EnginePhase.awaitingUser && _lastPhase == EnginePhase.avatarSpeaking) {
+    if (engine.phase == EnginePhase.awaitingUser &&
+        _lastPhase == EnginePhase.avatarSpeaking) {
       HapticFeedback.lightImpact();
     }
-    if (engine.phase == EnginePhase.avatarSpeaking && _lastPhase != EnginePhase.avatarSpeaking) {
+    if (engine.phase == EnginePhase.avatarSpeaking &&
+        _lastPhase != EnginePhase.avatarSpeaking) {
       _hintOpen = false;
     }
     _lastPhase = engine.phase;
@@ -180,7 +185,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Future<void> _typeAnswer() async {
     final engine = _engine;
     if (engine == null) return;
-    final typed = await showTypeAnswerSheet(context, suggestion: _hintOpen ? engine.suggestion : null);
+    final typed = await showTypeAnswerSheet(
+      context,
+      suggestion: _hintOpen ? engine.suggestion : null,
+    );
     if (typed != null && typed.trim().isNotEmpty) {
       await engine.submitUtterance(typed);
     }
@@ -222,7 +230,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     SizedBox(width: 8),
                     Text(
                       'So far',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                      ),
                     ),
                     SizedBox(width: 12),
                     Expanded(
@@ -231,7 +242,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         textAlign: TextAlign.right,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Palette.inkSoft, fontSize: 12.5),
+                        style: TextStyle(
+                          color: Palette.inkSoft,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ),
                   ],
@@ -242,7 +256,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   entries: engine.transcript,
                   scrollController: controller,
                   showEnglishGloss: session.settings.showMotherTongueClues,
-                  translate: (word) => services.content.translate(session.language, word),
+                  translate: (word) =>
+                      services.content.translate(session.language, word),
                 ),
               ),
             ],
@@ -271,11 +286,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
       );
     }
 
-    final station = widget.stationId == null ? null : session.world.station(widget.stationId!);
+    final station = widget.stationId == null
+        ? null
+        : session.world.station(widget.stationId!);
     final city = _cityOf(session.world, widget.stationId);
     final backdrop = SceneBackdrop(
       landmark: station?.landmark?.sprite,
-      prop: station?.landmark == null ? (station?.prop ?? (station == null ? 'fountain' : null)) : null,
+      prop: station?.landmark == null
+          ? (station?.prop ?? (station == null ? 'fountain' : null))
+          : null,
       theme: city?.theme ?? 'plaza',
     );
 
@@ -292,96 +311,110 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
     final lastAvatarLine = engine.transcript.lastWhere(
       (e) => !e.isUser,
-      orElse: () => const TranscriptEntry(speakerName: '', text: '', isUser: false),
+      orElse: () =>
+          const TranscriptEntry(speakerName: '', text: '', isUser: false),
     );
     final lastUserLine = engine.transcript.lastWhere(
       (e) => e.isUser,
-      orElse: () => const TranscriptEntry(speakerName: '', text: '', isUser: true),
+      orElse: () =>
+          const TranscriptEntry(speakerName: '', text: '', isUser: true),
     );
     final speaker = engine.currentNode == null
         ? engine.primarySpeaker
         : engine.speakerFor(engine.currentNode!.line.speakerId);
     final speaking = engine.phase == EnginePhase.avatarSpeaking;
-    final showText = session.settings.showSubtitles || _peekedAt == engine.transcript.length;
+    final showText =
+        session.settings.showSubtitles || _peekedAt == engine.transcript.length;
 
     return Scaffold(
       body: Stack(
         children: [
           Positioned.fill(child: backdrop),
           SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(layout.s(14), layout.s(8), layout.s(14), 0),
-                  child: Row(
-                    children: [
-                      if (widget.onFinished == null)
-                        RoundIconButton(
-                          icon: Icons.close_rounded,
-                          tooltip: 'Leave conversation',
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        )
-                      else
-                        const SizedBox(width: 44),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _MissionCard(
-                          title: engine.conversation.title,
-                          place: station?.name,
-                          planned: engine.plannedTurns,
-                          answered: engine.turnsAnswered,
+            child: ReadableWidth(
+              maxWidth: 680,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      layout.s(14),
+                      layout.s(8),
+                      layout.s(14),
+                      0,
+                    ),
+                    child: Row(
+                      children: [
+                        if (widget.onFinished == null)
+                          RoundIconButton(
+                            icon: Icons.close_rounded,
+                            tooltip: 'Leave conversation',
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          )
+                        else
+                          const SizedBox(width: 44),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _MissionCard(
+                            title: engine.conversation.title,
+                            place: station?.name,
+                            planned: engine.plannedTurns,
+                            answered: engine.turnsAnswered,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      RoundIconButton(
-                        icon: Icons.replay_rounded,
-                        tooltip: 'Say that again',
-                        onPressed: speaking ? null : engine.replayCurrentLine,
-                      ),
-                    ],
-                  ),
-                ),
-
-                // The person, standing in their place.
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => _Stage(
-                      height: constraints.maxHeight,
-                      speaker: speaker,
-                      cues: lastAvatarLine.cues,
-                      speaking: speaking,
+                        const SizedBox(width: 10),
+                        RoundIconButton(
+                          icon: Icons.replay_rounded,
+                          tooltip: 'Say that again',
+                          onPressed: speaking ? null : engine.replayCurrentLine,
+                        ),
+                      ],
                     ),
                   ),
-                ),
 
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: layout.s(14)),
-                  child: _DialogueBox(
-                    name: speaker?.name ?? lastAvatarLine.speakerName,
-                    entry: lastAvatarLine,
-                    speaking: speaking,
-                    yourTurn: engine.phase == EnginePhase.awaitingUser,
-                    listening: engine.phase == EnginePhase.listening,
-                    showText: showText,
-                    showEnglish: session.settings.showMotherTongueClues,
-                    canPeek: !session.settings.showSubtitles,
-                    onPeek: () => setState(() => _peekedAt = engine.transcript.length),
+                  // The person, standing in their place.
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => _Stage(
+                        height: constraints.maxHeight,
+                        speaker: speaker,
+                        cues: lastAvatarLine.cues,
+                        speaking: speaking,
+                      ),
+                    ),
                   ),
-                ),
 
-                _YouArea(
-                  engine: engine,
-                  layout: layout,
-                  lastUserLine: lastUserLine.text.isEmpty ? null : lastUserLine,
-                  hintOpen: _hintOpen,
-                  onHint: () {
-                    if (!_hintOpen) engine.noteHintShown();
-                    setState(() => _hintOpen = !_hintOpen);
-                  },
-                  onType: _typeAnswer,
-                  onLog: () => _openLog(engine, session, services),
-                ),
-              ],
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: layout.s(14)),
+                    child: _DialogueBox(
+                      name: speaker?.name ?? lastAvatarLine.speakerName,
+                      entry: lastAvatarLine,
+                      speaking: speaking,
+                      yourTurn: engine.phase == EnginePhase.awaitingUser,
+                      listening: engine.phase == EnginePhase.listening,
+                      showText: showText,
+                      showEnglish: session.settings.showMotherTongueClues,
+                      canPeek: !session.settings.showSubtitles,
+                      onPeek: () =>
+                          setState(() => _peekedAt = engine.transcript.length),
+                    ),
+                  ),
+
+                  _YouArea(
+                    engine: engine,
+                    layout: layout,
+                    lastUserLine: lastUserLine.text.isEmpty
+                        ? null
+                        : lastUserLine,
+                    hintOpen: _hintOpen,
+                    onHint: () {
+                      if (!_hintOpen) engine.noteHintShown();
+                      setState(() => _hintOpen = !_hintOpen);
+                    },
+                    onType: _typeAnswer,
+                    onLog: () => _openLog(engine, session, services),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -433,14 +466,21 @@ class _MissionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.flag_rounded, size: 15, color: Palette.peachDeep),
+                const Icon(
+                  Icons.flag_rounded,
+                  size: 15,
+                  color: Palette.peachDeep,
+                ),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
                     title.isEmpty ? (place ?? 'Conversation') : title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ],
@@ -549,7 +589,11 @@ class _Stage extends StatelessWidget {
 /// Idle breathing, and a livelier bob while talking — a still sprite reads
 /// as a cardboard cut-out.
 class _Breathing extends StatefulWidget {
-  const _Breathing({required this.child, required this.speaking, required this.enabled});
+  const _Breathing({
+    required this.child,
+    required this.speaking,
+    required this.enabled,
+  });
 
   final Widget child;
   final bool speaking;
@@ -559,7 +603,8 @@ class _Breathing extends StatefulWidget {
   State<_Breathing> createState() => _BreathingState();
 }
 
-class _BreathingState extends State<_Breathing> with SingleTickerProviderStateMixin {
+class _BreathingState extends State<_Breathing>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2400),
@@ -609,7 +654,10 @@ class _BreathingState extends State<_Breathing> with SingleTickerProviderStateMi
     // Cheap enough and avoids importing dart:math for one call.
     x = x % (2 * 3.14159265);
     if (x > 3.14159265) return -_sin(x - 3.14159265);
-    return 16 * x * (3.14159265 - x) / (5 * 3.14159265 * 3.14159265 - 4 * x * (3.14159265 - x));
+    return 16 *
+        x *
+        (3.14159265 - x) /
+        (5 * 3.14159265 * 3.14159265 - 4 * x * (3.14159265 - x));
   }
 }
 
@@ -621,7 +669,8 @@ class _SoundArcs extends StatefulWidget {
   State<_SoundArcs> createState() => _SoundArcsState();
 }
 
-class _SoundArcsState extends State<_SoundArcs> with SingleTickerProviderStateMixin {
+class _SoundArcsState extends State<_SoundArcs>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -740,10 +789,10 @@ class _DialogueBox extends StatelessWidget {
                   speaking
                       ? 'Listen…'
                       : listening
-                          ? 'Speak now…'
-                          : yourTurn
-                              ? 'Your turn to answer'
-                              : '…',
+                      ? 'Speak now…'
+                      : yourTurn
+                      ? 'Your turn to answer'
+                      : '…',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -781,7 +830,10 @@ class _DialogueBox extends StatelessWidget {
             transitionBuilder: (child, animation) => FadeTransition(
               opacity: animation,
               child: SlideTransition(
-                position: Tween(begin: const Offset(0, 0.12), end: Offset.zero).animate(animation),
+                position: Tween(
+                  begin: const Offset(0, 0.12),
+                  end: Offset.zero,
+                ).animate(animation),
                 child: child,
               ),
             ),
@@ -805,7 +857,10 @@ class _DialogueBox extends StatelessWidget {
             ),
             child: Text(
               name.isEmpty ? '…' : name,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 13.5,
+              ),
             ),
           ),
         ),
@@ -817,7 +872,11 @@ class _DialogueBox extends StatelessWidget {
 /// A row of soft bars that dance while someone talks and settle when they
 /// stop: the picture of a voice, for when the words themselves are hidden.
 class VoiceWave extends StatefulWidget {
-  const VoiceWave({super.key, required this.active, this.color = Palette.lemonShade});
+  const VoiceWave({
+    super.key,
+    required this.active,
+    this.color = Palette.lemonShade,
+  });
 
   final bool active;
   final Color color;
@@ -826,7 +885,8 @@ class VoiceWave extends StatefulWidget {
   State<VoiceWave> createState() => _VoiceWaveState();
 }
 
-class _VoiceWaveState extends State<VoiceWave> with SingleTickerProviderStateMixin {
+class _VoiceWaveState extends State<VoiceWave>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),
@@ -842,7 +902,9 @@ class _VoiceWaveState extends State<VoiceWave> with SingleTickerProviderStateMix
   void didUpdateWidget(VoiceWave old) {
     super.didUpdateWidget(old);
     if (widget.active && !_c.isAnimating) _c.repeat();
-    if (!widget.active && _c.isAnimating) _c.animateTo(0, duration: const Duration(milliseconds: 200));
+    if (!widget.active && _c.isAnimating) {
+      _c.animateTo(0, duration: const Duration(milliseconds: 200));
+    }
   }
 
   @override
@@ -881,7 +943,9 @@ class _WavePainter extends CustomPainter {
       ..strokeWidth = gap * 0.55
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < n; i++) {
-      final wobble = active ? (0.55 + 0.45 * ((t * 2 + i * 0.37) % 1 - 0.5).abs() * 2) : 0.25;
+      final wobble = active
+          ? (0.55 + 0.45 * ((t * 2 + i * 0.37) % 1 - 0.5).abs() * 2)
+          : 0.25;
       final h = (size.height - paint.strokeWidth) * _shape[i] * wobble;
       final x = gap * (i + 0.5);
       canvas.drawLine(
@@ -931,11 +995,18 @@ class _YouArea extends StatelessWidget {
   Widget build(BuildContext context) {
     final live = engine.partialTranscript;
     final said = live.isNotEmpty ? live : lastUserLine?.text;
-    final canAnswer = engine.phase == EnginePhase.awaitingUser || engine.phase == EnginePhase.listening;
+    final canAnswer =
+        engine.phase == EnginePhase.awaitingUser ||
+        engine.phase == EnginePhase.listening;
     final suggestion = engine.suggestion;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(layout.s(14), layout.s(10), layout.s(14), layout.s(10)),
+      padding: EdgeInsets.fromLTRB(
+        layout.s(14),
+        layout.s(10),
+        layout.s(14),
+        layout.s(10),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -949,9 +1020,14 @@ class _YouArea extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 10, left: 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
-                        color: live.isNotEmpty ? Palette.white : Palette.lemonLit,
+                        color: live.isNotEmpty
+                            ? Palette.white
+                            : Palette.lemonLit,
                         borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(18),
                           topRight: Radius.circular(18),
@@ -962,7 +1038,9 @@ class _YouArea extends StatelessWidget {
                       ),
                       child: HighlightedCaption(
                         text: said,
-                        highlight: live.isEmpty ? lastUserLine?.highlightWord : null,
+                        highlight: live.isEmpty
+                            ? lastUserLine?.highlightWord
+                            : null,
                         textAlign: TextAlign.right,
                         style: const TextStyle(
                           fontSize: 16,
@@ -990,7 +1068,11 @@ class _YouArea extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.lightbulb_rounded, color: Palette.peachDeep, size: 20),
+                        const Icon(
+                          Icons.lightbulb_rounded,
+                          color: Palette.peachDeep,
+                          size: 20,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -1007,7 +1089,10 @@ class _YouArea extends StatelessWidget {
                               ),
                               Text(
                                 '«${_capitalise(suggestion)}»',
-                                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ],
                           ),
@@ -1067,7 +1152,11 @@ class _YouArea extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.keyboard_arrow_up_rounded, color: Palette.inkSoft, size: 20),
+                  Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    color: Palette.inkSoft,
+                    size: 20,
+                  ),
                   SizedBox(width: 4),
                   Flexible(
                     child: Text(
@@ -1090,7 +1179,8 @@ class _YouArea extends StatelessWidget {
     );
   }
 
-  static String _capitalise(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+  static String _capitalise(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }
 
 class _SideAction extends StatelessWidget {

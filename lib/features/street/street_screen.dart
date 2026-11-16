@@ -42,7 +42,8 @@ class StreetScreen extends StatefulWidget {
   State<StreetScreen> createState() => _StreetScreenState();
 }
 
-class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderStateMixin {
+class _StreetScreenState extends State<StreetScreen>
+    with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_onTick);
   Duration _lastTick = Duration.zero;
 
@@ -113,20 +114,17 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
     if (path == null || _images.containsKey(path)) return;
     final stream = AssetImage(path).resolve(ImageConfiguration.empty);
     late final ImageStreamListener listener;
-    listener = ImageStreamListener(
-      (info, _) {
-        stream.removeListener(listener);
-        if (!mounted) {
-          info.dispose();
-          return;
-        }
-        setState(() {
-          _images[path] = info.image;
-          _looks = null;
-        });
-      },
-      onError: (_, _) => stream.removeListener(listener),
-    );
+    listener = ImageStreamListener((info, _) {
+      stream.removeListener(listener);
+      if (!mounted) {
+        info.dispose();
+        return;
+      }
+      setState(() {
+        _images[path] = info.image;
+        _looks = null;
+      });
+    }, onError: (_, _) => stream.removeListener(listener));
     stream.addListener(listener);
   }
 
@@ -147,7 +145,9 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
     final walker = _walker;
     final layout = _layout;
     if (walker == null || layout == null) return;
-    final dt = _lastTick == Duration.zero ? 1 / 60 : (elapsed - _lastTick).inMicroseconds / 1e6;
+    final dt = _lastTick == Duration.zero
+        ? 1 / 60
+        : (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
     _now += Duration(microseconds: (dt * 1e6).round());
 
@@ -178,8 +178,14 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
 
     _frame.value++;
 
-    final hopping = _noticedAt.values.any((t) => _now - t < const Duration(milliseconds: 520));
-    final settled = !walker.isMoving && !walker.isTravelling && _cameraZ == target && !hopping;
+    final hopping = _noticedAt.values.any(
+      (t) => _now - t < const Duration(milliseconds: 520),
+    );
+    final settled =
+        !walker.isMoving &&
+        !walker.isTravelling &&
+        _cameraZ == target &&
+        !hopping;
     if (settled) {
       _ticker.stop();
       if (wasMoving) setState(() {}); // controls that depend on position
@@ -218,15 +224,26 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
   StationDef? _nextObjective(Session session, CityDef city) {
     for (final station in city.stations) {
       if (session.progress.hasCompleted(station.id)) continue;
-      if (!session.progression.isStationUnlocked(station, session.progress)) continue;
+      if (!session.progression.isStationUnlocked(station, session.progress)) {
+        continue;
+      }
       return station;
     }
     return null;
   }
 
   /// Built once per change in progress or art, not once per frame.
-  Map<String, StopLook> _looksFor(StreetLayout layout, Session session, StationDef? next) {
-    final key = (session.progress.stations.length, session.progress.badges.length, _images.length, next?.id);
+  Map<String, StopLook> _looksFor(
+    StreetLayout layout,
+    Session session,
+    StationDef? next,
+  ) {
+    final key = (
+      session.progress.stations.length,
+      session.progress.badges.length,
+      _images.length,
+      next?.id,
+    );
     final cached = _looks;
     if (cached != null && key == _looksKey) return cached;
     _looksKey = key;
@@ -236,9 +253,15 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
           stop.station.id: StopLook(
             spriteKey: npc.sprite,
             name: npc.name,
-            image: _images[ArtRegistry.instance.pathFor(npc.assetKey ?? npc.sprite)],
+            image:
+                _images[ArtRegistry.instance.pathFor(
+                  npc.assetKey ?? npc.sprite,
+                )],
             done: session.progress.hasCompleted(stop.station.id),
-            locked: !session.progression.isStationUnlocked(stop.station, session.progress),
+            locked: !session.progression.isStationUnlocked(
+              stop.station,
+              session.progress,
+            ),
             next: stop.station.id == next?.id,
           ),
     };
@@ -259,7 +282,11 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(session.progression.lockReasonForStation(station, session.world))),
+          SnackBar(
+            content: Text(
+              session.progression.lockReasonForStation(station, session.world),
+            ),
+          ),
         );
       setState(() => _busy = false);
       return;
@@ -285,7 +312,9 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
         );
       case StationChoice.review:
         await Navigator.of(context).push<void>(
-          BuildingRoute(builder: (_) => PastConversationScreen(station: station, npc: npc)),
+          BuildingRoute(
+            builder: (_) => PastConversationScreen(station: station, npc: npc),
+          ),
         );
       case StationChoice.leave:
       case null:
@@ -336,7 +365,13 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
               // The street itself. Drag along it to walk.
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTapUp: (d) => _tapScene(d.localPosition, street, viewport, looks, session),
+                onTapUp: (d) => _tapScene(
+                  d.localPosition,
+                  street,
+                  viewport,
+                  looks,
+                  session,
+                ),
                 onVerticalDragUpdate: (d) {
                   if (_busy) return;
                   final dir = d.delta.dy < -1 ? 1 : (d.delta.dy > 1 ? -1 : 0);
@@ -362,7 +397,8 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
               if (!_firstPerson)
                 ValueListenableBuilder<int>(
                   valueListenable: _frame,
-                  builder: (context, _, _) => _player(_camera(viewport), session),
+                  builder: (context, _, _) =>
+                      _player(_camera(viewport), session),
                 ),
 
               // Floating speech bubble over whoever's in reach.
@@ -372,7 +408,12 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
                   if (inReach == null || _busy) return const SizedBox.shrink();
                   final look = looks[inReach.station.id];
                   if (look == null) return const SizedBox.shrink();
-                  final rect = personRect(inReach, look, _camera(viewport), hop: _hopOf(inReach.station.id));
+                  final rect = personRect(
+                    inReach,
+                    look,
+                    _camera(viewport),
+                    hop: _hopOf(inReach.station.id),
+                  );
                   if (rect == null) return const SizedBox.shrink();
                   return _TalkBubble(
                     key: ValueKey(inReach.station.id),
@@ -403,23 +444,32 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: ValueListenableBuilder<int>(
-                            valueListenable: _frame,
-                            builder: (context, _, _) => _QuestTracker(
-                              street: street,
-                              playerZ: walker.z,
-                              looks: looks,
-                              objective: objectiveStop,
-                              streetName: city.streetName ?? city.name,
-                              cityName: city.name,
-                              onStopTap: _travelToStop,
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 560),
+                              child: ValueListenableBuilder<int>(
+                                valueListenable: _frame,
+                                builder: (context, _, _) => _QuestTracker(
+                                  street: street,
+                                  playerZ: walker.z,
+                                  looks: looks,
+                                  objective: objectiveStop,
+                                  streetName: city.streetName ?? city.name,
+                                  cityName: city.name,
+                                  onStopTap: _travelToStop,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         RoundIconButton(
-                          icon: _firstPerson ? Icons.person_rounded : Icons.visibility_rounded,
-                          tooltip: _firstPerson ? 'Third-person view' : 'First-person view',
+                          icon: _firstPerson
+                              ? Icons.person_rounded
+                              : Icons.visibility_rounded,
+                          tooltip: _firstPerson
+                              ? 'Third-person view'
+                              : 'First-person view',
                           onPressed: () {
                             setState(() => _firstPerson = !_firstPerson);
                             _wake();
@@ -444,9 +494,11 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
                   nextLabel: objectiveStop == null
                       ? null
                       : (inReach?.station.id == objectiveStop.station.id
-                          ? null
-                          : 'Go to ${looks[objectiveStop.station.id]?.name ?? 'next'}'),
-                  onNext: objectiveStop == null ? null : () => _travelToStop(objectiveStop!),
+                            ? null
+                            : 'Go to ${looks[objectiveStop.station.id]?.name ?? 'next'}'),
+                  onNext: objectiveStop == null
+                      ? null
+                      : () => _travelToStop(objectiveStop!),
                 ),
               ),
             ],
@@ -497,7 +549,9 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
             0 => AvatarPose.strideA,
             _ => AvatarPose.strideB,
           };
-    final bob = moving && !_reduceMotion ? 2.4 * math.sin(stride * math.pi).abs() : 0.0;
+    final bob = moving && !_reduceMotion
+        ? 2.4 * math.sin(stride * math.pi).abs()
+        : 0.0;
     final width = AvatarSprite.widthFor(avatar, height: height);
     return Positioned(
       left: feet.dx - width / 2,
@@ -508,7 +562,10 @@ class _StreetScreenState extends State<StreetScreen> with SingleTickerProviderSt
           alignment: Alignment.bottomCenter,
           children: [
             Positioned(
-              bottom: height * (1 - AvatarSprite.feetFraction(avatar)) - height * 0.04 + bob,
+              bottom:
+                  height * (1 - AvatarSprite.feetFraction(avatar)) -
+                  height * 0.04 +
+                  bob,
               child: Container(
                 width: width * 0.7,
                 height: height * 0.08,
@@ -556,9 +613,13 @@ class _QuestTracker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final done = street.stops.where((s) => looks[s.station.id]?.done ?? false).length;
+    final done = street.stops
+        .where((s) => looks[s.station.id]?.done ?? false)
+        .length;
     final next = objective;
-    final distance = next == null ? null : (StreetLayout.standZ(next) - playerZ).round();
+    final distance = next == null
+        ? null
+        : (StreetLayout.standZ(next) - playerZ).round();
     final nextName = next == null ? null : looks[next.station.id]?.name;
 
     return Container(
@@ -579,12 +640,19 @@ class _QuestTracker extends StatelessWidget {
                   '$cityName · $streetName',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                  ),
                 ),
               ),
               Text(
                 '$done/${street.stops.length}',
-                style: const TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w700, fontSize: 12.5),
+                style: const TextStyle(
+                  color: Palette.inkSoft,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12.5,
+                ),
               ),
             ],
           ),
@@ -602,11 +670,15 @@ class _QuestTracker extends StatelessWidget {
                   next == null
                       ? 'Everyone met on this street!'
                       : distance!.abs() <= 3
-                          ? '$nextName is right here'
-                          : '$nextName · ${distance.abs()} m ${distance > 0 ? 'ahead' : 'behind'}',
+                      ? '$nextName is right here'
+                      : '$nextName · ${distance.abs()} m ${distance > 0 ? 'ahead' : 'behind'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w600, fontSize: 12.5),
+                  style: const TextStyle(
+                    color: Palette.inkSoft,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.5,
+                  ),
                 ),
               ),
             ],
@@ -650,7 +722,8 @@ class _RouteDots extends StatelessWidget {
 
   static const double _inset = 10;
 
-  double _xFor(double z) => _inset + (width - _inset * 2) * (z / street.length).clamp(0.0, 1.0);
+  double _xFor(double z) =>
+      _inset + (width - _inset * 2) * (z / street.length).clamp(0.0, 1.0);
 
   @override
   Widget build(BuildContext context) {
@@ -663,7 +736,10 @@ class _RouteDots extends StatelessWidget {
           top: 11,
           child: Container(
             height: 4,
-            decoration: BoxDecoration(color: Palette.gray, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(
+              color: Palette.gray,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
         ),
         // Walked so far.
@@ -673,7 +749,10 @@ class _RouteDots extends StatelessWidget {
           child: Container(
             width: (_xFor(playerZ) - _inset).clamp(0.0, width),
             height: 4,
-            decoration: BoxDecoration(color: Palette.lemon, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(
+              color: Palette.lemon,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
         ),
         for (final stop in street.stops)
@@ -682,7 +761,8 @@ class _RouteDots extends StatelessWidget {
             top: 0,
             child: Semantics(
               button: true,
-              label: 'Walk to ${looks[stop.station.id]?.name ?? stop.station.name}',
+              label:
+                  'Walk to ${looks[stop.station.id]?.name ?? stop.station.name}',
               excludeSemantics: true,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -729,10 +809,10 @@ class _RouteDots extends StatelessWidget {
         color: done
             ? Palette.lemonShade
             : isNext
-                ? Palette.peachDeep
-                : locked
-                    ? Palette.lilac
-                    : Palette.white,
+            ? Palette.peachDeep
+            : locked
+            ? Palette.lilac
+            : Palette.white,
         border: Border.all(
           color: done || isNext ? Palette.white : Palette.grayShade,
           width: 2,
@@ -765,10 +845,15 @@ class _TalkBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final left = (anchor.dx - _width / 2).clamp(12.0, viewport.width - _width - 12);
+    final left = (anchor.dx - _width / 2).clamp(
+      12.0,
+      viewport.width - _width - 12,
+    );
     final tail = (anchor.dx - left).clamp(24.0, _width - 24);
     final top = math.max(140.0, anchor.dy - 58);
-    final label = locked ? '$name is busy' : (done ? 'Talk again' : 'Talk to $name');
+    final label = locked
+        ? '$name is busy'
+        : (done ? 'Talk again' : 'Talk to $name');
 
     return Positioned(
       left: left,
@@ -790,7 +875,10 @@ class _TalkBubble extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap,
             child: CustomPaint(
-              painter: _BubbleTailPainter(tailX: tail, colour: locked ? Palette.lilac : Palette.white),
+              painter: _BubbleTailPainter(
+                tailX: tail,
+                colour: locked ? Palette.lilac : Palette.white,
+              ),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 9, 10, 9),
                 margin: const EdgeInsets.only(bottom: 9),
@@ -808,13 +896,20 @@ class _TalkBubble extends StatelessWidget {
                         children: [
                           Text(
                             locked ? 'Ahora no…' : '¡Hola!',
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
                           ),
                           Text(
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Palette.inkSoft, fontSize: 12.5, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              color: Palette.inkSoft,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),
@@ -860,7 +955,8 @@ class _BubbleTailPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BubbleTailPainter old) => old.tailX != tailX || old.colour != colour;
+  bool shouldRepaint(_BubbleTailPainter old) =>
+      old.tailX != tailX || old.colour != colour;
 }
 
 /// Hold-to-walk buttons, and a "go to the next person" button between them.
@@ -993,8 +1089,15 @@ class _HoldButtonState extends State<_HoldButton> {
               boxShadow: AppTheme.softShadow(lift: 1.1),
             ),
             child: Container(
-              decoration: BoxDecoration(color: widget.colour, shape: BoxShape.circle),
-              child: Icon(widget.icon, size: widget.size * 0.42, color: Palette.ink),
+              decoration: BoxDecoration(
+                color: widget.colour,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                widget.icon,
+                size: widget.size * 0.42,
+                color: Palette.ink,
+              ),
             ),
           ),
         ),
@@ -1005,4 +1108,5 @@ class _HoldButtonState extends State<_HoldButton> {
 
 /// Exposed for tests: the walker in charge of a street.
 @visibleForTesting
-StreetWalker? debugWalkerOf(State state) => state is _StreetScreenState ? state._walker : null;
+StreetWalker? debugWalkerOf(State state) =>
+    state is _StreetScreenState ? state._walker : null;

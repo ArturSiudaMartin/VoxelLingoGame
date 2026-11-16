@@ -88,7 +88,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final wide = Breakpoints.isWide(context);
+    final wide = Breakpoints.isSpacious(context);
     final hero = _Hero(compact: !wide);
     final form = _formCard(wide);
 
@@ -328,14 +328,17 @@ class _Hero extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
             'Voxel Lingo',
+            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.5),
           ),
           const SizedBox(height: 2),
           const Text(
             'Learn to speak. Not to read.',
+            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15, color: Palette.inkSoft, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: compact ? 8 : 24),

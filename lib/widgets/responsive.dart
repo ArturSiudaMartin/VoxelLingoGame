@@ -12,6 +12,12 @@ class Breakpoints {
   static const double wide = 760;
 
   static bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= wide;
+
+  /// Above this, a form and an illustration can share the screen without
+  /// either being squeezed.
+  static const double spacious = 980;
+
+  static bool isSpacious(BuildContext context) => MediaQuery.sizeOf(context).width >= spacious;
 }
 
 /// Caps [child] at a readable width and centres it. On a phone it's a no-op;
