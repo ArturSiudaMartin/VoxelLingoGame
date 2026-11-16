@@ -5,10 +5,11 @@ import '../../data/models/avatar.dart';
 import '../../data/models/user_profile.dart';
 import '../../services/placement_scorer.dart';
 import '../../state/session.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../widgets/backgrounds/country_backdrop.dart';
 import '../../widgets/backgrounds/globe_background.dart';
-import '../../widgets/readable_text.dart';
+import '../../widgets/responsive.dart';
 import '../../widgets/voxel_flag.dart';
 import '../../widgets/voxel_sprite.dart';
 import '../../widgets/voxel_ui.dart';
@@ -18,7 +19,8 @@ import 'placement_exam_screen.dart';
 
 enum _Step { language, avatar, examOffer, exam, result, intro }
 
-/// Language choice -> placement exam (or skip) -> beginner intro conversation.
+/// Language choice -> character -> placement check (or skip) -> the first
+/// conversation.
 ///
 /// Held in one widget because the steps share state and always run in order.
 /// The flow ends by setting `placementTaken` and `introCompleted` on the
@@ -100,39 +102,37 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   Widget build(BuildContext context) {
     final session = context.watch<Session>();
 
-    switch (_step) {
+    final Widget page = switch (_step) {
       // Before a language is picked there's no country to show, so the globe
       // stands in — and it doubles as the menu of what's available.
-      case _Step.language:
-        return GlobeBackground(child: _LanguageStep(onChoose: _chooseLanguage));
-
+      _Step.language => GlobeBackground(child: _LanguageStep(onChoose: _chooseLanguage)),
       // From here on the chosen country is the backdrop.
-      case _Step.avatar:
-        return CountryBackdrop(
+      _Step.avatar => CountryBackdrop(
           child: AvatarCreatorScreen(
             initial: session.avatar,
             playerName: session.requireProfile.displayName,
             onDone: _chooseAvatar,
           ),
-        );
-      case _Step.examOffer:
-        return CountryBackdrop(
+        ),
+      _Step.examOffer => CountryBackdrop(
           child: _ExamOfferStep(
             onTake: () => setState(() => _step = _Step.exam),
             onSkip: _skipExam,
           ),
-        );
-      case _Step.exam:
-        return CountryBackdrop(
-          child: PlacementExamScreen(onFinished: _onExamFinished),
-        );
-      case _Step.result:
-        return CountryBackdrop(
+        ),
+      _Step.exam => CountryBackdrop(child: PlacementExamScreen(onFinished: _onExamFinished)),
+      _Step.result => CountryBackdrop(
           child: _ResultStep(result: _examResult!, onContinue: _afterResult),
-        );
-      case _Step.intro:
-        return _IntroStep(onCompleted: _completeIntro);
-    }
+        ),
+      _Step.intro => _IntroStep(onCompleted: _completeIntro),
+    };
+
+    // Steps cross-fade rather than snapping.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 320),
+      switchInCurve: Curves.easeOutCubic,
+      child: KeyedSubtree(key: ValueKey(_step), child: page),
+    );
   }
 }
 
@@ -143,41 +143,44 @@ class _LanguageStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Transparent: the globe behind is the background.
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 20),
-              // Sits directly on the globe, which is dark in places and light
-              // in others, so it carries its own halo rather than relying on
-              // a single ink colour.
-              const ReadableText(
-                'What are you here to speak?',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
-              ),
-              const Spacer(),
-              for (final language in LearningLanguage.values)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: VoxelPanel(
-                    // Nearly opaque: the flag and the smaller country line
-                    // need a steady surface, not the globe showing through.
-                    color: readableSurface,
-                    onTap: () => onChoose(language),
-                    child: LanguageFlagRow(
-                      countryId: language.countryId,
-                      languageName: language.englishName,
-                      countryName: language.countryName,
+        child: ReadableWidth(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'What are you here to speak?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'You can add another language later.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 22),
+                for (final language in LearningLanguage.values)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: VoxelPanel(
+                      onTap: () => onChoose(language),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      child: LanguageFlagRow(
+                        countryId: language.countryId,
+                        languageName: language.englishName,
+                        countryName: language.countryName,
+                      ),
                     ),
                   ),
-                ),
-              const Spacer(),
-            ],
+                // The globe fills the rest of the screen below.
+                const Spacer(),
+              ],
+            ),
           ),
         ),
       ),
@@ -196,38 +199,56 @@ class _ExamOfferStep extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              const Center(child: VoxelSprite(spriteKey: 'greeter_sol', height: 150)),
-              const SizedBox(height: 24),
-              const ReadableText(
-                'Where should we start?',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 10),
-              const VoxelPanel(
-                color: readableSurface,
-                child: Text(
-                  'A quick 5 minute check — listening, choosing and speaking. '
-                  'Or skip it and start from the very beginning.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Palette.inkSoft, height: 1.4),
+        child: ReadableWidth(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, c) => Center(
+                      child: VoxelSprite(
+                        spriteKey: 'greeter_sol',
+                        height: (c.maxHeight * 0.85).clamp(100.0, 260.0),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const Spacer(),
-              VoxelButton(label: 'Take the quick check', onPressed: onTake),
-              const SizedBox(height: 12),
-              VoxelButton(
-                label: "I'm a complete beginner",
-                color: Palette.white,
-                onPressed: onSkip,
-              ),
-              const SizedBox(height: 20),
-            ],
+                VoxelPanel(
+                  radius: 26,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Where should we start?',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'A quick 5-minute check (listening, choosing and speaking) '
+                        'finds the right pace for you. Or start from the very beginning.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Palette.inkSoft, height: 1.45),
+                      ),
+                      const SizedBox(height: 18),
+                      VoxelButton(
+                        label: 'Take the quick check',
+                        materialIcon: Icons.timer_outlined,
+                        onPressed: onTake,
+                      ),
+                      const SizedBox(height: 10),
+                      VoxelButton(
+                        label: "I'm a complete beginner",
+                        color: Palette.grayLit,
+                        onPressed: onSkip,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -248,66 +269,59 @@ class _ResultStep extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              VoxelPanel(
+        child: ReadableWidth(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: VoxelPanel(
+                radius: 26,
+                padding: const EdgeInsets.all(22),
                 child: Column(
                   children: [
-                    const VoxelIcon(iconKey: 'star', size: 54),
-                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: const BoxDecoration(color: Palette.lemonLit, shape: BoxShape.circle),
+                      child: const VoxelIcon(iconKey: 'star', size: 48),
+                    ),
+                    const SizedBox(height: 12),
+                    const SectionLabel('Your starting level'),
                     Text(
                       result.level.label,
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                      ),
+                      style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
                     ),
-                    Text(
-                      result.level.cefrHint,
-                      style: const TextStyle(color: Palette.inkSoft),
-                    ),
+                    Text(result.level.cefrHint, style: const TextStyle(color: Palette.inkSoft)),
                     if (bands.isNotEmpty) ...[
                       const SizedBox(height: 14),
-                      // One chip per band the check covered: what was
-                      // passed, what wasn't. The level above is the
-                      // conclusion; this is the working.
+                      // One chip per band the check covered: the level above
+                      // is the conclusion; this is the working.
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         alignment: WrapAlignment.center,
                         children: [
                           for (final band in bands)
-                            _BandChip(
-                              label: band.label,
-                              passed: result.passed(band),
-                            ),
+                            _BandChip(label: band.label, passed: result.passed(band)),
                         ],
                       ),
                     ],
                     const SizedBox(height: 16),
                     Text(
                       beginnerPaced
-                          ? "We'll start with the basics — hello, your name, "
-                              'your age. No reading needed.'
-                          : "You've got the basics. Conversations will move at "
-                              'a normal pace.',
+                          ? "We'll start with the basics: hello, your name, your age. "
+                              'No reading needed.'
+                          : "You've got the basics. Conversations will move at a natural pace.",
                       textAlign: TextAlign.center,
-                      style: const TextStyle(height: 1.4),
+                      style: const TextStyle(height: 1.45),
+                    ),
+                    const SizedBox(height: 20),
+                    VoxelButton(
+                      label: beginnerPaced ? 'Meet your first person' : 'Go to the map',
+                      onPressed: onContinue,
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              VoxelButton(
-                label: beginnerPaced ? 'Meet your first avatar' : 'Go to the map',
-                onPressed: onContinue,
-              ),
-              const SizedBox(height: 20),
-            ],
+            ),
           ),
         ),
       ),
@@ -327,25 +341,22 @@ class _BandChip extends StatelessWidget {
       label: '$label ${passed ? 'passed' : 'not yet'}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: passed ? Palette.lemon : Palette.grayShade,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Palette.ink, width: 2),
+          color: passed ? Palette.lemonLit : Palette.grayLit,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: AppTheme.softShadow(lift: 0.3),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              passed ? Icons.check_rounded : Icons.remove_rounded,
+              passed ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
               size: 16,
-              color: Palette.ink,
+              color: passed ? Palette.lemonShade : Palette.inkSoft,
             ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
-            ),
+            const SizedBox(width: 5),
+            Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
           ],
         ),
       ),
@@ -353,9 +364,8 @@ class _BandChip extends StatelessWidget {
   }
 }
 
-/// Hosts the opening conversation. It runs on the ordinary conversation
-/// engine — the brief is explicit that the intro is a normal scripted chat,
-/// not a bespoke tutorial system.
+/// Hosts the opening conversation on the ordinary conversation engine —
+/// the intro is a normal scripted chat, not a bespoke tutorial system.
 ///
 /// Rendered inline rather than pushed, so there's nothing to back out to and
 /// the flow can react directly when it finishes.

@@ -224,10 +224,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       'So far',
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
                     ),
-                    Spacer(),
-                    Text(
-                      'Tap a word to translate it',
-                      style: TextStyle(color: Palette.inkSoft, fontSize: 12.5),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Tap a word to translate it',
+                        textAlign: TextAlign.right,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Palette.inkSoft, fontSize: 12.5),
+                      ),
                     ),
                   ],
                 ),
@@ -1064,12 +1069,16 @@ class _YouArea extends StatelessWidget {
                 children: [
                   Icon(Icons.keyboard_arrow_up_rounded, color: Palette.inkSoft, size: 20),
                   SizedBox(width: 4),
-                  Text(
-                    'Conversation so far',
-                    style: TextStyle(
-                      color: Palette.inkSoft,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                  Flexible(
+                    child: Text(
+                      'Conversation so far',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Palette.inkSoft,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ],

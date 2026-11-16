@@ -9,6 +9,7 @@ import '../../services/speech/speech_provider.dart';
 import '../../state/session.dart';
 import '../../theme/palette.dart';
 import '../../widgets/mic_button.dart';
+import '../../widgets/responsive.dart';
 import '../../widgets/voxel_sprite.dart';
 import '../../widgets/voxel_ui.dart';
 
@@ -179,88 +180,90 @@ class _PlacementExamScreenState extends State<PlacementExamScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  // Flexible: with a large system font this and the button
-                  // beside it can't both have their natural width.
-                  Flexible(
-                    child: Text(
-                      'Question ${_index + 1} of ${_bank.questions.length}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: _finish,
-                    child: const Text(
-                      'Finish early',
-                      style: TextStyle(
-                        color: Palette.inkSoft,
-                        fontWeight: FontWeight.w700,
+        child: ReadableWidth(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    // Flexible: with a large system font this and the button
+                    // beside it can't both have their natural width.
+                    Flexible(
+                      child: Text(
+                        'Question ${_index + 1} of ${_bank.questions.length}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 10,
-                  backgroundColor: Palette.white,
-                  color: Palette.lemon,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      _QuestionPrompt(
-                        question: question,
-                        busy: _busy,
-                        onReplay: question.audioText == null
-                            ? null
-                            : () => _speak(question.audioText!),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: _finish,
+                      child: const Text(
+                        'Finish early',
+                        style: TextStyle(
+                          color: Palette.inkSoft,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                      const SizedBox(height: 24),
-                      if (question.type == ExamQuestionType.spoken)
-                        _SpokenAnswer(
-                          listening: _listening,
-                          transcript: _spokenSoFar,
-                          onTap: _toggleMic,
-                          onType: () async {
-                            final typed = await showTypeAnswerSheet(context);
-                            if (typed != null) _gradeSpoken(typed);
-                          },
-                        )
-                      else
-                        ...List.generate(question.options.length, (i) {
-                          final chosen = _chosenOption == i;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: VoxelButton(
-                              label: question.options[i],
-                              color: chosen ? Palette.lemon : Palette.white,
-                              onPressed: _chosenOption == null
-                                  ? () => _answerMultipleChoice(i)
-                                  : null,
-                            ),
-                          );
-                        }),
-                    ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 10,
+                    backgroundColor: Palette.white,
+                    color: Palette.lemon,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 24),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        _QuestionPrompt(
+                          question: question,
+                          busy: _busy,
+                          onReplay: question.audioText == null
+                              ? null
+                              : () => _speak(question.audioText!),
+                        ),
+                        const SizedBox(height: 24),
+                        if (question.type == ExamQuestionType.spoken)
+                          _SpokenAnswer(
+                            listening: _listening,
+                            transcript: _spokenSoFar,
+                            onTap: _toggleMic,
+                            onType: () async {
+                              final typed = await showTypeAnswerSheet(context);
+                              if (typed != null) _gradeSpoken(typed);
+                            },
+                          )
+                        else
+                          ...List.generate(question.options.length, (i) {
+                            final chosen = _chosenOption == i;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: VoxelButton(
+                                label: question.options[i],
+                                color: chosen ? Palette.lemon : Palette.white,
+                                onPressed: _chosenOption == null
+                                    ? () => _answerMultipleChoice(i)
+                                    : null,
+                              ),
+                            );
+                          }),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -300,7 +303,7 @@ class _QuestionPrompt extends StatelessWidget {
             const SizedBox(height: 10),
             VoxelButton(
               label: busy ? 'Playing...' : 'Play again',
-              icon: 'person',
+              materialIcon: Icons.volume_up_rounded,
               expand: false,
               compact: true,
               onPressed: busy ? null : onReplay,

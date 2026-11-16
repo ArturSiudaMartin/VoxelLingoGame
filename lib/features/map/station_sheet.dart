@@ -5,7 +5,7 @@ import '../../data/conversation_history.dart';
 import '../../data/models/world.dart';
 import '../../state/session.dart';
 import '../../theme/palette.dart';
-import '../../widgets/dotted_surface.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/voxel_sprite.dart';
 import '../../widgets/voxel_ui.dart';
 import '../conversation/chat_log.dart';
@@ -26,11 +26,14 @@ Future<StationChoice?> showStationSheet({
   return showModalBottomSheet<StationChoice>(
     context: context,
     backgroundColor: Colors.transparent,
+    barrierColor: Palette.ink.withValues(alpha: 0.25),
+    constraints: const BoxConstraints(maxWidth: 520),
     builder: (context) => Container(
-      padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+      decoration: BoxDecoration(
         color: Palette.cream,
-        border: Border(top: BorderSide(color: Palette.ink, width: 4)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: AppTheme.softShadow(lift: 1.4),
       ),
       child: SafeArea(
         top: false,
@@ -54,7 +57,7 @@ Future<StationChoice?> showStationSheet({
                         npc.name,
                         style: const TextStyle(
                           fontSize: 20,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       Text(
@@ -77,13 +80,15 @@ Future<StationChoice?> showStationSheet({
             const SizedBox(height: 18),
             VoxelButton(
               label: alreadyDone ? 'Talk again' : 'Start talking',
+              materialIcon: Icons.chat_bubble_rounded,
               onPressed: () => Navigator.of(context).pop(StationChoice.talk),
             ),
             if (alreadyDone) ...[
               const SizedBox(height: 10),
               VoxelButton(
                 label: 'View past conversation',
-                color: Palette.white,
+                color: Palette.grayLit,
+                materialIcon: Icons.history_rounded,
                 onPressed: () => Navigator.of(context).pop(StationChoice.review),
               ),
             ],
@@ -160,8 +165,8 @@ class _PastConversationScreenState extends State<PastConversationScreen> {
     final session = context.watch<Session>();
     final saved = _saved;
 
-    return DottedScaffold(
-      appBar: AppBar(title: Text(widget.npc.name.toUpperCase())),
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.npc.name)),
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator(color: Palette.ink))

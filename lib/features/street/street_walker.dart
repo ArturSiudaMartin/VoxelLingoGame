@@ -94,6 +94,7 @@ class StreetWalker {
       final arrive = math.sqrt(2 * brake * remaining.abs()) * 0.9;
       desired = remaining.sign * math.min(top, arrive);
       if (remaining.abs() < 0.05) {
+        distance += remaining.abs();
         z = goal;
         velocity = 0;
         target = null;

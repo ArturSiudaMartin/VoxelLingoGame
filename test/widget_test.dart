@@ -73,7 +73,9 @@ void main() {
     // Backgrounds animate forever, so pumpAndSettle would never return.
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('VOXEL LINGO'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Voxel Lingo'), findsOneWidget);
+    // The mode tab and the button.
+    expect(find.text('Sign in'), findsNWidgets(2));
+    expect(find.text('Create account'), findsOneWidget);
   });
 }
