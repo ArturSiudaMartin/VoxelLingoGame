@@ -1,0 +1,124 @@
+{
+  "_comment": "Cable car tickets: 'un billete de ida y vuelta' versus 'solo ida'.",
+  "id": "bcn_montjuic",
+  "title": "The cable car to Montjuïc",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "laia",
+        "simple": "¡Hola! Soy Laia. ¿Subes al castillo?",
+        "standard": "¡Hola! Soy Laia, del teleférico. ¿Subes al castillo de Montjuïc?",
+        "english": "Hi! I'm Laia, from the cable car. Are you going up to Montjuïc castle?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Laia" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": ["si", "si quiero subir", "si por favor", "quiero subir"],
+          "requireAny": [["si", "subir", "quiero"]],
+          "next": "which_ticket"
+        },
+        {
+          "id": "r_what",
+          "teaches": "¿qué es?",
+          "accept": ["que es el castillo", "que es", "que hay arriba"],
+          "requireAny": [["que"]],
+          "next": "castle"
+        }
+      ]
+    },
+    {
+      "id": "castle",
+      "line": {
+        "speaker": "laia",
+        "simple": "Es un castillo muy antiguo. Hay vistas muy bonitas.",
+        "standard": "Es un castillo muy antiguo. Desde arriba hay unas vistas preciosas del mar.",
+        "english": "It's a very old castle. From the top there are beautiful views of the sea."
+      },
+      "autoAdvanceTo": "which_ticket"
+    },
+    {
+      "id": "which_ticket",
+      "line": {
+        "speaker": "laia",
+        "simple": "¿Ida o ida y vuelta?",
+        "standard": "¿Quieres un billete de ida o de ida y vuelta?",
+        "english": "Would you like a single or a return ticket?",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "expected": [
+        {
+          "id": "r_return",
+          "teaches": "ida y vuelta",
+          "accept": ["ida y vuelta", "un billete de ida y vuelta", "de ida y vuelta por favor"],
+          "requireAny": [["vuelta"]],
+          "next": "return"
+        },
+        {
+          "id": "r_single",
+          "teaches": "solo ida",
+          "accept": ["solo ida", "de ida", "un billete de ida", "ida por favor"],
+          "requireAny": [["ida"]],
+          "next": "single"
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "line": {
+        "speaker": "laia",
+        "simple": "Ida y vuelta: dieciséis euros.",
+        "standard": "Ida y vuelta, son dieciséis euros, por favor.",
+        "english": "Return, that's sixteen euros, please.",
+        "cues": [{ "type": "highlight", "word": "vuelta" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "single",
+      "line": {
+        "speaker": "laia",
+        "simple": "Solo ida: once euros. Bajas andando, ¿vale?",
+        "standard": "Solo ida, son once euros. Entonces bajas andando, ¿vale?",
+        "english": "Single, that's eleven euros. So you walk down, OK?",
+        "cues": [{ "type": "highlight", "word": "ida" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "laia",
+        "simple": "¡Disfruta de las vistas! Adiós.",
+        "standard": "¡Disfruta de las vistas! Hasta luego.",
+        "english": "Enjoy the views! See you later."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "laia",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_scared",
+      "keywords": ["miedo", "alto", "peligroso"],
+      "line": {
+        "speaker": "laia",
+        "simple": "¡No hay peligro! Es muy seguro.",
+        "standard": "¡No te preocupes, no hay ningún peligro! Es muy seguro.",
+        "english": "Don't worry, there's no danger at all! It's very safe."
+      }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "_comment": "Hiring a rowing boat on the Retiro lake: 'quiero una barca', 'para dos personas', numbers for time.",
+  "id": "madrid_retiro",
+  "title": "A boat in the Retiro",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "pablo",
+        "simple": "¡Hola! Me llamo Pablo. ¿Quieres una barca?",
+        "standard": "¡Hola, buenas! Me llamo Pablo. ¿Quieres una barca para el lago?",
+        "english": "Hi there! My name is Pablo. Would you like a boat for the lake?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Pablo" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "sí, quiero una barca",
+          "accept": ["si quiero una barca", "si por favor", "una barca por favor", "si"],
+          "requireAny": [["si", "barca", "quiero"]],
+          "next": "how_many"
+        },
+        {
+          "id": "r_no",
+          "teaches": "no, gracias",
+          "accept": ["no gracias", "no", "ahora no"],
+          "requireAny": [["no"]],
+          "next": "park_tip"
+        }
+      ]
+    },
+    {
+      "id": "how_many",
+      "line": {
+        "speaker": "pablo",
+        "simple": "¿Para cuántas personas?",
+        "standard": "Muy bien. ¿Para cuántas personas es?",
+        "english": "Very good. How many people is it for?",
+        "cues": [{ "type": "highlight", "word": "personas" }]
+      },
+      "expected": [
+        {
+          "id": "r_one",
+          "teaches": "para una persona",
+          "accept": ["para una persona", "una persona", "solo yo", "para mi"],
+          "requireAny": [["una", "uno", "yo", "mi", "solo"]],
+          "next": "time"
+        },
+        {
+          "id": "r_two",
+          "teaches": "para dos personas",
+          "accept": ["para dos personas", "dos personas", "dos", "somos dos"],
+          "requireAny": [["dos"]],
+          "next": "time"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "line": {
+        "speaker": "pablo",
+        "simple": "Vale. Son seis euros por cuarenta y cinco minutos.",
+        "standard": "Perfecto. Son seis euros por cuarenta y cinco minutos en el lago.",
+        "english": "Perfect. It's six euros for forty-five minutes on the lake.",
+        "cues": [{ "type": "highlight", "word": "seis" }, { "type": "icon", "icon": "clock" }]
+      },
+      "autoAdvanceTo": "goodbye_boat"
+    },
+    {
+      "id": "park_tip",
+      "line": {
+        "speaker": "pablo",
+        "simple": "Vale. El parque es muy bonito. ¡Pasea!",
+        "standard": "Vale, no pasa nada. El parque es precioso para pasear.",
+        "english": "OK, no problem. The park is lovely for a walk."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye_boat",
+      "line": {
+        "speaker": "pablo",
+        "simple": "Aquí tienes la barca. ¡Adiós!",
+        "standard": "Aquí tienes la barca. ¡Ten cuidado y disfruta! ¡Adiós!",
+        "english": "Here's the boat. Be careful and enjoy! Goodbye!"
+      },
+      "end": true
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "pablo",
+        "simple": "¡Adiós! Hasta luego.",
+        "standard": "¡Adiós! Hasta luego.",
+        "english": "Goodbye! See you later."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "pablo",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_price",
+      "keywords": ["cuanto", "precio", "cuesta"],
+      "line": {
+        "speaker": "pablo",
+        "simple": "La barca cuesta seis euros.",
+        "standard": "La barca cuesta seis euros, no es caro.",
+        "english": "The boat costs six euros, it isn't expensive."
+      }
+    }
+  ]
+}

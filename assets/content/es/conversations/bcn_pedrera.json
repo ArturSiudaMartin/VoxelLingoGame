@@ -1,0 +1,141 @@
+{
+  "_comment": "Describing things with ser + adjective: 'es muy bonito', 'es raro', 'es diferente'.",
+  "id": "bcn_pedrera",
+  "title": "Is it beautiful?",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "mireia",
+        "simple": "¡Hola! Soy Mireia. Mira, es La Pedrera.",
+        "standard": "¡Hola! Soy Mireia. Mira, ese edificio es La Pedrera, de Gaudí.",
+        "english": "Hi! I'm Mireia. Look, that building is La Pedrera, by Gaudí.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Mireia" }]
+      },
+      "autoAdvanceTo": "opinion"
+    },
+    {
+      "id": "opinion",
+      "line": {
+        "speaker": "mireia",
+        "simple": "¿Es bonito?",
+        "standard": "¿Qué te parece? ¿Es bonito?",
+        "english": "What do you think? Is it beautiful?",
+        "cues": [{ "type": "highlight", "word": "bonito" }]
+      },
+      "expected": [
+        {
+          "id": "r_beautiful",
+          "teaches": "es muy bonito",
+          "accept": ["es muy bonito", "si es bonito", "es precioso", "muy bonito", "si"],
+          "requireAny": [["bonito", "precioso", "si", "bonita"]],
+          "next": "agree",
+          "slips": [
+            {
+              "id": "slip_esta_bonito",
+              "triggers": ["esta bonito", "esta muy bonito"],
+              "correctedNodeId": "correct_es",
+              "targetWord": "es"
+            }
+          ]
+        },
+        {
+          "id": "r_strange",
+          "teaches": "es raro",
+          "accept": ["es raro", "es muy raro", "es diferente", "no se"],
+          "requireAny": [["raro", "diferente", "se", "extrano"]],
+          "next": "strange"
+        }
+      ]
+    },
+    {
+      "id": "correct_es",
+      "line": {
+        "speaker": "mireia",
+        "simple": "Sí, es muy bonito.",
+        "standard": "Sí, es muy bonito, ¿verdad?",
+        "english": "Yes, it's really beautiful, isn't it?",
+        "emphasize": "es",
+        "cues": [{ "type": "highlight", "word": "es" }]
+      },
+      "autoAdvanceTo": "roof"
+    },
+    {
+      "id": "agree",
+      "line": {
+        "speaker": "mireia",
+        "simple": "¡Sí! Es mi edificio favorito.",
+        "standard": "¡Estoy de acuerdo! Es mi edificio favorito de la ciudad.",
+        "english": "I agree! It's my favourite building in the city."
+      },
+      "autoAdvanceTo": "roof"
+    },
+    {
+      "id": "strange",
+      "line": {
+        "speaker": "mireia",
+        "simple": "Sí, es diferente. No hay líneas rectas.",
+        "standard": "Sí, es muy diferente. ¡No tiene ninguna línea recta!",
+        "english": "Yes, it's very different. It doesn't have a single straight line!"
+      },
+      "autoAdvanceTo": "roof"
+    },
+    {
+      "id": "roof",
+      "line": {
+        "speaker": "mireia",
+        "simple": "Arriba hay chimeneas muy raras. ¿Quieres subir?",
+        "standard": "En el tejado hay unas chimeneas muy curiosas. ¿Quieres subir?",
+        "english": "On the roof there are some very curious chimneys. Do you want to go up?"
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": ["si quiero subir", "si", "vale", "claro"],
+          "requireAny": [["si", "vale", "claro", "subir"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no", "otro dia"],
+          "requireAny": [["no", "otro"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "mireia",
+        "simple": "¡Muy bien! Adiós.",
+        "standard": "¡Genial! Que lo disfrutes. ¡Adiós!",
+        "english": "Great! Enjoy it. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "mireia",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_gaudi",
+      "keywords": ["gaudi", "arquitecto", "quien"],
+      "line": {
+        "speaker": "mireia",
+        "simple": "Gaudí es el arquitecto. Es muy famoso.",
+        "standard": "Gaudí es el arquitecto, el más famoso de Barcelona.",
+        "english": "Gaudí is the architect, the most famous one in Barcelona."
+      }
+    }
+  ]
+}

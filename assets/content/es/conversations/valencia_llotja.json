@@ -1,0 +1,138 @@
+{
+  "_comment": "Visiting a monument: '¿se puede entrar?', '¿cuánto cuesta la entrada?', and days of the week.",
+  "id": "valencia_llotja",
+  "title": "Visiting the Llotja",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "joan",
+        "simple": "Buenos días. Soy Joan. Esto es la Llotja.",
+        "standard": "Buenos días. Soy Joan. Bienvenido a la Llotja de la Seda.",
+        "english": "Good morning. I'm Joan. Welcome to the Silk Exchange.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Joan" }]
+      },
+      "expected": [
+        {
+          "id": "r_enter",
+          "teaches": "¿se puede entrar?",
+          "accept": ["se puede entrar", "puedo entrar", "esta abierto", "se puede visitar"],
+          "requireAny": [["entrar", "abierto", "visitar"]],
+          "next": "yes_enter"
+        },
+        {
+          "id": "r_what",
+          "accept": ["que es", "que es la llotja", "que es esto"],
+          "requireAny": [["que"]],
+          "next": "what"
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "line": {
+        "speaker": "joan",
+        "simple": "Aquí vendían seda. Es muy antigua.",
+        "standard": "Aquí se vendía seda hace quinientos años. Es Patrimonio de la Humanidad.",
+        "english": "Silk was sold here five hundred years ago. It's a World Heritage Site.",
+        "cues": [{ "type": "highlight", "word": "seda" }]
+      },
+      "autoAdvanceTo": "yes_enter"
+    },
+    {
+      "id": "yes_enter",
+      "line": {
+        "speaker": "joan",
+        "simple": "Sí, puedes entrar. ¿Quieres una entrada?",
+        "standard": "Sí, claro, se puede entrar. ¿Quieres una entrada?",
+        "english": "Yes, of course you can go in. Would you like a ticket?",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "expected": [
+        {
+          "id": "r_price",
+          "teaches": "¿cuánto cuesta la entrada?",
+          "accept": ["cuanto cuesta la entrada", "cuanto cuesta", "cuanto es"],
+          "requireAny": [["cuanto", "cuesta", "precio"]],
+          "next": "price"
+        },
+        {
+          "id": "r_yes",
+          "accept": ["si por favor", "una entrada por favor", "si"],
+          "requireAny": [["si", "entrada"]],
+          "next": "price"
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "joan",
+        "simple": "Cuesta dos euros. El domingo es gratis.",
+        "standard": "Cuesta dos euros, pero los domingos es gratis.",
+        "english": "It costs two euros, but on Sundays it's free.",
+        "cues": [{ "type": "highlight", "word": "domingos" }]
+      },
+      "expected": [
+        {
+          "id": "r_today_sunday",
+          "teaches": "hoy es domingo",
+          "accept": ["hoy es domingo", "es domingo", "y hoy"],
+          "requireAny": [["domingo", "hoy"]],
+          "next": "not_sunday"
+        },
+        {
+          "id": "r_pay",
+          "accept": ["vale", "aqui tiene", "dos euros", "muy bien"],
+          "requireAny": [["vale", "aqui", "dos", "bien"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "not_sunday",
+      "line": {
+        "speaker": "joan",
+        "simple": "No, hoy es sábado. ¡Lo siento!",
+        "standard": "¡Ja, ja! No, hoy es sábado. Lo siento, son dos euros.",
+        "english": "Ha ha! No, today is Saturday. Sorry, it's two euros.",
+        "cues": [{ "type": "highlight", "word": "sábado" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "joan",
+        "simple": "Pasa. ¡Mira el techo!",
+        "standard": "Adelante, pasa. ¡No te olvides de mirar el techo!",
+        "english": "Go ahead, come in. Don't forget to look at the ceiling!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "joan",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_photo",
+      "keywords": ["foto", "fotos", "camara"],
+      "line": {
+        "speaker": "joan",
+        "simple": "Sí, puedes hacer fotos.",
+        "standard": "Sí, dentro puedes hacer fotos, pero sin flash.",
+        "english": "Yes, you can take photos inside, but without flash."
+      }
+    }
+  ]
+}

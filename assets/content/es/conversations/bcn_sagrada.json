@@ -1,0 +1,147 @@
+{
+  "_comment": "Big numbers and 'es muy alto': how old the Sagrada Família is, and '¿cuándo termina?'.",
+  "id": "bcn_sagrada",
+  "title": "How old is the Sagrada Família?",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "xavi",
+        "simple": "¡Hola! Soy Xavi. ¡Mira qué alta es!",
+        "standard": "¡Hola! Soy Xavi. ¡Mira qué alta es la Sagrada Família!",
+        "english": "Hi! I'm Xavi. Look how tall the Sagrada Família is!",
+        "cues": [{ "type": "nameBadge", "badgeText": "Xavi" }, { "type": "icon", "icon": "sagrada" }]
+      },
+      "expected": [
+        {
+          "id": "r_tall",
+          "teaches": "es muy alta",
+          "accept": ["es muy alta", "si es muy alta", "es enorme", "muy alta"],
+          "requireAny": [["alta", "enorme", "grande"]],
+          "next": "age_q",
+          "slips": [
+            {
+              "id": "slip_alto",
+              "triggers": ["es muy alto", "muy alto"],
+              "correctedNodeId": "correct_alta",
+              "targetWord": "alta"
+            }
+          ]
+        },
+        {
+          "id": "r_old",
+          "teaches": "¿cuántos años tiene?",
+          "accept": ["cuantos anos tiene", "es muy antigua", "cuantos anos"],
+          "requireAny": [["anos", "antigua", "vieja"]],
+          "next": "age"
+        }
+      ]
+    },
+    {
+      "id": "correct_alta",
+      "line": {
+        "speaker": "xavi",
+        "simple": "Sí, es muy alta. La iglesia es alta.",
+        "standard": "Sí, es muy alta. La iglesia es altísima.",
+        "english": "Yes, it's very tall. The church is incredibly tall.",
+        "emphasize": "alta",
+        "cues": [{ "type": "highlight", "word": "alta" }]
+      },
+      "autoAdvanceTo": "age_q"
+    },
+    {
+      "id": "age_q",
+      "line": {
+        "speaker": "xavi",
+        "simple": "¿Sabes cuántos años tiene?",
+        "standard": "¿Y sabes cuántos años tiene?",
+        "english": "And do you know how old it is?"
+      },
+      "expected": [
+        {
+          "id": "r_dont_know",
+          "teaches": "no lo sé",
+          "accept": ["no lo se", "no se", "no", "cuantos"],
+          "requireAny": [["se", "no", "cuantos"]],
+          "next": "age"
+        },
+        {
+          "id": "r_guess",
+          "accept": ["cien anos", "mas de cien anos", "muchos anos"],
+          "requireAny": [["anos", "cien"]],
+          "next": "age"
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "line": {
+        "speaker": "xavi",
+        "simple": "Es de mil ochocientos ochenta y dos. ¡Y no está terminada!",
+        "standard": "La empezaron en mil ochocientos ochenta y dos, ¡y todavía no está terminada!",
+        "english": "They started it in eighteen eighty-two, and it still isn't finished!",
+        "cues": [{ "type": "highlight", "word": "terminada" }]
+      },
+      "expected": [
+        {
+          "id": "r_when_end",
+          "teaches": "¿cuándo termina?",
+          "accept": ["cuando termina", "cuando terminan", "cuando esta terminada"],
+          "requireAny": [["cuando", "termina", "terminan"]],
+          "next": "end"
+        },
+        {
+          "id": "r_wow",
+          "accept": ["increible", "que bien", "vaya", "uau"],
+          "requireAny": [["increible", "bien", "vaya", "uau"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "line": {
+        "speaker": "xavi",
+        "simple": "¡Nadie lo sabe!",
+        "standard": "¡Buena pregunta! La verdad es que nadie lo sabe.",
+        "english": "Good question! The truth is nobody knows."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "xavi",
+        "simple": "¡Adiós! Haz muchas fotos.",
+        "standard": "¡Adiós! Y haz muchas fotos.",
+        "english": "Goodbye! And take lots of photos."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "xavi",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_inside",
+      "keywords": ["entrar", "dentro", "entrada"],
+      "line": {
+        "speaker": "xavi",
+        "simple": "Dentro es precioso. Compra la entrada en internet.",
+        "standard": "Por dentro es precioso. Es mejor comprar la entrada en internet.",
+        "english": "It's beautiful inside. It's best to buy your ticket online.",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      }
+    }
+  ]
+}

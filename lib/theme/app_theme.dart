@@ -36,7 +36,15 @@ class AppTheme {
               fontWeight: FontWeight.w800,
               color: Palette.ink,
             ),
-            bodyMedium: const TextStyle(fontSize: 15, height: 1.35),
+            // copyWith replaces the whole style, so the ink from apply() above
+            // is lost unless restated. bodyMedium is the default for every
+            // Text without its own colour, and with no colour Flutter paints
+            // white — white on the app's white panels.
+            bodyMedium: const TextStyle(
+              fontSize: 15,
+              height: 1.35,
+              color: Palette.ink,
+            ),
           ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Palette.lemon,

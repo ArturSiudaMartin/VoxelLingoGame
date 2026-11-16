@@ -1,0 +1,162 @@
+{
+  "_comment": "Buying match tickets: numbers ('dos entradas'), 'para el partido', and '¿cuánto es?'.",
+  "id": "bcn_camp_nou",
+  "title": "Tickets for Camp Nou",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "marc",
+        "simple": "¡Hola! Soy Marc. ¿Entradas para el partido?",
+        "standard": "¡Hola! Soy Marc, de la taquilla. ¿Quieres entradas para el partido?",
+        "english": "Hi! I'm Marc, from the ticket office. Do you want tickets for the match?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Marc" }, { "type": "icon", "icon": "football" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": ["si por favor", "si quiero entradas", "si", "si gracias"],
+          "requireAny": [["si", "quiero", "entradas"]],
+          "next": "how_many"
+        },
+        {
+          "id": "r_tour",
+          "teaches": "quiero visitar el estadio",
+          "accept": ["quiero visitar el estadio", "la visita por favor", "quiero ver el estadio"],
+          "requireAny": [["visitar", "visita", "ver"]],
+          "next": "tour"
+        }
+      ]
+    },
+    {
+      "id": "how_many",
+      "line": {
+        "speaker": "marc",
+        "simple": "¿Cuántas entradas?",
+        "standard": "Perfecto. ¿Cuántas entradas quieres?",
+        "english": "Perfect. How many tickets would you like?",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "expected": [
+        {
+          "id": "r_number",
+          "teaches": "number + entradas",
+          "accept": ["dos entradas", "una entrada", "tres entradas", "dos por favor", "cuatro entradas"],
+          "requireAny": [["una", "dos", "tres", "cuatro", "cinco"]],
+          "next": "price",
+          "slips": [
+            {
+              "id": "slip_uno_entrada",
+              "triggers": ["uno entrada", "un entrada"],
+              "correctedNodeId": "correct_una",
+              "targetWord": "una"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_una",
+      "line": {
+        "speaker": "marc",
+        "simple": "Vale, una entrada.",
+        "standard": "Vale, una entrada para el partido.",
+        "english": "OK, one ticket for the match.",
+        "emphasize": "una",
+        "cues": [{ "type": "highlight", "word": "una" }]
+      },
+      "autoAdvanceTo": "price"
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "marc",
+        "simple": "Cada entrada cuesta cincuenta euros.",
+        "standard": "Muy bien. Cada entrada cuesta cincuenta euros.",
+        "english": "Very good. Each ticket costs fifty euros.",
+        "cues": [{ "type": "highlight", "word": "cincuenta" }]
+      },
+      "expected": [
+        {
+          "id": "r_ok",
+          "accept": ["vale", "de acuerdo", "si", "perfecto"],
+          "requireAny": [["vale", "acuerdo", "si", "perfecto"]],
+          "next": "enjoy"
+        },
+        {
+          "id": "r_expensive",
+          "accept": ["es muy caro", "es caro", "muy caro"],
+          "requireAny": [["caro"]],
+          "next": "cheaper"
+        }
+      ]
+    },
+    {
+      "id": "cheaper",
+      "line": {
+        "speaker": "marc",
+        "simple": "Arriba son treinta euros.",
+        "standard": "Si quieres, arriba del todo son treinta euros.",
+        "english": "If you like, right at the top it's thirty euros.",
+        "cues": [{ "type": "highlight", "word": "treinta" }]
+      },
+      "autoAdvanceTo": "enjoy"
+    },
+    {
+      "id": "tour",
+      "line": {
+        "speaker": "marc",
+        "simple": "La visita cuesta veinticinco euros.",
+        "standard": "La visita del estadio cuesta veinticinco euros. Es muy bonita.",
+        "english": "The stadium tour costs twenty-five euros. It's really good."
+      },
+      "autoAdvanceTo": "enjoy"
+    },
+    {
+      "id": "enjoy",
+      "line": {
+        "speaker": "marc",
+        "simple": "Aquí tienes. ¡Visca el Barça!",
+        "standard": "Aquí tienes. ¡Que lo disfrutes! ¡Visca el Barça!",
+        "english": "Here you go. Enjoy it! Up Barça!",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "marc",
+        "simple": "¡Adiós!",
+        "standard": "¡Hasta luego!",
+        "english": "See you later!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "marc",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_when",
+      "keywords": ["hora", "cuando", "empieza"],
+      "line": {
+        "speaker": "marc",
+        "simple": "El partido es a las nueve.",
+        "standard": "El partido empieza a las nueve de la noche.",
+        "english": "The match starts at nine in the evening.",
+        "cues": [{ "type": "icon", "icon": "clock" }]
+      }
+    }
+  ]
+}

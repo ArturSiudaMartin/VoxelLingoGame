@@ -1,0 +1,158 @@
+{
+  "_comment": "Ordering at a terrace: 'quiero un bocadillo de calamares', drinks, and asking for the bill ('la cuenta').",
+  "id": "madrid_plaza_mayor",
+  "title": "Lunch in the Plaza Mayor",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "nuria",
+        "simple": "¡Hola! Soy Nuria. ¿Qué quieres comer?",
+        "standard": "¡Buenas tardes! Soy Nuria. ¿Qué te pongo para comer?",
+        "english": "Good afternoon! I'm Nuria. What can I get you to eat?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Nuria" }, { "type": "icon", "icon": "bread" }]
+      },
+      "expected": [
+        {
+          "id": "r_bocadillo",
+          "teaches": "quiero un bocadillo",
+          "accept": ["quiero un bocadillo de calamares", "un bocadillo de calamares", "un bocadillo por favor", "quiero un bocadillo"],
+          "requireAny": [["bocadillo", "calamares"]],
+          "next": "drink",
+          "slips": [
+            {
+              "id": "slip_article",
+              "triggers": ["una bocadillo", "quiero bocadillo"],
+              "correctedNodeId": "correct_un",
+              "targetWord": "un"
+            }
+          ]
+        },
+        {
+          "id": "r_recommend",
+          "teaches": "¿qué me recomiendas?",
+          "accept": ["que me recomiendas", "que recomiendas", "no se", "que hay"],
+          "requireAny": [["recomiendas", "recomienda", "se", "hay"]],
+          "next": "recommend"
+        }
+      ]
+    },
+    {
+      "id": "recommend",
+      "line": {
+        "speaker": "nuria",
+        "simple": "El bocadillo de calamares. Es típico de Madrid.",
+        "standard": "Te recomiendo el bocadillo de calamares, es muy típico de Madrid.",
+        "english": "I recommend the calamari sandwich, it's very typical of Madrid.",
+        "cues": [{ "type": "highlight", "word": "calamares" }, { "type": "icon", "icon": "bread" }]
+      },
+      "autoAdvanceTo": "drink"
+    },
+    {
+      "id": "correct_un",
+      "line": {
+        "speaker": "nuria",
+        "simple": "Muy bien, un bocadillo.",
+        "standard": "Muy bien, un bocadillo de calamares.",
+        "english": "Very good, one calamari sandwich.",
+        "emphasize": "un",
+        "cues": [{ "type": "highlight", "word": "un" }]
+      },
+      "autoAdvanceTo": "drink"
+    },
+    {
+      "id": "drink",
+      "line": {
+        "speaker": "nuria",
+        "simple": "¿Y para beber?",
+        "standard": "¿Y para beber, qué quieres?",
+        "english": "And to drink, what would you like?",
+        "cues": [{ "type": "icon", "icon": "water" }]
+      },
+      "expected": [
+        {
+          "id": "r_water",
+          "teaches": "agua, por favor",
+          "accept": ["agua por favor", "un agua", "quiero agua", "agua"],
+          "requireAny": [["agua"]],
+          "next": "bill"
+        },
+        {
+          "id": "r_coffee",
+          "accept": ["un cafe por favor", "un cafe", "cafe con leche", "un refresco"],
+          "requireAny": [["cafe", "refresco", "zumo"]],
+          "next": "bill"
+        }
+      ]
+    },
+    {
+      "id": "bill",
+      "line": {
+        "speaker": "nuria",
+        "simple": "Aquí tienes. ¡Que aproveche!",
+        "standard": "Aquí tienes todo. ¡Que aproveche!",
+        "english": "Here you are. Enjoy your meal!"
+      },
+      "expected": [
+        {
+          "id": "r_bill",
+          "teaches": "la cuenta, por favor",
+          "accept": ["la cuenta por favor", "la cuenta", "cuanto es", "gracias la cuenta"],
+          "requireAny": [["cuenta", "cuanto"]],
+          "next": "pay"
+        },
+        {
+          "id": "r_thanks",
+          "accept": ["gracias", "muchas gracias"],
+          "requireAny": [["gracias"]],
+          "next": "pay"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "line": {
+        "speaker": "nuria",
+        "simple": "Son siete euros, por favor.",
+        "standard": "Pues son siete euros en total, por favor.",
+        "english": "That's seven euros in total, please.",
+        "cues": [{ "type": "highlight", "word": "siete" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "nuria",
+        "simple": "¡Gracias! Adiós.",
+        "standard": "¡Muchas gracias! Vuelve pronto. ¡Adiós!",
+        "english": "Thank you very much! Come back soon. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "nuria",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_vegetarian",
+      "keywords": ["vegetariano", "vegetariana", "carne"],
+      "line": {
+        "speaker": "nuria",
+        "simple": "También hay tortilla de patatas.",
+        "standard": "Si no comes carne, también tenemos tortilla de patatas.",
+        "english": "If you don't eat meat, we also have potato omelette."
+      }
+    }
+  ]
+}

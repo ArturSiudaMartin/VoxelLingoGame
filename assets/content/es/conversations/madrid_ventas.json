@@ -1,0 +1,144 @@
+{
+  "_comment": "Directions to the metro: '¿dónde está el metro?', with 'todo recto', 'a la derecha', 'a la izquierda' modelled in the replies.",
+  "id": "madrid_ventas",
+  "title": "Finding the metro",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "antonio",
+        "simple": "¡Hola! Soy Antonio. ¿Buscas algo?",
+        "standard": "¡Hola! Soy Antonio. ¿Buscas algo? Te veo un poco perdido.",
+        "english": "Hi! I'm Antonio. Looking for something? You look a bit lost.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Antonio" }]
+      },
+      "expected": [
+        {
+          "id": "r_metro",
+          "teaches": "¿dónde está el metro?",
+          "accept": ["donde esta el metro", "busco el metro", "el metro por favor", "donde esta la estacion de metro"],
+          "requireAny": [["metro", "estacion"]],
+          "next": "directions",
+          "slips": [
+            {
+              "id": "slip_donde_es",
+              "triggers": ["donde es el metro", "donde es"],
+              "correctedNodeId": "correct_esta",
+              "targetWord": "está"
+            }
+          ]
+        },
+        {
+          "id": "r_bus",
+          "teaches": "¿dónde está la parada?",
+          "accept": ["donde esta el autobus", "donde esta la parada", "busco el autobus"],
+          "requireAny": [["autobus", "parada", "bus"]],
+          "next": "bus"
+        }
+      ]
+    },
+    {
+      "id": "correct_esta",
+      "line": {
+        "speaker": "antonio",
+        "simple": "¿Dónde está el metro? Está muy cerca.",
+        "standard": "¿Que dónde está el metro? Está muy cerca de aquí.",
+        "english": "Where's the metro? It's very close to here.",
+        "emphasize": "está",
+        "cues": [{ "type": "highlight", "word": "está" }]
+      },
+      "autoAdvanceTo": "directions"
+    },
+    {
+      "id": "directions",
+      "line": {
+        "speaker": "antonio",
+        "simple": "Todo recto y a la derecha.",
+        "standard": "Sigue todo recto por esta calle y luego gira a la derecha.",
+        "english": "Go straight on down this street and then turn right.",
+        "cues": [{ "type": "highlight", "word": "derecha" }, { "type": "icon", "icon": "map" }]
+      },
+      "autoAdvanceTo": "check"
+    },
+    {
+      "id": "bus",
+      "line": {
+        "speaker": "antonio",
+        "simple": "La parada está a la izquierda.",
+        "standard": "La parada del autobús está ahí, a la izquierda.",
+        "english": "The bus stop is there, on the left.",
+        "cues": [{ "type": "highlight", "word": "izquierda" }]
+      },
+      "autoAdvanceTo": "check"
+    },
+    {
+      "id": "check",
+      "line": {
+        "speaker": "antonio",
+        "simple": "¿Está claro?",
+        "standard": "¿Lo tienes claro?",
+        "english": "Is that clear?"
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": ["si gracias", "si muchas gracias", "si", "vale gracias"],
+          "requireAny": [["si", "vale", "gracias"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_repeat",
+          "teaches": "¿puedes repetir?",
+          "accept": ["puedes repetir", "otra vez por favor", "mas despacio por favor", "no entiendo"],
+          "requireAny": [["repetir", "otra", "despacio", "entiendo"]],
+          "next": "repeat"
+        }
+      ]
+    },
+    {
+      "id": "repeat",
+      "line": {
+        "speaker": "antonio",
+        "simple": "Todo recto. Luego, a la derecha.",
+        "standard": "Claro. Primero, todo recto. Luego, a la derecha.",
+        "english": "Sure. First, straight on. Then, to the right.",
+        "cues": [{ "type": "highlight", "word": "recto" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "antonio",
+        "simple": "¡De nada! Adiós.",
+        "standard": "¡De nada, hombre! Adiós.",
+        "english": "You're welcome! Goodbye."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "antonio",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_bullring",
+      "keywords": ["toros", "plaza", "ventas"],
+      "line": {
+        "speaker": "antonio",
+        "simple": "Es la plaza de toros de Las Ventas.",
+        "standard": "Esto es Las Ventas, la plaza de toros más famosa de España.",
+        "english": "This is Las Ventas, the most famous bullring in Spain."
+      }
+    }
+  ]
+}

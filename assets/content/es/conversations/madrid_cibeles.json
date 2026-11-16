@@ -1,0 +1,143 @@
+{
+  "_comment": "Asking what something is: '¿qué es esto?' / 'es...', and 'me gusta' for football.",
+  "id": "madrid_cibeles",
+  "title": "What is Cibeles?",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "luis",
+        "simple": "¡Hola! Soy Luis. ¿Necesitas algo?",
+        "standard": "¡Hola! Soy Luis. ¿Te puedo ayudar en algo?",
+        "english": "Hi! I'm Luis. Can I help you with anything?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Luis" }]
+      },
+      "expected": [
+        {
+          "id": "r_what",
+          "teaches": "¿qué es esto?",
+          "accept": ["que es esto", "que es", "que es la fuente", "que es eso"],
+          "requireAny": [["que"]],
+          "next": "explain"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no", "nada gracias"],
+          "requireAny": [["no", "nada"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "line": {
+        "speaker": "luis",
+        "simple": "Es la fuente de Cibeles. Es muy famosa.",
+        "standard": "Es la fuente de Cibeles, uno de los símbolos de Madrid.",
+        "english": "It's the Cibeles fountain, one of the symbols of Madrid.",
+        "cues": [{ "type": "highlight", "word": "fuente" }, { "type": "icon", "icon": "water" }]
+      },
+      "autoAdvanceTo": "football"
+    },
+    {
+      "id": "football",
+      "line": {
+        "speaker": "luis",
+        "simple": "Aquí celebra el Real Madrid. ¿Te gusta el fútbol?",
+        "standard": "Aquí celebran los aficionados del Real Madrid. ¿Te gusta el fútbol?",
+        "english": "This is where Real Madrid fans celebrate. Do you like football?",
+        "cues": [{ "type": "icon", "icon": "football" }]
+      },
+      "expected": [
+        {
+          "id": "r_like",
+          "teaches": "sí, me gusta",
+          "accept": ["si me gusta", "me gusta mucho", "si mucho", "me encanta", "si"],
+          "requireAny": [["gusta", "si", "encanta"]],
+          "next": "like",
+          "slips": [
+            {
+              "id": "slip_yo_gusto",
+              "triggers": ["yo gusto", "gusto el futbol"],
+              "correctedNodeId": "correct_me_gusta",
+              "targetWord": "me"
+            }
+          ]
+        },
+        {
+          "id": "r_dislike",
+          "teaches": "no me gusta",
+          "accept": ["no me gusta", "no mucho", "no"],
+          "requireAny": [["no"]],
+          "next": "dislike"
+        }
+      ]
+    },
+    {
+      "id": "correct_me_gusta",
+      "line": {
+        "speaker": "luis",
+        "simple": "¡A ti te gusta! A mí también me gusta.",
+        "standard": "¡Ah, te gusta! A mí también me gusta mucho.",
+        "english": "Ah, you like it! I like it a lot too.",
+        "emphasize": "me",
+        "cues": [{ "type": "highlight", "word": "me" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "like",
+      "line": {
+        "speaker": "luis",
+        "simple": "¡A mí también! ¡Hala Madrid!",
+        "standard": "¡A mí también! El estadio está en esta calle. ¡Hala Madrid!",
+        "english": "Me too! The stadium is on this street. Go Madrid!"
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "dislike",
+      "line": {
+        "speaker": "luis",
+        "simple": "No pasa nada. La fuente es bonita, ¿no?",
+        "standard": "No pasa nada. Por lo menos la fuente es bonita, ¿verdad?",
+        "english": "No problem. At least the fountain is pretty, right?"
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "luis",
+        "simple": "¡Adiós! Hasta luego.",
+        "standard": "¡Venga, adiós! Hasta luego.",
+        "english": "Right then, goodbye! See you later."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "luis",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_photo",
+      "keywords": ["foto", "fotos"],
+      "line": {
+        "speaker": "luis",
+        "simple": "¡Sí, haz una foto! Es muy bonita.",
+        "standard": "¡Sí, haz una foto! Desde aquí se ve muy bien.",
+        "english": "Yes, take a photo! You can see it really well from here."
+      }
+    }
+  ]
+}

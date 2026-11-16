@@ -1,0 +1,123 @@
+{
+  "_comment": "Polite requests in a museum: 'busco el baño', '¿dónde está la cafetería?', and 'en la primera planta'.",
+  "id": "valencia_bellas_artes",
+  "title": "Looking for the toilets",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "ines",
+        "simple": "¡Hola! Soy Inés. ¿Necesitas ayuda?",
+        "standard": "¡Hola! Soy Inés, trabajo en el museo. ¿Necesitas ayuda?",
+        "english": "Hi! I'm Inés, I work at the museum. Do you need any help?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Inés" }]
+      },
+      "expected": [
+        {
+          "id": "r_toilet",
+          "teaches": "busco el baño",
+          "accept": ["busco el bano", "donde esta el bano", "el bano por favor", "donde estan los servicios"],
+          "requireAny": [["bano", "servicios", "aseo"]],
+          "next": "toilet"
+        },
+        {
+          "id": "r_cafe",
+          "teaches": "¿dónde está la cafetería?",
+          "accept": ["donde esta la cafeteria", "busco la cafeteria", "hay cafeteria"],
+          "requireAny": [["cafeteria", "cafe"]],
+          "next": "cafe"
+        }
+      ]
+    },
+    {
+      "id": "toilet",
+      "line": {
+        "speaker": "ines",
+        "simple": "El baño está en la primera planta.",
+        "standard": "Los baños están en la primera planta, al lado de la escalera.",
+        "english": "The toilets are on the first floor, next to the stairs.",
+        "cues": [{ "type": "highlight", "word": "planta" }]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "cafe",
+      "line": {
+        "speaker": "ines",
+        "simple": "La cafetería está en el jardín.",
+        "standard": "La cafetería está fuera, en el jardín. Es muy tranquila.",
+        "english": "The café is outside, in the garden. It's very peaceful.",
+        "cues": [{ "type": "icon", "icon": "coffee" }]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "anything_else",
+      "line": {
+        "speaker": "ines",
+        "simple": "¿Algo más?",
+        "standard": "¿Necesitas algo más?",
+        "english": "Do you need anything else?"
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no", "nada mas gracias", "eso es todo"],
+          "requireAny": [["no", "nada", "todo"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_painting",
+          "teaches": "¿cuál es el cuadro más famoso?",
+          "accept": ["cual es el cuadro mas famoso", "que cuadro es famoso", "hay cuadros famosos"],
+          "requireAny": [["cuadro", "cuadros", "famoso"]],
+          "next": "painting"
+        }
+      ]
+    },
+    {
+      "id": "painting",
+      "line": {
+        "speaker": "ines",
+        "simple": "Hay cuadros de Sorolla. Son muy bonitos.",
+        "standard": "Tenemos cuadros de Sorolla, un pintor de Valencia. Son preciosos.",
+        "english": "We have paintings by Sorolla, a painter from Valencia. They're beautiful."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "ines",
+        "simple": "¡De nada! Adiós.",
+        "standard": "¡De nada! Disfruta de la visita.",
+        "english": "You're welcome! Enjoy your visit."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "ines",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_ticket",
+      "keywords": ["entrada", "cuanto", "precio"],
+      "line": {
+        "speaker": "ines",
+        "simple": "El museo es gratis.",
+        "standard": "Este museo es gratis, no necesitas entrada.",
+        "english": "This museum is free, you don't need a ticket."
+      }
+    }
+  ]
+}

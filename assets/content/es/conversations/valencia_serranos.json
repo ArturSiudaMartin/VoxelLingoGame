@@ -1,0 +1,164 @@
+{
+  "_comment": "Family with tener: '¿tienes hermanos?', 'tengo un hermano / una hermana', 'no tengo hermanos'.",
+  "id": "valencia_serranos",
+  "title": "Do you have brothers and sisters?",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "mar",
+        "simple": "¡Hola! Me llamo Mar. Espero a mi hermano.",
+        "standard": "¡Hola! Me llamo Mar. Estoy esperando a mi hermano aquí, en las torres.",
+        "english": "Hi! My name is Mar. I'm waiting for my brother here, at the towers.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Mar" }]
+      },
+      "autoAdvanceTo": "siblings"
+    },
+    {
+      "id": "siblings",
+      "line": {
+        "speaker": "mar",
+        "simple": "¿Tienes hermanos?",
+        "standard": "¿Y tú, tienes hermanos?",
+        "english": "And you, do you have any brothers or sisters?",
+        "cues": [{ "type": "highlight", "word": "hermanos" }]
+      },
+      "expected": [
+        {
+          "id": "r_brother",
+          "teaches": "tengo un hermano",
+          "accept": ["tengo un hermano", "si tengo un hermano", "un hermano", "tengo dos hermanos"],
+          "requireAny": [["hermano", "hermanos"]],
+          "next": "nice",
+          "slips": [
+            {
+              "id": "slip_tener",
+              "triggers": ["yo tener", "tener un"],
+              "correctedNodeId": "correct_tienes",
+              "targetWord": "tienes"
+            }
+          ]
+        },
+        {
+          "id": "r_sister",
+          "teaches": "tengo una hermana",
+          "accept": ["tengo una hermana", "si tengo una hermana", "una hermana", "tengo dos hermanas"],
+          "requireAny": [["hermana", "hermanas"]],
+          "next": "nice",
+          "slips": [
+            {
+              "id": "slip_un_hermana",
+              "triggers": ["un hermana"],
+              "correctedNodeId": "correct_una",
+              "targetWord": "una"
+            }
+          ]
+        },
+        {
+          "id": "r_none",
+          "teaches": "no tengo hermanos",
+          "accept": ["no tengo hermanos", "no", "soy hijo unico", "soy hija unica"],
+          "requireAny": [["no", "unico", "unica"]],
+          "next": "only_child"
+        }
+      ]
+    },
+    {
+      "id": "correct_tienes",
+      "line": {
+        "speaker": "mar",
+        "simple": "¡Ah, tienes un hermano! Como yo.",
+        "standard": "¡Ah, tienes un hermano! Igual que yo.",
+        "english": "Ah, you have a brother! Same as me.",
+        "emphasize": "tienes",
+        "cues": [{ "type": "highlight", "word": "tienes" }]
+      },
+      "autoAdvanceTo": "age"
+    },
+    {
+      "id": "correct_una",
+      "line": {
+        "speaker": "mar",
+        "simple": "¡Ah, una hermana! Qué bien.",
+        "standard": "¡Ah, tienes una hermana! Qué bien.",
+        "english": "Ah, you have a sister! How nice.",
+        "emphasize": "una",
+        "cues": [{ "type": "highlight", "word": "una" }]
+      },
+      "autoAdvanceTo": "age"
+    },
+    {
+      "id": "nice",
+      "line": {
+        "speaker": "mar",
+        "simple": "¡Qué bien!",
+        "standard": "¡Qué bien! La familia es lo más importante.",
+        "english": "How nice! Family is the most important thing."
+      },
+      "autoAdvanceTo": "age"
+    },
+    {
+      "id": "only_child",
+      "line": {
+        "speaker": "mar",
+        "simple": "¿No? ¡Pues yo tengo cuatro!",
+        "standard": "¿No tienes? ¡Pues yo tengo cuatro hermanos!",
+        "english": "You don't have any? Well, I have four brothers and sisters!"
+      },
+      "autoAdvanceTo": "age"
+    },
+    {
+      "id": "age",
+      "line": {
+        "speaker": "mar",
+        "simple": "Mi hermano tiene veinte años. ¿Y tú, cuántos años tienes?",
+        "standard": "Mi hermano tiene veinte años. ¿Y tú, cuántos años tienes?",
+        "english": "My brother is twenty. And you, how old are you?",
+        "cues": [{ "type": "highlight", "word": "años" }]
+      },
+      "expected": [
+        {
+          "id": "r_age",
+          "teaches": "tengo + number + años",
+          "accept": ["tengo veinte anos", "tengo treinta anos", "tengo dieciocho anos", "tengo veinticinco anos"],
+          "requireAny": [["tengo", "anos"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "mar",
+        "simple": "¡Mira, mi hermano! Adiós.",
+        "standard": "¡Ah, mira, ahí viene mi hermano! Adiós, encantada.",
+        "english": "Oh look, here comes my brother! Bye, lovely to meet you."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "mar",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_towers",
+      "keywords": ["torres", "torre", "subir"],
+      "line": {
+        "speaker": "mar",
+        "simple": "Puedes subir a las torres. Hay buenas vistas.",
+        "standard": "Puedes subir a las torres, desde arriba se ve toda la ciudad.",
+        "english": "You can go up the towers, from the top you can see the whole city."
+      }
+    }
+  ]
+}

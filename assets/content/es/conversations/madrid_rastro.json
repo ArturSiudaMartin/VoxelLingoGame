@@ -1,0 +1,176 @@
+{
+  "_comment": "Flea-market haggling: '¿cuánto cuesta?', 'es muy caro', and agreeing a price.",
+  "id": "madrid_rastro",
+  "title": "Bargains at El Rastro",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "manolo",
+        "simple": "¡Hola! Soy Manolo. Mira, ¡todo es barato!",
+        "standard": "¡Buenos días! Soy Manolo. Pasa, mira, ¡aquí todo es barato!",
+        "english": "Good morning! I'm Manolo. Come in, have a look, everything here is cheap!",
+        "cues": [{ "type": "nameBadge", "badgeText": "Manolo" }]
+      },
+      "autoAdvanceTo": "ask"
+    },
+    {
+      "id": "ask",
+      "line": {
+        "speaker": "manolo",
+        "simple": "¿Te gusta este sombrero?",
+        "standard": "¿Qué te parece este sombrero? Es muy bonito.",
+        "english": "What do you think of this hat? It's very nice."
+      },
+      "expected": [
+        {
+          "id": "r_price",
+          "teaches": "¿cuánto cuesta?",
+          "accept": ["cuanto cuesta", "cuanto cuesta el sombrero", "cuanto es", "que precio tiene"],
+          "requireAny": [["cuanto", "precio"]],
+          "next": "price",
+          "slips": [
+            {
+              "id": "slip_cuanto_es_cuesta",
+              "triggers": ["cuanto cuestas"],
+              "correctedNodeId": "correct_cuesta",
+              "targetWord": "cuesta"
+            }
+          ]
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no me gusta", "no"],
+          "requireAny": [["no"]],
+          "next": "goodbye_nothing"
+        }
+      ]
+    },
+    {
+      "id": "correct_cuesta",
+      "line": {
+        "speaker": "manolo",
+        "simple": "¿Cuánto cuesta? El sombrero cuesta veinte euros.",
+        "standard": "¿Que cuánto cuesta? Pues el sombrero cuesta veinte euros.",
+        "english": "How much does it cost? Well, the hat costs twenty euros.",
+        "emphasize": "cuesta",
+        "cues": [{ "type": "highlight", "word": "cuesta" }]
+      },
+      "autoAdvanceTo": "haggle"
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "manolo",
+        "simple": "Cuesta veinte euros.",
+        "standard": "Para ti, veinte euros.",
+        "english": "For you, twenty euros.",
+        "cues": [{ "type": "highlight", "word": "veinte" }]
+      },
+      "autoAdvanceTo": "haggle"
+    },
+    {
+      "id": "haggle",
+      "line": {
+        "speaker": "manolo",
+        "simple": "¿Lo quieres?",
+        "standard": "¿Qué me dices, te lo llevas?",
+        "english": "What do you say, will you take it?"
+      },
+      "expected": [
+        {
+          "id": "r_expensive",
+          "teaches": "es muy caro",
+          "accept": ["es muy caro", "es caro", "muy caro", "diez euros"],
+          "requireAny": [["caro", "diez"]],
+          "next": "deal"
+        },
+        {
+          "id": "r_yes",
+          "accept": ["si lo quiero", "vale", "si me lo llevo", "si"],
+          "requireAny": [["si", "vale", "quiero", "llevo"]],
+          "next": "sold"
+        }
+      ]
+    },
+    {
+      "id": "deal",
+      "line": {
+        "speaker": "manolo",
+        "simple": "Vale, vale. Quince euros. ¿Bien?",
+        "standard": "¡Uf, qué difícil eres! Vale, quince euros. ¿Trato hecho?",
+        "english": "Phew, you drive a hard bargain! OK, fifteen euros. Deal?",
+        "cues": [{ "type": "highlight", "word": "quince" }]
+      },
+      "expected": [
+        {
+          "id": "r_deal",
+          "teaches": "trato hecho",
+          "accept": ["trato hecho", "vale", "si", "de acuerdo"],
+          "requireAny": [["trato", "vale", "si", "acuerdo"]],
+          "next": "sold"
+        },
+        {
+          "id": "r_no_deal",
+          "accept": ["no gracias", "no", "es caro"],
+          "requireAny": [["no", "caro"]],
+          "next": "goodbye_nothing"
+        }
+      ]
+    },
+    {
+      "id": "sold",
+      "line": {
+        "speaker": "manolo",
+        "simple": "¡Muy bien! Aquí tienes el sombrero.",
+        "standard": "¡Estupendo! Aquí tienes tu sombrero. Te queda muy bien.",
+        "english": "Great! Here's your hat. It really suits you."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye_nothing",
+      "line": {
+        "speaker": "manolo",
+        "simple": "Vale. ¡Adiós!",
+        "standard": "Bueno, otra vez será. ¡Adiós!",
+        "english": "Oh well, another time. Goodbye!"
+      },
+      "end": true
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "manolo",
+        "simple": "¡Gracias! ¡Adiós!",
+        "standard": "¡Muchas gracias! ¡Hasta el domingo que viene!",
+        "english": "Thank you very much! See you next Sunday!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "manolo",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_other",
+      "keywords": ["camiseta", "libro", "otro", "otra"],
+      "line": {
+        "speaker": "manolo",
+        "simple": "Hoy solo tengo sombreros.",
+        "standard": "Lo siento, hoy solo tengo sombreros.",
+        "english": "Sorry, today I've only got hats."
+      }
+    }
+  ]
+}

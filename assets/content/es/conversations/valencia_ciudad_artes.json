@@ -1,0 +1,153 @@
+{
+  "_comment": "Plans with querer + infinitive: '¿qué quieres ver?', 'quiero ver el acuario / los delfines'.",
+  "id": "valencia_ciudad_artes",
+  "title": "What do you want to see?",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "carlos",
+        "simple": "¡Hola! Soy Carlos. Bienvenido a la Ciudad de las Artes.",
+        "standard": "¡Hola! Soy Carlos. Bienvenido a la Ciudad de las Artes y las Ciencias.",
+        "english": "Hi! I'm Carlos. Welcome to the City of Arts and Sciences.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Carlos" }]
+      },
+      "autoAdvanceTo": "what"
+    },
+    {
+      "id": "what",
+      "line": {
+        "speaker": "carlos",
+        "simple": "¿Qué quieres ver?",
+        "standard": "Hay muchas cosas. ¿Qué quieres ver?",
+        "english": "There are lots of things. What do you want to see?",
+        "cues": [{ "type": "highlight", "word": "ver" }]
+      },
+      "expected": [
+        {
+          "id": "r_aquarium",
+          "teaches": "quiero ver el acuario",
+          "accept": ["quiero ver el acuario", "el acuario", "quiero ver los peces", "los delfines"],
+          "requireAny": [["acuario", "peces", "delfines", "oceanografic"]],
+          "next": "aquarium",
+          "slips": [
+            {
+              "id": "slip_quiero_veo",
+              "triggers": ["quiero veo"],
+              "correctedNodeId": "correct_ver",
+              "targetWord": "ver"
+            }
+          ]
+        },
+        {
+          "id": "r_science",
+          "teaches": "quiero ver el museo",
+          "accept": ["quiero ver el museo", "el museo de ciencias", "el museo"],
+          "requireAny": [["museo", "ciencias"]],
+          "next": "science"
+        },
+        {
+          "id": "r_dont_know",
+          "accept": ["no se", "que me recomiendas", "que hay"],
+          "requireAny": [["se", "recomiendas", "hay"]],
+          "next": "recommend"
+        }
+      ]
+    },
+    {
+      "id": "correct_ver",
+      "line": {
+        "speaker": "carlos",
+        "simple": "¿Quieres ver los peces? ¡Muy bien!",
+        "standard": "¿Quieres ver los peces? ¡Buena idea!",
+        "english": "You want to see the fish? Good idea!",
+        "emphasize": "ver",
+        "cues": [{ "type": "highlight", "word": "ver" }]
+      },
+      "autoAdvanceTo": "aquarium"
+    },
+    {
+      "id": "recommend",
+      "line": {
+        "speaker": "carlos",
+        "simple": "Te recomiendo el acuario. Es muy grande.",
+        "standard": "Te recomiendo el Oceanogràfic, es el acuario más grande de Europa.",
+        "english": "I recommend the Oceanogràfic, it's the biggest aquarium in Europe."
+      },
+      "autoAdvanceTo": "aquarium"
+    },
+    {
+      "id": "aquarium",
+      "line": {
+        "speaker": "carlos",
+        "simple": "En el acuario hay delfines y tiburones.",
+        "standard": "En el acuario hay delfines, tiburones y hasta pingüinos.",
+        "english": "In the aquarium there are dolphins, sharks and even penguins."
+      },
+      "autoAdvanceTo": "how_many"
+    },
+    {
+      "id": "science",
+      "line": {
+        "speaker": "carlos",
+        "simple": "El museo es muy divertido. Puedes tocar todo.",
+        "standard": "El museo de ciencias es muy divertido, ¡allí puedes tocarlo todo!",
+        "english": "The science museum is great fun, you can touch everything there!"
+      },
+      "autoAdvanceTo": "how_many"
+    },
+    {
+      "id": "how_many",
+      "line": {
+        "speaker": "carlos",
+        "simple": "¿Cuántas entradas quieres?",
+        "standard": "¿Cuántas entradas necesitas?",
+        "english": "How many tickets do you need?",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "expected": [
+        {
+          "id": "r_number",
+          "teaches": "number + entradas",
+          "accept": ["una entrada", "dos entradas", "una por favor", "tres entradas"],
+          "requireAny": [["una", "dos", "tres", "cuatro"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "carlos",
+        "simple": "Aquí tienes. ¡Que te diviertas!",
+        "standard": "Aquí tienes tus entradas. ¡Que te diviertas!",
+        "english": "Here are your tickets. Have fun!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "carlos",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_buildings",
+      "keywords": ["edificio", "edificios", "blanco", "arquitecto"],
+      "line": {
+        "speaker": "carlos",
+        "simple": "Los edificios son de Calatrava. Es de Valencia.",
+        "standard": "Los edificios son de Calatrava, un arquitecto valenciano.",
+        "english": "The buildings are by Calatrava, an architect from Valencia."
+      }
+    }
+  ]
+}

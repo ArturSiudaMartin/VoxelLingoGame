@@ -158,6 +158,84 @@ final Map<String, VoxelCharacter> voxelCharacters = {
     key: 'civilian',
     rows: _buildCharacter(head: _beret, body: 'G', legs: 'K'),
   ),
+
+  // --- Street locals --------------------------------------------------------
+  // The people standing at each landmark. Several share a look, so each is
+  // a type (guard, vendor, fan) rather than one specific person.
+  // Museum attendants, station staff, palace guards: black uniform with a
+  // row of lemon buttons.
+  'local_guard': VoxelCharacter(
+    key: 'local_guard',
+    rows: _buildCharacter(
+      head: _capBlack,
+      body: 'K',
+      legs: 'K',
+      torsoOverride: const [
+        '...KKYKKK...',
+        '..KKKKKKKK..',
+        '..KKKYKKKK..',
+        '..KKKKKKKK..',
+      ],
+    ),
+  ),
+  'local_flatcap': VoxelCharacter(
+    key: 'local_flatcap',
+    rows: _buildCharacter(head: _flatCap, body: 'W', legs: 'G'),
+  ),
+  'local_sunhat': VoxelCharacter(
+    key: 'local_sunhat',
+    rows: _buildCharacter(head: _sunHat, body: 'G', legs: 'K'),
+  ),
+  'local_short': VoxelCharacter(
+    key: 'local_short',
+    rows: _buildCharacter(head: _shortHair, body: 'Y', legs: 'G'),
+  ),
+  // Café and stall staff: gray apron over white.
+  'local_apron': VoxelCharacter(
+    key: 'local_apron',
+    rows: _buildCharacter(
+      head: _shortHair,
+      body: 'W',
+      legs: 'K',
+      torsoOverride: const [
+        '...KWWWWK...',
+        '..KWGGGGWK..',
+        '..KWGGGGWK..',
+        '..KWGGGGWK..',
+      ],
+    ),
+  ),
+  'local_vendor': VoxelCharacter(
+    key: 'local_vendor',
+    rows: _buildCharacter(head: _capBlack, body: 'G', legs: 'K'),
+  ),
+  'local_bun': VoxelCharacter(
+    key: 'local_bun',
+    rows: _buildCharacter(head: _bunHair, body: 'Y', legs: 'K'),
+  ),
+  'local_cap': VoxelCharacter(
+    key: 'local_cap',
+    rows: _buildCharacter(head: _capLemon, body: 'W', legs: 'K'),
+  ),
+  // Football fans: striped shirt.
+  'local_fan': VoxelCharacter(
+    key: 'local_fan',
+    rows: _buildCharacter(
+      head: _shortHair,
+      body: 'W',
+      legs: 'K',
+      torsoOverride: const [
+        '...KWKWKK...',
+        '..KWKWKWKK..',
+        '..KWKWKWKK..',
+        '..KWKWKWKK..',
+      ],
+    ),
+  ),
+  'local_beret': VoxelCharacter(
+    key: 'local_beret',
+    rows: _buildCharacter(head: _beret, body: 'Y', legs: 'K'),
+  ),
 };
 
 VoxelCharacter voxelCharacter(String key) =>

@@ -1,0 +1,153 @@
+{
+  "_comment": "Near and far: '¿la playa está cerca?', 'está lejos', and how to get there ('en autobús / andando').",
+  "id": "valencia_puerto",
+  "title": "Is the beach near?",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "marina",
+        "simple": "¡Hola! Me llamo Marina. ¿Buscas algo?",
+        "standard": "¡Hola! Me llamo Marina, como el mar. ¿Buscas algo?",
+        "english": "Hi! My name is Marina, like the sea. Are you looking for something?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Marina" }]
+      },
+      "expected": [
+        {
+          "id": "r_beach",
+          "teaches": "¿la playa está cerca?",
+          "accept": ["la playa esta cerca", "esta cerca la playa", "donde esta la playa", "busco la playa"],
+          "requireAny": [["playa", "mar"]],
+          "next": "near",
+          "slips": [
+            {
+              "id": "slip_es_cerca",
+              "triggers": ["es cerca", "la playa es"],
+              "correctedNodeId": "correct_esta",
+              "targetWord": "está"
+            }
+          ]
+        },
+        {
+          "id": "r_paella",
+          "accept": ["donde hay paella", "quiero comer paella", "busco un restaurante"],
+          "requireAny": [["paella", "restaurante", "comer"]],
+          "next": "paella"
+        }
+      ]
+    },
+    {
+      "id": "correct_esta",
+      "line": {
+        "speaker": "marina",
+        "simple": "Sí, la playa está muy cerca.",
+        "standard": "Sí, la playa está muy cerca de aquí.",
+        "english": "Yes, the beach is very close to here.",
+        "emphasize": "está",
+        "cues": [{ "type": "highlight", "word": "está" }]
+      },
+      "autoAdvanceTo": "how"
+    },
+    {
+      "id": "near",
+      "line": {
+        "speaker": "marina",
+        "simple": "Sí, está cerca. A diez minutos.",
+        "standard": "Sí, está cerca, a unos diez minutos andando.",
+        "english": "Yes, it's close, about ten minutes on foot.",
+        "cues": [{ "type": "highlight", "word": "cerca" }, { "type": "icon", "icon": "parasol" }]
+      },
+      "autoAdvanceTo": "how"
+    },
+    {
+      "id": "paella",
+      "line": {
+        "speaker": "marina",
+        "simple": "En la playa hay restaurantes de paella.",
+        "standard": "En la playa hay muchos restaurantes con paella muy buena.",
+        "english": "At the beach there are lots of restaurants with really good paella.",
+        "cues": [{ "type": "icon", "icon": "paella" }]
+      },
+      "autoAdvanceTo": "how"
+    },
+    {
+      "id": "how",
+      "line": {
+        "speaker": "marina",
+        "simple": "¿Vas andando o en autobús?",
+        "standard": "¿Prefieres ir andando o en autobús?",
+        "english": "Would you rather walk or take the bus?"
+      },
+      "expected": [
+        {
+          "id": "r_walk",
+          "teaches": "andando",
+          "accept": ["andando", "voy andando", "a pie", "prefiero andar"],
+          "requireAny": [["andando", "pie", "andar"]],
+          "next": "walk"
+        },
+        {
+          "id": "r_bus",
+          "teaches": "en autobús",
+          "accept": ["en autobus", "voy en autobus", "el autobus", "prefiero el autobus"],
+          "requireAny": [["autobus", "bus"]],
+          "next": "bus"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "line": {
+        "speaker": "marina",
+        "simple": "Todo recto por el paseo. ¡Es bonito!",
+        "standard": "Ve todo recto por el paseo marítimo, es muy bonito.",
+        "english": "Go straight on along the seafront promenade, it's lovely."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "bus",
+      "line": {
+        "speaker": "marina",
+        "simple": "El autobús diecinueve. La parada está allí.",
+        "standard": "Coge el autobús diecinueve. La parada está ahí enfrente.",
+        "english": "Take the number nineteen bus. The stop is just over there."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "marina",
+        "simple": "¡Adiós! Disfruta del mar.",
+        "standard": "¡Adiós! Que disfrutes del mar.",
+        "english": "Goodbye! Enjoy the sea."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "marina",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_boat",
+      "keywords": ["barco", "barcos", "puerto"],
+      "line": {
+        "speaker": "marina",
+        "simple": "Del puerto salen barcos a Ibiza.",
+        "standard": "Desde este puerto salen barcos a Ibiza y a Mallorca.",
+        "english": "Boats leave from this port for Ibiza and Mallorca."
+      }
+    }
+  ]
+}

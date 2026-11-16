@@ -1,0 +1,132 @@
+{
+  "_comment": "The Canaletes legend: 'quiero volver', and 'sí / no' with 'por qué'.",
+  "id": "bcn_canaletes",
+  "title": "The Canaletes legend",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "ferran",
+        "simple": "¡Hola! Soy Ferran. ¿Conoces esta fuente?",
+        "standard": "¡Hola! Soy Ferran. ¿Conoces la historia de esta fuente?",
+        "english": "Hi! I'm Ferran. Do you know the story of this fountain?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Ferran" }, { "type": "icon", "icon": "water" }]
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "teaches": "no, ¿por qué?",
+          "accept": ["no por que", "no", "no la conozco", "por que"],
+          "requireAny": [["no", "que"]],
+          "next": "legend"
+        },
+        {
+          "id": "r_yes",
+          "accept": ["si", "si la conozco"],
+          "requireAny": [["si"]],
+          "next": "you_know"
+        }
+      ]
+    },
+    {
+      "id": "legend",
+      "line": {
+        "speaker": "ferran",
+        "simple": "Si bebes agua aquí, vuelves a Barcelona.",
+        "standard": "Dicen que si bebes agua de esta fuente, siempre vuelves a Barcelona.",
+        "english": "They say that if you drink water from this fountain, you'll always come back to Barcelona.",
+        "cues": [{ "type": "highlight", "word": "vuelves" }]
+      },
+      "autoAdvanceTo": "drink"
+    },
+    {
+      "id": "you_know",
+      "line": {
+        "speaker": "ferran",
+        "simple": "¡Sí! Si bebes, vuelves a Barcelona.",
+        "standard": "¡Eso es! Si bebes, vuelves a Barcelona.",
+        "english": "That's it! If you drink, you come back to Barcelona."
+      },
+      "autoAdvanceTo": "drink"
+    },
+    {
+      "id": "drink",
+      "line": {
+        "speaker": "ferran",
+        "simple": "¿Quieres volver?",
+        "standard": "Entonces, ¿quieres volver a Barcelona?",
+        "english": "So, do you want to come back to Barcelona?"
+      },
+      "expected": [
+        {
+          "id": "r_want",
+          "teaches": "sí, quiero volver",
+          "accept": ["si quiero volver", "si", "claro que si", "quiero volver"],
+          "requireAny": [["si", "quiero", "volver", "claro"]],
+          "next": "drinks"
+        },
+        {
+          "id": "r_not",
+          "accept": ["no", "no se"],
+          "requireAny": [["no"]],
+          "next": "tease"
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "line": {
+        "speaker": "ferran",
+        "simple": "¡Pues bebe! Muy bien.",
+        "standard": "¡Pues bebe un poco! Ya está, vas a volver seguro.",
+        "english": "Then drink a little! There, you'll definitely be back.",
+        "cues": [{ "type": "icon", "icon": "water" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "tease",
+      "line": {
+        "speaker": "ferran",
+        "simple": "¿No? ¡Bebe un poco, por si acaso!",
+        "standard": "¿No? ¡Bebe un poco, por si acaso!",
+        "english": "No? Drink a little, just in case!"
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "ferran",
+        "simple": "¡Hasta pronto!",
+        "standard": "¡Hasta la próxima vez!",
+        "english": "Until next time!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "ferran",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_rambla",
+      "keywords": ["rambla", "calle", "donde"],
+      "line": {
+        "speaker": "ferran",
+        "simple": "Estás en La Rambla. Es la calle más famosa.",
+        "standard": "Estás en La Rambla, la calle más famosa de Barcelona.",
+        "english": "You're on La Rambla, the most famous street in Barcelona."
+      }
+    }
+  ]
+}

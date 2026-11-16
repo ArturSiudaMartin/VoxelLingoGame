@@ -1,0 +1,151 @@
+{
+  "_comment": "Hiring a bike: 'quiero alquilar una bici', 'por una hora / todo el día'.",
+  "id": "bcn_arc",
+  "title": "Hiring a bike",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "sergi",
+        "simple": "¡Hola! Soy Sergi. ¿Qué quieres?",
+        "standard": "¡Hola! Soy Sergi, alquilo bicis. ¿En qué te puedo ayudar?",
+        "english": "Hi! I'm Sergi, I rent out bikes. How can I help you?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Sergi" }]
+      },
+      "expected": [
+        {
+          "id": "r_bike",
+          "teaches": "quiero alquilar una bici",
+          "accept": ["quiero alquilar una bici", "una bici por favor", "quiero una bici", "alquilar una bicicleta"],
+          "requireAny": [["bici", "bicicleta"]],
+          "next": "how_long",
+          "slips": [
+            {
+              "id": "slip_un_bici",
+              "triggers": ["un bici", "un bicicleta"],
+              "correctedNodeId": "correct_una",
+              "targetWord": "una"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_una",
+      "line": {
+        "speaker": "sergi",
+        "simple": "Una bici, claro.",
+        "standard": "Una bici, claro que sí.",
+        "english": "A bike, of course.",
+        "emphasize": "una",
+        "cues": [{ "type": "highlight", "word": "una" }]
+      },
+      "autoAdvanceTo": "how_long"
+    },
+    {
+      "id": "how_long",
+      "line": {
+        "speaker": "sergi",
+        "simple": "¿Para una hora o para todo el día?",
+        "standard": "¿La quieres para una hora o para todo el día?",
+        "english": "Do you want it for an hour or for the whole day?",
+        "cues": [{ "type": "icon", "icon": "clock" }]
+      },
+      "expected": [
+        {
+          "id": "r_hour",
+          "teaches": "para una hora",
+          "accept": ["para una hora", "una hora", "una hora por favor", "dos horas"],
+          "requireAny": [["hora", "horas"]],
+          "next": "hour"
+        },
+        {
+          "id": "r_day",
+          "teaches": "para todo el día",
+          "accept": ["para todo el dia", "todo el dia", "un dia"],
+          "requireAny": [["dia"]],
+          "next": "day"
+        }
+      ]
+    },
+    {
+      "id": "hour",
+      "line": {
+        "speaker": "sergi",
+        "simple": "Son cinco euros la hora.",
+        "standard": "Son cinco euros la hora. Paga cuando vuelvas.",
+        "english": "It's five euros an hour. Pay when you come back.",
+        "cues": [{ "type": "highlight", "word": "cinco" }]
+      },
+      "autoAdvanceTo": "helmet"
+    },
+    {
+      "id": "day",
+      "line": {
+        "speaker": "sergi",
+        "simple": "Todo el día son quince euros.",
+        "standard": "Todo el día son quince euros. Es mejor precio.",
+        "english": "The whole day is fifteen euros. It's a better price.",
+        "cues": [{ "type": "highlight", "word": "quince" }]
+      },
+      "autoAdvanceTo": "helmet"
+    },
+    {
+      "id": "helmet",
+      "line": {
+        "speaker": "sergi",
+        "simple": "¿Quieres un casco?",
+        "standard": "¿Necesitas también un casco?",
+        "english": "Do you need a helmet too?"
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": ["si por favor", "si", "si gracias"],
+          "requireAny": [["si"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no"],
+          "requireAny": [["no"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "sergi",
+        "simple": "Aquí tienes. ¡Ten cuidado! Adiós.",
+        "standard": "Aquí tienes. ¡Ve con cuidado por la ciudad! Adiós.",
+        "english": "Here you go. Be careful around the city! Goodbye."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "sergi",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_route",
+      "keywords": ["donde", "ruta", "playa"],
+      "line": {
+        "speaker": "sergi",
+        "simple": "Ve a la playa. Es todo recto.",
+        "standard": "Te recomiendo ir hasta la playa, es todo recto por aquí.",
+        "english": "I'd recommend riding to the beach, it's straight on this way."
+      }
+    }
+  ]
+}

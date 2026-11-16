@@ -1,0 +1,171 @@
+{
+  "_comment": "Opening hours: '¿a qué hora abre / cierra?', and telling time with 'a las...'.",
+  "id": "madrid_palacio",
+  "title": "Opening hours at the Palace",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "jorge",
+        "simple": "Buenos días. Soy Jorge, el guardia.",
+        "standard": "Buenos días. Soy Jorge, guardia del Palacio Real.",
+        "english": "Good morning. I'm Jorge, a guard at the Royal Palace.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Jorge" }]
+      },
+      "autoAdvanceTo": "ask"
+    },
+    {
+      "id": "ask",
+      "line": {
+        "speaker": "jorge",
+        "simple": "El palacio está cerrado. ¿Tienes una pregunta?",
+        "standard": "Ahora mismo el palacio está cerrado. ¿Tienes alguna pregunta?",
+        "english": "The palace is closed right now. Do you have a question?",
+        "cues": [{ "type": "highlight", "word": "cerrado" }, { "type": "icon", "icon": "clock" }]
+      },
+      "expected": [
+        {
+          "id": "r_open",
+          "teaches": "¿a qué hora abre?",
+          "accept": ["a que hora abre", "cuando abre", "a que hora abre el palacio", "a que hora abren"],
+          "requireAny": [["abre", "abren", "abierto"]],
+          "next": "opens",
+          "slips": [
+            {
+              "id": "slip_que_hora",
+              "triggers": ["que hora abre"],
+              "correctedNodeId": "correct_a_que_hora",
+              "targetWord": "a"
+            }
+          ]
+        },
+        {
+          "id": "r_close",
+          "teaches": "¿a qué hora cierra?",
+          "accept": ["a que hora cierra", "cuando cierra", "a que hora cierran"],
+          "requireAny": [["cierra", "cierran"]],
+          "next": "closes"
+        }
+      ]
+    },
+    {
+      "id": "correct_a_que_hora",
+      "line": {
+        "speaker": "jorge",
+        "simple": "¿A qué hora abre? Abre a las diez.",
+        "standard": "¿A qué hora abre? Abre a las diez de la mañana.",
+        "english": "What time does it open? It opens at ten in the morning.",
+        "emphasize": "a",
+        "cues": [{ "type": "highlight", "word": "a" }]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "opens",
+      "line": {
+        "speaker": "jorge",
+        "simple": "Abre a las diez.",
+        "standard": "Abre a las diez de la mañana.",
+        "english": "It opens at ten in the morning.",
+        "cues": [{ "type": "highlight", "word": "diez" }, { "type": "icon", "icon": "clock" }]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "closes",
+      "line": {
+        "speaker": "jorge",
+        "simple": "Cierra a las seis.",
+        "standard": "Cierra a las seis de la tarde.",
+        "english": "It closes at six in the evening.",
+        "cues": [{ "type": "highlight", "word": "seis" }, { "type": "icon", "icon": "clock" }]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "anything_else",
+      "line": {
+        "speaker": "jorge",
+        "simple": "¿Algo más?",
+        "standard": "¿Quieres saber algo más?",
+        "english": "Is there anything else you want to know?"
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no", "nada mas gracias"],
+          "requireAny": [["no", "nada", "gracias"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_close_too",
+          "accept": ["a que hora cierra", "cuando cierra"],
+          "requireAny": [["cierra"]],
+          "next": "closes_then_bye"
+        },
+        {
+          "id": "r_open_too",
+          "accept": ["a que hora abre", "cuando abre"],
+          "requireAny": [["abre"]],
+          "next": "opens_then_bye"
+        }
+      ]
+    },
+    {
+      "id": "closes_then_bye",
+      "line": {
+        "speaker": "jorge",
+        "simple": "Cierra a las seis.",
+        "standard": "Cierra a las seis de la tarde.",
+        "english": "It closes at six in the evening.",
+        "cues": [{ "type": "highlight", "word": "seis" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "opens_then_bye",
+      "line": {
+        "speaker": "jorge",
+        "simple": "Abre a las diez.",
+        "standard": "Abre a las diez de la mañana.",
+        "english": "It opens at ten in the morning.",
+        "cues": [{ "type": "highlight", "word": "diez" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "jorge",
+        "simple": "De nada. Adiós.",
+        "standard": "De nada. Buenos días.",
+        "english": "You're welcome. Good day."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "jorge",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_king",
+      "keywords": ["rey", "reina", "vive"],
+      "line": {
+        "speaker": "jorge",
+        "simple": "El rey no vive aquí.",
+        "standard": "El rey no vive aquí, solo viene para actos oficiales.",
+        "english": "The king doesn't live here, he only comes for official events."
+      }
+    }
+  ]
+}

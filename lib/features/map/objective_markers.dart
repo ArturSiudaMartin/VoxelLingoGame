@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../theme/palette.dart';
@@ -84,83 +82,4 @@ class _DownArrowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DownArrowPainter old) => false;
-}
-
-/// An arrow pinned to the edge of the screen, pointing at an objective that's
-/// currently off-view.
-///
-/// Without this a learner can wander a city they can't see the edges of with
-/// no idea which way the next person is.
-class OffScreenPointer extends StatelessWidget {
-  const OffScreenPointer({
-    super.key,
-    required this.target,
-    required this.viewport,
-    required this.label,
-    this.margin = 34,
-  });
-
-  /// Where the objective is, in screen coordinates — usually outside
-  /// [viewport].
-  final Offset target;
-  final Size viewport;
-  final String label;
-  final double margin;
-
-  @override
-  Widget build(BuildContext context) {
-    final centre = Offset(viewport.width / 2, viewport.height / 2);
-    final toTarget = target - centre;
-    if (toTarget.distance < 1) return const SizedBox.shrink();
-
-    // Walk out from the centre until we hit the inset edge of the screen —
-    // that's where the arrow sits.
-    final direction = toTarget / toTarget.distance;
-    final halfWidth = viewport.width / 2 - margin;
-    final halfHeight = viewport.height / 2 - margin;
-    final scaleX = direction.dx.abs() < 0.0001
-        ? double.infinity
-        : halfWidth / direction.dx.abs();
-    final scaleY = direction.dy.abs() < 0.0001
-        ? double.infinity
-        : halfHeight / direction.dy.abs();
-    final edge = centre + direction * math.min(scaleX, scaleY);
-
-    return Positioned(
-      left: edge.dx - 26,
-      top: edge.dy - 26,
-      child: IgnorePointer(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Transform.rotate(
-              // The painter draws the arrow pointing down, so rotate from
-              // there rather than from "up".
-              angle: math.atan2(direction.dy, direction.dx) - math.pi / 2,
-              child: const CustomPaint(
-                size: Size(30, 24),
-                painter: _DownArrowPainter(),
-              ),
-            ),
-            const SizedBox(height: 2),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: Palette.ink,
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Palette.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

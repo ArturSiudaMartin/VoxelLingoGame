@@ -1,0 +1,164 @@
+{
+  "_comment": "Weather with hacer: 'hace calor', 'hace sol', and '¿tienes agua?'.",
+  "id": "bcn_guell",
+  "title": "Sunshine in Park Güell",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "anna",
+        "simple": "¡Hola! Soy Anna. ¡Qué calor!",
+        "standard": "¡Hola! Soy Anna. ¡Uf, qué calor hace hoy!",
+        "english": "Hi! I'm Anna. Phew, it's so hot today!",
+        "cues": [{ "type": "nameBadge", "badgeText": "Anna" }, { "type": "icon", "icon": "parasol" }]
+      },
+      "autoAdvanceTo": "weather"
+    },
+    {
+      "id": "weather",
+      "line": {
+        "speaker": "anna",
+        "simple": "¿Hace calor en tu país?",
+        "standard": "¿Y en tu país, hace calor?",
+        "english": "And in your country, is it hot?",
+        "cues": [{ "type": "highlight", "word": "hace" }]
+      },
+      "expected": [
+        {
+          "id": "r_cold",
+          "teaches": "hace frío",
+          "accept": ["no hace frio", "hace frio", "no", "hace mucho frio", "llueve mucho"],
+          "requireAny": [["frio", "no", "llueve"]],
+          "next": "cold",
+          "slips": [
+            {
+              "id": "slip_es_frio",
+              "triggers": ["es frio", "esta frio"],
+              "correctedNodeId": "correct_hace",
+              "targetWord": "hace"
+            }
+          ]
+        },
+        {
+          "id": "r_hot",
+          "teaches": "hace calor",
+          "accept": ["si hace calor", "hace calor", "si", "hace sol"],
+          "requireAny": [["calor", "si", "sol"]],
+          "next": "hot"
+        }
+      ]
+    },
+    {
+      "id": "correct_hace",
+      "line": {
+        "speaker": "anna",
+        "simple": "¿Hace frío? ¡Aquí hace calor!",
+        "standard": "Ah, allí hace frío. ¡Pues aquí hace mucho calor!",
+        "english": "Ah, it's cold there. Well, here it's very hot!",
+        "emphasize": "hace",
+        "cues": [{ "type": "highlight", "word": "hace" }]
+      },
+      "autoAdvanceTo": "water"
+    },
+    {
+      "id": "cold",
+      "line": {
+        "speaker": "anna",
+        "simple": "¡Aquí hace sol todos los días!",
+        "standard": "¡Pues aquí hace sol casi todos los días!",
+        "english": "Well, here it's sunny almost every day!"
+      },
+      "autoAdvanceTo": "water"
+    },
+    {
+      "id": "hot",
+      "line": {
+        "speaker": "anna",
+        "simple": "¡Como aquí! Muy bien.",
+        "standard": "¡Como aquí! Entonces ya sabes lo que es.",
+        "english": "Like here! Then you know what it's like."
+      },
+      "autoAdvanceTo": "water"
+    },
+    {
+      "id": "water",
+      "line": {
+        "speaker": "anna",
+        "simple": "¿Tienes agua?",
+        "standard": "Con este sol, ¿tienes agua?",
+        "english": "With this sun, do you have any water?",
+        "cues": [{ "type": "icon", "icon": "water" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "sí, tengo agua",
+          "accept": ["si tengo agua", "si tengo", "si"],
+          "requireAny": [["si", "tengo"]],
+          "next": "good"
+        },
+        {
+          "id": "r_no",
+          "teaches": "no, no tengo",
+          "accept": ["no tengo agua", "no", "no tengo"],
+          "requireAny": [["no"]],
+          "next": "fountain"
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "line": {
+        "speaker": "anna",
+        "simple": "¡Muy bien! Bebe mucha agua.",
+        "standard": "¡Muy bien! Hay que beber mucha agua.",
+        "english": "Good! You need to drink lots of water."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "fountain",
+      "line": {
+        "speaker": "anna",
+        "simple": "Hay una fuente allí. Al lado del lagarto.",
+        "standard": "Hay una fuente allí, al lado del famoso lagarto de Gaudí.",
+        "english": "There's a fountain over there, next to Gaudí's famous lizard."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "anna",
+        "simple": "¡Adiós! Disfruta del parque.",
+        "standard": "¡Adiós! Disfruta del parque.",
+        "english": "Goodbye! Enjoy the park."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "anna",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_lizard",
+      "keywords": ["lagarto", "dragon", "foto"],
+      "line": {
+        "speaker": "anna",
+        "simple": "El lagarto es de muchos colores. ¡Haz una foto!",
+        "standard": "El lagarto es de mosaico, de muchos colores. ¡Hazle una foto!",
+        "english": "The lizard is made of mosaic, in lots of colours. Take a photo of it!"
+      }
+    }
+  ]
+}

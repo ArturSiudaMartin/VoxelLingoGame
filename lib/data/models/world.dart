@@ -66,16 +66,55 @@ class NpcDef {
       );
 }
 
-/// One NPC + one conversation, placed somewhere in the walkable city view.
+/// Which pavement of the street a stop stands on.
+enum StreetSide {
+  left,
+  right;
+
+  static StreetSide? fromId(String? id) {
+    for (final side in values) {
+      if (side.name == id) return side;
+    }
+    return null;
+  }
+}
+
+/// A famous building a stop stands in front of, drawn set back from the
+/// pavement with its name on a sign.
+class LandmarkDef {
+  const LandmarkDef({required this.sprite, required this.label, this.scale = 1.0});
+
+  /// Key into `voxelProps`.
+  final String sprite;
+
+  /// Name on the sign, e.g. "Museo del Prado".
+  final String label;
+
+  /// Multiplier on the landmark's natural size, so a stadium can tower over
+  /// a fountain.
+  final double scale;
+
+  factory LandmarkDef.fromJson(Map<String, dynamic> j) => LandmarkDef(
+        sprite: j['sprite'] as String,
+        label: j['label'] as String,
+        scale: (j['scale'] as num?)?.toDouble() ?? 1.0,
+      );
+}
+
+/// One NPC + one conversation: a stop along the city's street.
+///
+/// Stops are met in the order they're authored — the street runs straight
+/// and the learner only walks forward — so the order in the JSON is the
+/// route.
 class StationDef {
   const StationDef({
     required this.id,
     required this.name,
     required this.npcId,
     required this.conversationId,
-    required this.x,
-    required this.y,
-    this.prop = 'stand',
+    this.side,
+    this.landmark,
+    this.prop,
     this.requiresBadgeId,
     this.requiresStationId,
   });
@@ -85,12 +124,15 @@ class StationDef {
   final String npcId;
   final String conversationId;
 
-  /// Position inside the city view, 0..1 of the walkable area.
-  final double x;
-  final double y;
+  /// Null = alternate with the stop before, so the street doesn't lean.
+  final StreetSide? side;
 
-  /// Scenery drawn behind the NPC (kiosk, table, counter...).
-  final String prop;
+  /// The famous building this person stands in front of, if any.
+  final LandmarkDef? landmark;
+
+  /// Smaller scenery beside the NPC when there's no landmark (a taxi, a
+  /// café table). Key into `voxelProps`.
+  final String? prop;
 
   /// Badge-gated advanced content, e.g. the paella station behind the Food
   /// badge. Null = always available.
@@ -104,135 +146,13 @@ class StationDef {
         name: j['name'] as String,
         npcId: j['npc'] as String,
         conversationId: j['conversation'] as String,
-        x: (j['x'] as num?)?.toDouble() ?? 0.5,
-        y: (j['y'] as num?)?.toDouble() ?? 0.5,
-        prop: j['prop'] as String? ?? 'stand',
+        side: StreetSide.fromId(j['side'] as String?),
+        landmark: j['landmark'] == null
+            ? null
+            : LandmarkDef.fromJson((j['landmark'] as Map).cast<String, dynamic>()),
+        prop: j['prop'] as String?,
         requiresBadgeId: j['requiresBadge'] as String?,
         requiresStationId: j['requiresStation'] as String?,
-      );
-}
-
-/// A piece of scenery placed in a city's walkable world.
-///
-/// Positions are 0..1 of the world, same as stations, so a city's layout can
-/// be authored without knowing the pixel size it renders at.
-class PropDef {
-  const PropDef({
-    required this.sprite,
-    required this.x,
-    required this.y,
-    this.scale = 1.0,
-    this.label,
-  });
-
-  /// Key into `voxelProps`.
-  final String sprite;
-  final double x;
-  final double y;
-
-  /// Multiplier on the prop's natural size, for variety.
-  final double scale;
-
-  /// Name tag drawn above the prop, for landmarks worth recognising from a
-  /// distance (a stadium, a fountain) without needing a station of their own.
-  final String? label;
-
-  factory PropDef.fromJson(Map<String, dynamic> j) => PropDef(
-        sprite: j['sprite'] as String,
-        x: (j['x'] as num).toDouble(),
-        y: (j['y'] as num).toDouble(),
-        scale: (j['scale'] as num?)?.toDouble() ?? 1.0,
-        label: j['label'] as String?,
-      );
-}
-
-/// A walkable route drawn on the ground, as a run of 0..1 points.
-///
-/// Purely visual: the player isn't confined to them. They exist so the city
-/// reads as a place with routes through it rather than figures scattered on
-/// grass, and so there's an obvious line to follow to the next person.
-class PathDefLine {
-  const PathDefLine({required this.points, this.name});
-
-  final List<(double, double)> points;
-
-  /// Street name shown as a sign along the route, e.g. "Gran Vía". Null for
-  /// the short unnamed spurs that just link a station to the main route.
-  final String? name;
-
-  /// Authored either as a bare `[[x, y], [x, y], ...]` run, or as
-  /// `{"name": "...", "points": [...]}` when the street is named.
-  factory PathDefLine.fromJson(dynamic json) {
-    if (json is Map) {
-      final map = json.cast<String, dynamic>();
-      return PathDefLine(
-        name: map['name'] as String?,
-        points: _points(map['points'] as List),
-      );
-    }
-    return PathDefLine(points: _points(json as List));
-  }
-
-  static List<(double, double)> _points(List<dynamic> json) => [
-        for (final point in json)
-          (
-            ((point as List)[0] as num).toDouble(),
-            (point[1] as num).toDouble(),
-          ),
-      ];
-}
-
-/// What a ground polygon is, which decides how it's painted.
-enum AreaKind {
-  /// Grass, trees: the Retiro, Park Güell, the Turia gardens.
-  park,
-
-  /// Sea and rivers.
-  water,
-
-  /// Beach.
-  sand,
-
-  /// Paved open square, lighter than the surrounding blocks.
-  plaza;
-
-  static AreaKind fromId(String? id) =>
-      values.firstWhere((k) => k.name == id, orElse: () => AreaKind.plaza);
-}
-
-/// A painted region of the ground, authored as a 0..1 polygon.
-///
-/// Purely visual, like paths: the player walks over parks and plazas
-/// freely, and water is kept away from anywhere a station stands.
-class AreaDef {
-  const AreaDef({required this.kind, required this.points, this.label});
-
-  final AreaKind kind;
-  final List<(double, double)> points;
-
-  /// Name drawn inside the area on the full map, e.g. "Parque del Retiro".
-  final String? label;
-
-  factory AreaDef.fromJson(Map<String, dynamic> j) => AreaDef(
-        kind: AreaKind.fromId(j['kind'] as String?),
-        label: j['label'] as String?,
-        points: PathDefLine._points(j['points'] as List),
-      );
-}
-
-/// A neighbourhood name stamped on the ground, the way the reference maps
-/// letter MALASAÑA or BARRI GÒTIC across a few blocks.
-class DistrictDef {
-  const DistrictDef({required this.name, required this.x, required this.y});
-
-  final String name;
-  final double x;
-  final double y;
-
-  factory DistrictDef.fromJson(Map<String, dynamic> j) => DistrictDef(
-        name: j['name'] as String,
-        x: (j['x'] as num).toDouble(),
-        y: (j['y'] as num).toDouble(),
       );
 }
 
@@ -244,16 +164,10 @@ class CityDef {
     required this.mapX,
     required this.mapY,
     required this.stations,
+    this.streetName,
     this.theme = 'plaza',
     this.requiresBadgeId,
     this.isHub = false,
-    this.props = const [],
-    this.paths = const [],
-    this.areas = const [],
-    this.districts = const [],
-    this.worldAspect = 1.6,
-    this.blockAngle = 0,
-    this.blockJitter = 0.5,
   });
 
   final String id;
@@ -266,39 +180,18 @@ class CityDef {
   final double mapX;
   final double mapY;
 
+  /// In street order.
   final List<StationDef> stations;
 
-  /// Backdrop style for the city view.
+  /// Shown on the street sign at the start of the walk.
+  final String? streetName;
+
+  /// Picks the facade colours for the street view.
   final String theme;
 
   /// Null = unlocked from the start (Madrid, the hub).
   final String? requiresBadgeId;
   final bool isHub;
-
-  /// Scenery placed around the city.
-  final List<PropDef> props;
-
-  /// Walkable routes drawn on the ground.
-  final List<PathDefLine> paths;
-
-  /// Parks, water, beaches and squares painted under everything else.
-  final List<AreaDef> areas;
-
-  /// Neighbourhood names lettered across the ground.
-  final List<DistrictDef> districts;
-
-  /// World width divided by height. Above 1 the city is wider than a phone
-  /// screen, which is what makes it scroll.
-  final double worldAspect;
-
-  /// Rotation, in degrees, of the city-block pattern painted on the ground.
-  /// Barcelona's Eixample grid runs at 45° to north; Madrid's doesn't run at
-  /// any angle in particular.
-  final double blockAngle;
-
-  /// 0 = a ruler-straight grid, 1 = every block corner nudged so the pattern
-  /// reads as an old town of crooked streets.
-  final double blockJitter;
 
   factory CityDef.fromJson(Map<String, dynamic> j) => CityDef(
         id: j['id'] as String,
@@ -309,24 +202,10 @@ class CityDef {
         stations: ((j['stations'] as List?) ?? [])
             .map((e) => StationDef.fromJson((e as Map).cast<String, dynamic>()))
             .toList(),
+        streetName: j['street'] as String?,
         theme: j['theme'] as String? ?? 'plaza',
         requiresBadgeId: j['requiresBadge'] as String?,
         isHub: j['hub'] as bool? ?? false,
-        props: ((j['props'] as List?) ?? [])
-            .map((e) => PropDef.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        paths: ((j['paths'] as List?) ?? [])
-            .map((e) => PathDefLine.fromJson(e))
-            .toList(),
-        areas: ((j['areas'] as List?) ?? [])
-            .map((e) => AreaDef.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        districts: ((j['districts'] as List?) ?? [])
-            .map((e) => DistrictDef.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        worldAspect: (j['worldAspect'] as num?)?.toDouble() ?? 1.6,
-        blockAngle: (j['blockAngle'] as num?)?.toDouble() ?? 0,
-        blockJitter: (j['blockJitter'] as num?)?.toDouble() ?? 0.5,
       );
 }
 

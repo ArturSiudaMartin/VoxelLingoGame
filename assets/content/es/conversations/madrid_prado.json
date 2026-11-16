@@ -1,0 +1,156 @@
+{
+  "_comment": "Buying a museum ticket: 'una entrada', '¿cuánto cuesta?', and the student discount as a yes/no turn.",
+  "id": "madrid_prado",
+  "title": "Tickets at the Prado",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "elena",
+        "simple": "¡Hola! Soy Elena. Bienvenido al museo del Prado.",
+        "standard": "¡Buenos días! Soy Elena. Bienvenido al museo del Prado.",
+        "english": "Good morning! I'm Elena. Welcome to the Prado museum.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Elena" }]
+      },
+      "autoAdvanceTo": "ask"
+    },
+    {
+      "id": "ask",
+      "line": {
+        "speaker": "elena",
+        "simple": "¿Qué quieres?",
+        "standard": "¿Qué necesitas?",
+        "english": "What would you like?",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "expected": [
+        {
+          "id": "r_ticket",
+          "teaches": "una entrada, por favor",
+          "accept": ["una entrada por favor", "quiero una entrada", "una entrada", "necesito una entrada"],
+          "requireAny": [["entrada", "entradas", "billete"]],
+          "next": "student",
+          "slips": [
+            {
+              "id": "slip_gender",
+              "triggers": ["un entrada"],
+              "correctedNodeId": "correct_una",
+              "targetWord": "una"
+            }
+          ]
+        },
+        {
+          "id": "r_price",
+          "teaches": "¿cuánto cuesta?",
+          "accept": ["cuanto cuesta", "cuanto cuesta la entrada", "cuanto es", "que precio tiene"],
+          "requireAny": [["cuanto", "precio"]],
+          "next": "price"
+        }
+      ]
+    },
+    {
+      "id": "correct_una",
+      "line": {
+        "speaker": "elena",
+        "simple": "Claro, una entrada.",
+        "standard": "Claro, una entrada para el museo.",
+        "english": "Of course, one ticket for the museum.",
+        "emphasize": "una",
+        "cues": [{ "type": "highlight", "word": "una" }, { "type": "icon", "icon": "ticket" }]
+      },
+      "autoAdvanceTo": "student"
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "elena",
+        "simple": "La entrada cuesta quince euros.",
+        "standard": "La entrada general cuesta quince euros.",
+        "english": "A general ticket costs fifteen euros.",
+        "cues": [{ "type": "highlight", "word": "cuesta" }]
+      },
+      "autoAdvanceTo": "student"
+    },
+    {
+      "id": "student",
+      "line": {
+        "speaker": "elena",
+        "simple": "¿Eres estudiante?",
+        "standard": "¿Eres estudiante? Para estudiantes es gratis.",
+        "english": "Are you a student? It's free for students."
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "sí, soy estudiante",
+          "accept": ["si soy estudiante", "si", "soy estudiante", "si claro"],
+          "requireAny": [["si", "estudiante"]],
+          "next": "free"
+        },
+        {
+          "id": "r_no",
+          "teaches": "no, no soy estudiante",
+          "accept": ["no", "no soy estudiante", "no lo siento"],
+          "requireAny": [["no"]],
+          "next": "pay"
+        }
+      ]
+    },
+    {
+      "id": "free",
+      "line": {
+        "speaker": "elena",
+        "simple": "¡Muy bien! Es gratis. Aquí tienes.",
+        "standard": "¡Estupendo! Entonces es gratis. Aquí tienes tu entrada.",
+        "english": "Great! Then it's free. Here's your ticket.",
+        "cues": [{ "type": "highlight", "word": "gratis" }, { "type": "icon", "icon": "ticket" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "pay",
+      "line": {
+        "speaker": "elena",
+        "simple": "Vale. Son quince euros, por favor.",
+        "standard": "Vale, no pasa nada. Son quince euros, por favor.",
+        "english": "OK, no problem. That's fifteen euros, please.",
+        "cues": [{ "type": "highlight", "word": "quince" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "elena",
+        "simple": "¡Gracias! Adiós.",
+        "standard": "¡Muchas gracias! Que disfrutes del museo. ¡Adiós!",
+        "english": "Thank you very much! Enjoy the museum. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "elena",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_paintings",
+      "keywords": ["cuadro", "cuadros", "velazquez", "goya", "arte"],
+      "line": {
+        "speaker": "elena",
+        "simple": "¡Sí! Aquí están Velázquez y Goya.",
+        "standard": "¡Sí! Aquí tenemos los cuadros de Velázquez y de Goya.",
+        "english": "Yes! We have the paintings of Velázquez and Goya here."
+      }
+    }
+  ]
+}

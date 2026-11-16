@@ -1,0 +1,132 @@
+{
+  "_comment": "Football small talk with an Atlético fan: '¿de qué equipo eres?', 'soy del...', and 'mi jugador favorito es...'.",
+  "id": "madrid_metropolitano",
+  "title": "An Atlético fan",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "raul",
+        "simple": "¡Hola! Soy Raúl. ¡Hoy juega el Atleti!",
+        "standard": "¡Hola! Soy Raúl. ¡Hoy juega el Atleti en casa!",
+        "english": "Hi! I'm Raúl. Atleti are playing at home today!",
+        "cues": [{ "type": "nameBadge", "badgeText": "Raúl" }, { "type": "icon", "icon": "football" }]
+      },
+      "autoAdvanceTo": "team"
+    },
+    {
+      "id": "team",
+      "line": {
+        "speaker": "raul",
+        "simple": "¿De qué equipo eres?",
+        "standard": "Oye, ¿y tú de qué equipo eres?",
+        "english": "Hey, and which team do you support?",
+        "cues": [{ "type": "highlight", "word": "equipo" }]
+      },
+      "expected": [
+        {
+          "id": "r_atleti",
+          "teaches": "soy del + team",
+          "accept": ["soy del atleti", "soy del atletico", "del atletico de madrid", "del atleti"],
+          "requireAny": [["atleti", "atletico"]],
+          "next": "happy"
+        },
+        {
+          "id": "r_madrid",
+          "teaches": "soy del + team",
+          "accept": ["soy del real madrid", "soy del madrid", "del madrid"],
+          "requireAny": [["madrid", "real"]],
+          "next": "rival"
+        },
+        {
+          "id": "r_none",
+          "accept": ["no me gusta el futbol", "de ninguno", "no tengo equipo"],
+          "requireAny": [["no", "ninguno"]],
+          "next": "none"
+        }
+      ]
+    },
+    {
+      "id": "happy",
+      "line": {
+        "speaker": "raul",
+        "simple": "¡Muy bien! ¡Aúpa Atleti!",
+        "standard": "¡Eso es! ¡Somos del mismo equipo! ¡Aúpa Atleti!",
+        "english": "That's it! We support the same team! Come on Atleti!"
+      },
+      "autoAdvanceTo": "player"
+    },
+    {
+      "id": "rival",
+      "line": {
+        "speaker": "raul",
+        "simple": "¿Del Madrid? ¡Ay, no! Es broma.",
+        "standard": "¿Del Real Madrid? ¡Ay, no, qué pena! Es broma, hombre.",
+        "english": "Real Madrid? Oh no, what a shame! Only joking."
+      },
+      "autoAdvanceTo": "player"
+    },
+    {
+      "id": "none",
+      "line": {
+        "speaker": "raul",
+        "simple": "¿No? ¡Ven al estadio y te gusta!",
+        "standard": "¿No tienes equipo? ¡Ven un día al estadio y verás!",
+        "english": "You don't have a team? Come to the stadium one day and you'll see!"
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "player",
+      "line": {
+        "speaker": "raul",
+        "simple": "¿Quién es tu jugador favorito?",
+        "standard": "¿Y quién es tu jugador favorito?",
+        "english": "And who is your favourite player?"
+      },
+      "expected": [
+        {
+          "id": "r_player",
+          "teaches": "mi jugador favorito es...",
+          "accept": ["mi jugador favorito es", "mi favorito es", "me gusta", "no lo se"],
+          "requireAny": [["favorito", "gusta", "se", "es"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "raul",
+        "simple": "¡Me voy al partido! ¡Adiós!",
+        "standard": "¡Bueno, me voy que empieza el partido! ¡Adiós!",
+        "english": "Right, I'm off, the match is starting! Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "raul",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_ticket",
+      "keywords": ["entrada", "entradas", "billete"],
+      "line": {
+        "speaker": "raul",
+        "simple": "Las entradas están en la taquilla.",
+        "standard": "Las entradas se compran en la taquilla, allí a la derecha.",
+        "english": "You buy tickets at the ticket office, over there on the right."
+      }
+    }
+  ]
+}

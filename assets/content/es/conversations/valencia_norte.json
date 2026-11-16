@@ -1,0 +1,143 @@
+{
+  "_comment": "Arriving in Valencia: '¿es tu primera vez?', 'sí, es mi primera vez', and 'me gusta mucho' about the station.",
+  "id": "valencia_norte",
+  "title": "Arriving at the Estación del Norte",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "vicente",
+        "simple": "¡Bienvenido a Valencia! Soy Vicente.",
+        "standard": "¡Bienvenido a Valencia! Soy Vicente, trabajo en la estación.",
+        "english": "Welcome to Valencia! I'm Vicente, I work at the station.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Vicente" }]
+      },
+      "autoAdvanceTo": "first_time"
+    },
+    {
+      "id": "first_time",
+      "line": {
+        "speaker": "vicente",
+        "simple": "¿Es tu primera vez en Valencia?",
+        "standard": "¿Es la primera vez que vienes a Valencia?",
+        "english": "Is it the first time you've come to Valencia?",
+        "cues": [{ "type": "highlight", "word": "primera" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "sí, es mi primera vez",
+          "accept": ["si es mi primera vez", "si primera vez", "si", "es mi primera vez"],
+          "requireAny": [["si", "primera"]],
+          "next": "first",
+          "slips": [
+            {
+              "id": "slip_primero",
+              "triggers": ["mi primero vez", "primero vez"],
+              "correctedNodeId": "correct_primera",
+              "targetWord": "primera"
+            }
+          ]
+        },
+        {
+          "id": "r_no",
+          "teaches": "no, es mi segunda vez",
+          "accept": ["no es mi segunda vez", "no", "segunda vez", "no ya conozco valencia"],
+          "requireAny": [["no", "segunda"]],
+          "next": "again"
+        }
+      ]
+    },
+    {
+      "id": "correct_primera",
+      "line": {
+        "speaker": "vicente",
+        "simple": "¡Tu primera vez! Qué bien.",
+        "standard": "¡Tu primera vez! Qué bien, te va a encantar.",
+        "english": "Your first time! How nice, you're going to love it.",
+        "emphasize": "primera",
+        "cues": [{ "type": "highlight", "word": "primera" }]
+      },
+      "autoAdvanceTo": "station"
+    },
+    {
+      "id": "first",
+      "line": {
+        "speaker": "vicente",
+        "simple": "¡Qué bien! Te va a gustar.",
+        "standard": "¡Qué bien! Te va a encantar la ciudad.",
+        "english": "How nice! You're going to love the city."
+      },
+      "autoAdvanceTo": "station"
+    },
+    {
+      "id": "again",
+      "line": {
+        "speaker": "vicente",
+        "simple": "¡Ah, vuelves! Muy bien.",
+        "standard": "¡Ah, vuelves! Eso es que te gusta Valencia.",
+        "english": "Ah, you're back! That means you like Valencia."
+      },
+      "autoAdvanceTo": "station"
+    },
+    {
+      "id": "station",
+      "line": {
+        "speaker": "vicente",
+        "simple": "¿Te gusta la estación? Es muy bonita.",
+        "standard": "¿Te gusta la estación? Tiene más de cien años.",
+        "english": "Do you like the station? It's more than a hundred years old."
+      },
+      "expected": [
+        {
+          "id": "r_like",
+          "teaches": "me gusta mucho",
+          "accept": ["me gusta mucho", "si me gusta", "es muy bonita", "si"],
+          "requireAny": [["gusta", "bonita", "si", "encanta"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_not",
+          "accept": ["no mucho", "no"],
+          "requireAny": [["no"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "vicente",
+        "simple": "La calle de Colón está aquí. ¡Adiós!",
+        "standard": "Sal por aquí y estás en la calle de Colón. ¡Adiós!",
+        "english": "Go out this way and you're on Calle de Colón. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "vicente",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_food",
+      "keywords": ["paella", "comer", "comida"],
+      "line": {
+        "speaker": "vicente",
+        "simple": "¡Tienes que comer paella aquí!",
+        "standard": "¡En Valencia tienes que comer una buena paella!",
+        "english": "In Valencia you have to eat a good paella!",
+        "cues": [{ "type": "icon", "icon": "paella" }]
+      }
+    }
+  ]
+}

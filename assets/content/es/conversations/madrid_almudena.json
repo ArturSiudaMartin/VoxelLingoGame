@@ -1,0 +1,148 @@
+{
+  "_comment": "Small talk outside the cathedral: '¿de dónde eres?' / 'soy de...', and '¿cuánto tiempo estás aquí?' answered with days.",
+  "id": "madrid_almudena",
+  "title": "Where are you from?",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "isabel",
+        "simple": "¡Hola! Me llamo Isabel. ¿Cómo te llamas?",
+        "standard": "¡Hola, buenos días! Me llamo Isabel. ¿Y tú, cómo te llamas?",
+        "english": "Hello, good morning! My name is Isabel. And you, what's your name?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Isabel" }]
+      },
+      "expected": [
+        {
+          "id": "r_name",
+          "teaches": "me llamo...",
+          "accept": ["me llamo", "yo me llamo", "mi nombre es", "soy"],
+          "requireAny": [["llamo", "nombre", "soy"]],
+          "next": "where_from",
+          "slips": [
+            {
+              "id": "slip_mi_llamo",
+              "triggers": ["mi llamo", "yo mi llamo"],
+              "correctedNodeId": "correct_me",
+              "targetWord": "me"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_me",
+      "line": {
+        "speaker": "isabel",
+        "simple": "¡Encantada! Yo me llamo Isabel.",
+        "standard": "¡Encantada! Yo me llamo Isabel, como la reina.",
+        "english": "Lovely to meet you! My name is Isabel, like the queen.",
+        "emphasize": "me",
+        "cues": [{ "type": "highlight", "word": "me" }]
+      },
+      "autoAdvanceTo": "where_from"
+    },
+    {
+      "id": "where_from",
+      "line": {
+        "speaker": "isabel",
+        "simple": "¿De dónde eres?",
+        "standard": "No eres de aquí, ¿verdad? ¿De dónde eres?",
+        "english": "You're not from here, are you? Where are you from?",
+        "cues": [{ "type": "highlight", "word": "dónde" }]
+      },
+      "expected": [
+        {
+          "id": "r_from",
+          "teaches": "soy de + place",
+          "accept": ["soy de inglaterra", "soy de londres", "soy de estados unidos", "soy de irlanda", "soy de escocia", "soy de gales"],
+          "requireAny": [["soy", "de"]],
+          "next": "how_long",
+          "slips": [
+            {
+              "id": "slip_estoy_de",
+              "triggers": ["estoy de inglaterra", "estoy de londres", "estoy de"],
+              "correctedNodeId": "correct_soy",
+              "targetWord": "eres"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_soy",
+      "line": {
+        "speaker": "isabel",
+        "simple": "¡Ah, eres de allí! Yo soy de Madrid.",
+        "standard": "¡Ah, eres de allí! Pues yo soy de Madrid de toda la vida.",
+        "english": "Oh, you're from there! Well, I'm from Madrid born and bred.",
+        "emphasize": "eres",
+        "cues": [{ "type": "highlight", "word": "eres" }]
+      },
+      "autoAdvanceTo": "how_long"
+    },
+    {
+      "id": "how_long",
+      "line": {
+        "speaker": "isabel",
+        "simple": "¿Cuántos días estás en Madrid?",
+        "standard": "¿Y cuántos días vas a estar en Madrid?",
+        "english": "And how many days are you going to be in Madrid?",
+        "cues": [{ "type": "icon", "icon": "clock" }]
+      },
+      "expected": [
+        {
+          "id": "r_days",
+          "teaches": "number + días",
+          "accept": ["tres dias", "dos dias", "una semana", "cinco dias", "cuatro dias"],
+          "requireAny": [["dias", "dia", "semana"]],
+          "next": "tip"
+        }
+      ]
+    },
+    {
+      "id": "tip",
+      "line": {
+        "speaker": "isabel",
+        "simple": "¡Muy bien! Entra en la catedral. Es muy bonita.",
+        "standard": "¡Qué bien! Entra en la catedral, por dentro es preciosa.",
+        "english": "How nice! Go into the cathedral, it's beautiful inside."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "isabel",
+        "simple": "¡Adiós! Buen viaje.",
+        "standard": "¡Adiós! Que tengas muy buen viaje.",
+        "english": "Goodbye! Have a really good trip."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "isabel",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_cathedral",
+      "keywords": ["catedral", "iglesia", "entrar"],
+      "line": {
+        "speaker": "isabel",
+        "simple": "La catedral es gratis. Puedes entrar.",
+        "standard": "Entrar en la catedral es gratis, puedes pasar ahora.",
+        "english": "Going into the cathedral is free, you can go in now."
+      }
+    }
+  ]
+}

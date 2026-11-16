@@ -1,0 +1,156 @@
+{
+  "_comment": "Arriving at the station: 'bienvenido', '¿dónde está la salida?', and the first word of Catalan ('bon dia').",
+  "id": "bcn_sants",
+  "title": "Arriving at Sants",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "jordi",
+        "simple": "¡Bon dia! Es catalán. ¡Bienvenido a Barcelona!",
+        "standard": "¡Bon dia! Así decimos buenos días en catalán. ¡Bienvenido a Barcelona!",
+        "english": "Bon dia! That's how we say good morning in Catalan. Welcome to Barcelona!",
+        "cues": [{ "type": "highlight", "word": "Bon" }]
+      },
+      "autoAdvanceTo": "name"
+    },
+    {
+      "id": "name",
+      "line": {
+        "speaker": "jordi",
+        "simple": "Yo soy Jordi. ¿Qué necesitas?",
+        "standard": "Yo soy Jordi, de información. ¿Qué necesitas?",
+        "english": "I'm Jordi, from the information desk. What do you need?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Jordi" }]
+      },
+      "expected": [
+        {
+          "id": "r_exit",
+          "teaches": "¿dónde está la salida?",
+          "accept": ["donde esta la salida", "la salida por favor", "busco la salida"],
+          "requireAny": [["salida", "salir"]],
+          "next": "exit",
+          "slips": [
+            {
+              "id": "slip_donde_es",
+              "triggers": ["donde es la salida", "donde es"],
+              "correctedNodeId": "correct_esta",
+              "targetWord": "está"
+            }
+          ]
+        },
+        {
+          "id": "r_metro",
+          "teaches": "¿dónde está el metro?",
+          "accept": ["donde esta el metro", "busco el metro", "el metro por favor"],
+          "requireAny": [["metro"]],
+          "next": "metro"
+        }
+      ]
+    },
+    {
+      "id": "correct_esta",
+      "line": {
+        "speaker": "jordi",
+        "simple": "La salida está allí.",
+        "standard": "La salida está allí, a la derecha.",
+        "english": "The exit is over there, on the right.",
+        "emphasize": "está",
+        "cues": [{ "type": "highlight", "word": "está" }]
+      },
+      "autoAdvanceTo": "map"
+    },
+    {
+      "id": "exit",
+      "line": {
+        "speaker": "jordi",
+        "simple": "La salida está a la derecha.",
+        "standard": "La salida está ahí mismo, a la derecha.",
+        "english": "The exit is right there, on the right.",
+        "cues": [{ "type": "highlight", "word": "derecha" }]
+      },
+      "autoAdvanceTo": "map"
+    },
+    {
+      "id": "metro",
+      "line": {
+        "speaker": "jordi",
+        "simple": "El metro está abajo.",
+        "standard": "El metro está abajo, bajando las escaleras.",
+        "english": "The metro is downstairs, down the stairs.",
+        "cues": [{ "type": "highlight", "word": "abajo" }]
+      },
+      "autoAdvanceTo": "map"
+    },
+    {
+      "id": "map",
+      "line": {
+        "speaker": "jordi",
+        "simple": "¿Quieres un mapa?",
+        "standard": "¿Quieres un mapa de la ciudad? Es gratis.",
+        "english": "Would you like a map of the city? It's free.",
+        "cues": [{ "type": "icon", "icon": "map" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": ["si por favor", "si gracias", "si", "vale"],
+          "requireAny": [["si", "vale"]],
+          "next": "give_map"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no"],
+          "requireAny": [["no"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "give_map",
+      "line": {
+        "speaker": "jordi",
+        "simple": "Aquí tienes.",
+        "standard": "Aquí tienes. La Rambla está marcada en amarillo.",
+        "english": "Here you go. La Rambla is marked in yellow.",
+        "cues": [{ "type": "icon", "icon": "map" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "jordi",
+        "simple": "¡Adéu! Es adiós en catalán.",
+        "standard": "¡Adéu! Así decimos adiós en catalán. ¡Buen viaje!",
+        "english": "Adéu! That's how we say goodbye in Catalan. Have a good trip!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "jordi",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_taxi",
+      "keywords": ["taxi", "taxis"],
+      "line": {
+        "speaker": "jordi",
+        "simple": "Los taxis están fuera.",
+        "standard": "Los taxis están fuera, al salir de la estación.",
+        "english": "The taxis are outside, as you leave the station.",
+        "cues": [{ "type": "icon", "icon": "taxi" }]
+      }
+    }
+  ]
+}

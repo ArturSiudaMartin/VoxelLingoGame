@@ -1,0 +1,124 @@
+{
+  "_comment": "A tourist asks you to take her photo: agreeing politely ('sí, claro'), 'de nada', and a first 'de dónde eres' from the other side.",
+  "id": "madrid_alcala",
+  "title": "A photo at the Puerta de Alcalá",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "carmen",
+        "simple": "¡Hola! Perdona, ¿me haces una foto?",
+        "standard": "¡Hola! Perdona, ¿me puedes hacer una foto con la puerta?",
+        "english": "Hi! Excuse me, can you take a photo of me with the gate?"
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "sí, claro",
+          "accept": ["si claro", "claro", "si", "por supuesto", "claro que si"],
+          "requireAny": [["si", "claro", "supuesto", "vale"]],
+          "next": "photo"
+        },
+        {
+          "id": "r_sorry",
+          "teaches": "lo siento",
+          "accept": ["lo siento", "no lo siento", "ahora no"],
+          "requireAny": [["siento", "no"]],
+          "next": "no_problem"
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "line": {
+        "speaker": "carmen",
+        "simple": "¡Gracias! Me llamo Carmen. ¡Una, dos y tres!",
+        "standard": "¡Muchas gracias! Por cierto, me llamo Carmen. ¡Una, dos y tres!",
+        "english": "Thank you so much! By the way, I'm Carmen. One, two and three!",
+        "cues": [{ "type": "nameBadge", "badgeText": "Carmen" }]
+      },
+      "autoAdvanceTo": "thanks"
+    },
+    {
+      "id": "thanks",
+      "line": {
+        "speaker": "carmen",
+        "simple": "¡Qué bonita! Muchas gracias.",
+        "standard": "¡Ha quedado preciosa! Muchísimas gracias.",
+        "english": "It came out lovely! Thank you so much."
+      },
+      "expected": [
+        {
+          "id": "r_de_nada",
+          "teaches": "de nada",
+          "accept": ["de nada", "nada", "no hay de que", "un placer"],
+          "requireAny": [["nada", "placer", "que"]],
+          "next": "where_from"
+        }
+      ]
+    },
+    {
+      "id": "where_from",
+      "line": {
+        "speaker": "carmen",
+        "simple": "Yo soy de Sevilla. ¿Y tú, de dónde eres?",
+        "standard": "Yo soy de Sevilla, estoy de vacaciones. ¿Y tú, de dónde eres?",
+        "english": "I'm from Seville, I'm on holiday. And you, where are you from?",
+        "cues": [{ "type": "highlight", "word": "de" }]
+      },
+      "expected": [
+        {
+          "id": "r_from",
+          "teaches": "soy de + place",
+          "accept": ["soy de inglaterra", "soy de londres", "soy de estados unidos", "soy de irlanda", "soy de escocia"],
+          "requireAny": [["soy", "de"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "no_problem",
+      "line": {
+        "speaker": "carmen",
+        "simple": "No pasa nada. ¡Gracias!",
+        "standard": "No pasa nada, gracias de todas formas.",
+        "english": "No problem, thanks anyway."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "carmen",
+        "simple": "¡Encantada! Adiós.",
+        "standard": "¡Encantada de conocerte! Que lo pases bien en Madrid. ¡Adiós!",
+        "english": "Lovely to meet you! Have a good time in Madrid. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "carmen",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_gate",
+      "keywords": ["puerta", "que es", "monumento"],
+      "line": {
+        "speaker": "carmen",
+        "simple": "Es la Puerta de Alcalá. Es muy famosa.",
+        "standard": "Es la Puerta de Alcalá, una puerta muy famosa de Madrid.",
+        "english": "It's the Puerta de Alcalá, a very famous gate in Madrid."
+      }
+    }
+  ]
+}

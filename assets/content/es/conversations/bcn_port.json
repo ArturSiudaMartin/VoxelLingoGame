@@ -1,0 +1,136 @@
+{
+  "_comment": "A boat trip from the port: '¿a qué hora sale el barco?' and 'sale a las...'.",
+  "id": "bcn_port",
+  "title": "A boat trip from the port",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "pere",
+        "simple": "¡Hola! Soy Pere. ¿Un paseo en barco?",
+        "standard": "¡Buenas! Soy Pere. ¿Te apetece un paseo en barco por el puerto?",
+        "english": "Hello! I'm Pere. Do you fancy a boat trip around the port?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Pere" }]
+      },
+      "expected": [
+        {
+          "id": "r_when",
+          "teaches": "¿a qué hora sale?",
+          "accept": ["a que hora sale el barco", "a que hora sale", "cuando sale el barco", "cuando sale"],
+          "requireAny": [["sale", "hora", "cuando"]],
+          "next": "time"
+        },
+        {
+          "id": "r_yes",
+          "accept": ["si", "si por favor", "si me apetece", "vale"],
+          "requireAny": [["si", "vale", "apetece"]],
+          "next": "time"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no"],
+          "requireAny": [["no"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "line": {
+        "speaker": "pere",
+        "simple": "El barco sale a las doce.",
+        "standard": "El próximo barco sale a las doce en punto.",
+        "english": "The next boat leaves at twelve o'clock sharp.",
+        "cues": [{ "type": "highlight", "word": "doce" }, { "type": "icon", "icon": "clock" }]
+      },
+      "autoAdvanceTo": "how_long_q"
+    },
+    {
+      "id": "how_long_q",
+      "line": {
+        "speaker": "pere",
+        "simple": "¿Tienes alguna pregunta?",
+        "standard": "¿Quieres saber algo más del paseo?",
+        "english": "Do you want to know anything else about the trip?"
+      },
+      "expected": [
+        {
+          "id": "r_duration",
+          "teaches": "¿cuánto dura?",
+          "accept": ["cuanto dura", "cuanto tiempo dura", "cuanto tiempo"],
+          "requireAny": [["dura", "tiempo"]],
+          "next": "duration"
+        },
+        {
+          "id": "r_price",
+          "teaches": "¿cuánto cuesta?",
+          "accept": ["cuanto cuesta", "cuanto es", "que precio tiene"],
+          "requireAny": [["cuanto", "cuesta", "precio"]],
+          "next": "price"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no", "nada"],
+          "requireAny": [["no", "nada"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "duration",
+      "line": {
+        "speaker": "pere",
+        "simple": "Dura una hora.",
+        "standard": "El paseo dura una hora, más o menos.",
+        "english": "The trip lasts an hour, more or less.",
+        "cues": [{ "type": "highlight", "word": "hora" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "pere",
+        "simple": "Cuesta doce euros.",
+        "standard": "El billete cuesta doce euros por persona.",
+        "english": "The ticket costs twelve euros per person.",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "pere",
+        "simple": "¡Adiós! Hasta luego.",
+        "standard": "¡Hasta luego! Que tengas un buen día.",
+        "english": "See you later! Have a good day."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "pere",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_sea",
+      "keywords": ["mar", "playa", "nadar"],
+      "line": {
+        "speaker": "pere",
+        "simple": "La playa está muy cerca.",
+        "standard": "La playa de la Barceloneta está muy cerca de aquí.",
+        "english": "Barceloneta beach is very close to here."
+      }
+    }
+  ]
+}

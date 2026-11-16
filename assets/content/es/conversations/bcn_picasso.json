@@ -1,0 +1,149 @@
+{
+  "_comment": "Opinions: '¿te gusta el arte?' / 'me gusta / no me gusta', and 'me encanta'.",
+  "id": "bcn_picasso",
+  "title": "Do you like art?",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "clara",
+        "simple": "¡Hola! Soy Clara. Soy pintora.",
+        "standard": "¡Hola! Me llamo Clara y soy pintora. Vengo mucho a este museo.",
+        "english": "Hi! My name is Clara and I'm a painter. I come to this museum a lot.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Clara" }]
+      },
+      "autoAdvanceTo": "like_art"
+    },
+    {
+      "id": "like_art",
+      "line": {
+        "speaker": "clara",
+        "simple": "¿Te gusta el arte?",
+        "standard": "¿A ti te gusta el arte?",
+        "english": "Do you like art?",
+        "cues": [{ "type": "highlight", "word": "gusta" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "sí, me gusta",
+          "accept": ["si me gusta", "me gusta mucho", "me encanta", "si mucho"],
+          "requireAny": [["gusta", "encanta", "si"]],
+          "next": "picasso",
+          "slips": [
+            {
+              "id": "slip_yo_gusto",
+              "triggers": ["yo gusto", "gusto el arte"],
+              "correctedNodeId": "correct_me_gusta",
+              "targetWord": "gusta"
+            }
+          ]
+        },
+        {
+          "id": "r_no",
+          "teaches": "no me gusta mucho",
+          "accept": ["no me gusta", "no mucho", "no me gusta mucho", "no"],
+          "requireAny": [["no"]],
+          "next": "honest"
+        }
+      ]
+    },
+    {
+      "id": "correct_me_gusta",
+      "line": {
+        "speaker": "clara",
+        "simple": "¡Te gusta! A mí también me gusta.",
+        "standard": "¡Qué bien que te gusta! A mí también me gusta muchísimo.",
+        "english": "How nice that you like it! I like it so much too.",
+        "emphasize": "gusta",
+        "cues": [{ "type": "highlight", "word": "gusta" }]
+      },
+      "autoAdvanceTo": "picasso"
+    },
+    {
+      "id": "picasso",
+      "line": {
+        "speaker": "clara",
+        "simple": "Picasso vivió aquí, en Barcelona. ¡Entra!",
+        "standard": "Picasso vivió aquí de joven. ¡Tienes que entrar a verlo!",
+        "english": "Picasso lived here when he was young. You have to go in and see it!"
+      },
+      "autoAdvanceTo": "favourite"
+    },
+    {
+      "id": "honest",
+      "line": {
+        "speaker": "clara",
+        "simple": "No pasa nada. ¿Te gusta la música?",
+        "standard": "No pasa nada, no es para todo el mundo. ¿Y la música, te gusta?",
+        "english": "No problem, it's not for everyone. And music, do you like it?"
+      },
+      "expected": [
+        {
+          "id": "r_music_yes",
+          "accept": ["si me gusta la musica", "me gusta la musica", "si", "me encanta"],
+          "requireAny": [["si", "gusta", "encanta"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_music_no",
+          "accept": ["no", "no mucho"],
+          "requireAny": [["no"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "favourite",
+      "line": {
+        "speaker": "clara",
+        "simple": "¿Cuál es tu color favorito?",
+        "standard": "Una pregunta de pintora: ¿cuál es tu color favorito?",
+        "english": "A painter's question: what's your favourite colour?"
+      },
+      "expected": [
+        {
+          "id": "r_colour",
+          "teaches": "mi color favorito es...",
+          "accept": ["mi color favorito es el azul", "el azul", "el amarillo", "el rojo", "el verde", "el negro"],
+          "requireAny": [["azul", "amarillo", "rojo", "verde", "negro", "blanco", "favorito"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "clara",
+        "simple": "¡Qué bien! Adiós.",
+        "standard": "¡Me encanta! Bueno, me voy a pintar. ¡Adiós!",
+        "english": "Love it! Well, I'm off to paint. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "clara",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_ticket",
+      "keywords": ["entrada", "cuanto", "precio"],
+      "line": {
+        "speaker": "clara",
+        "simple": "La entrada cuesta doce euros.",
+        "standard": "La entrada cuesta doce euros, pero el domingo es gratis.",
+        "english": "A ticket costs twelve euros, but on Sundays it's free."
+      }
+    }
+  ]
+}

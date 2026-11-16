@@ -10,7 +10,7 @@ import '../../widgets/dotted_surface.dart';
 import '../../widgets/voxel_sprite.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
-import 'city_screen.dart';
+import '../street/street_screen.dart';
 import 'country_shapes.dart';
 import 'geography.dart';
 
@@ -226,7 +226,7 @@ class _CityMarker extends StatelessWidget {
           // Same door as a station: arriving in a city fades and settles in
           // rather than sliding in like a settings page.
           Navigator.of(context).push(
-            BuildingRoute<void>(builder: (_) => CityScreen(cityId: city.id)),
+            BuildingRoute<void>(builder: (_) => StreetScreen(cityId: city.id)),
           );
         },
         child: Opacity(

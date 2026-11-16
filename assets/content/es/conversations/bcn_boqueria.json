@@ -1,0 +1,168 @@
+{
+  "_comment": "A market juice stall: 'un zumo de naranja', size ('grande / pequeño'), and '¿algo más?'.",
+  "id": "bcn_boqueria",
+  "title": "A juice at La Boqueria",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "toni",
+        "simple": "¡Hola! Soy Toni. ¡Zumos naturales!",
+        "standard": "¡Hola, buenas! Soy Toni. ¡Zumos naturales, muy frescos!",
+        "english": "Hello there! I'm Toni. Fresh juices, really fresh!",
+        "cues": [{ "type": "nameBadge", "badgeText": "Toni" }]
+      },
+      "expected": [
+        {
+          "id": "r_orange",
+          "teaches": "un zumo de naranja",
+          "accept": ["un zumo de naranja", "zumo de naranja por favor", "quiero un zumo de naranja", "naranja"],
+          "requireAny": [["naranja"]],
+          "next": "size",
+          "slips": [
+            {
+              "id": "slip_una_zumo",
+              "triggers": ["una zumo"],
+              "correctedNodeId": "correct_un",
+              "targetWord": "un"
+            }
+          ]
+        },
+        {
+          "id": "r_other",
+          "teaches": "un zumo de + fruit",
+          "accept": ["un zumo de fresa", "un zumo de mango", "zumo de pina", "un zumo de manzana"],
+          "requireAny": [["fresa", "mango", "pina", "manzana"]],
+          "next": "size"
+        }
+      ]
+    },
+    {
+      "id": "correct_un",
+      "line": {
+        "speaker": "toni",
+        "simple": "Un zumo, muy bien.",
+        "standard": "Un zumo, marchando.",
+        "english": "One juice, coming right up.",
+        "emphasize": "un",
+        "cues": [{ "type": "highlight", "word": "un" }]
+      },
+      "autoAdvanceTo": "size"
+    },
+    {
+      "id": "size",
+      "line": {
+        "speaker": "toni",
+        "simple": "¿Grande o pequeño?",
+        "standard": "¿Lo quieres grande o pequeño?",
+        "english": "Do you want it large or small?",
+        "cues": [{ "type": "icon", "icon": "water" }]
+      },
+      "expected": [
+        {
+          "id": "r_big",
+          "teaches": "grande",
+          "accept": ["grande", "grande por favor", "uno grande"],
+          "requireAny": [["grande"]],
+          "next": "big"
+        },
+        {
+          "id": "r_small",
+          "teaches": "pequeño",
+          "accept": ["pequeno", "pequeno por favor", "uno pequeno"],
+          "requireAny": [["pequeno"]],
+          "next": "small"
+        }
+      ]
+    },
+    {
+      "id": "big",
+      "line": {
+        "speaker": "toni",
+        "simple": "Grande: cuatro euros.",
+        "standard": "Uno grande, son cuatro euros.",
+        "english": "A large one, that's four euros.",
+        "cues": [{ "type": "highlight", "word": "cuatro" }]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "small",
+      "line": {
+        "speaker": "toni",
+        "simple": "Pequeño: dos euros.",
+        "standard": "Uno pequeño, son dos euros.",
+        "english": "A small one, that's two euros.",
+        "cues": [{ "type": "highlight", "word": "dos" }]
+      },
+      "autoAdvanceTo": "anything_else"
+    },
+    {
+      "id": "anything_else",
+      "line": {
+        "speaker": "toni",
+        "simple": "¿Algo más?",
+        "standard": "¿Quieres algo más?",
+        "english": "Would you like anything else?"
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "nada mas", "no", "eso es todo"],
+          "requireAny": [["no", "nada", "todo"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_fruit",
+          "accept": ["fruta", "una fruta", "un platano", "una manzana"],
+          "requireAny": [["fruta", "platano", "manzana"]],
+          "next": "fruit"
+        }
+      ]
+    },
+    {
+      "id": "fruit",
+      "line": {
+        "speaker": "toni",
+        "simple": "Toma, una fruta. ¡Es un regalo!",
+        "standard": "Toma, esta fruta te la regalo.",
+        "english": "Here, this fruit is on me."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "toni",
+        "simple": "¡Gracias! Adiós.",
+        "standard": "¡Gràcies! Así decimos gracias en catalán. ¡Adiós!",
+        "english": "Gràcies! That's how we say thank you in Catalan. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "toni",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_ham",
+      "keywords": ["jamon", "comer", "comida"],
+      "line": {
+        "speaker": "toni",
+        "simple": "El jamón está allí, a la izquierda.",
+        "standard": "Para comer, el jamón está ahí, en el puesto de la izquierda.",
+        "english": "For food, the ham is there, at the stall on the left."
+      }
+    }
+  ]
+}

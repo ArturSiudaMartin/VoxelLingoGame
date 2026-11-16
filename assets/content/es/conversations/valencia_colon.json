@@ -1,0 +1,167 @@
+{
+  "_comment": "Ordering horchata: 'una horchata, por favor', 'con fartons', and '¿qué es?' for a new food.",
+  "id": "valencia_colon",
+  "title": "Horchata at the Mercado de Colón",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "hector",
+        "simple": "¡Hola! Soy Héctor. ¿Quieres una horchata?",
+        "standard": "¡Buenas! Soy Héctor. ¿Te apetece una horchata fresquita?",
+        "english": "Hello! I'm Héctor. Do you fancy a nice cold horchata?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Héctor" }, { "type": "icon", "icon": "water" }]
+      },
+      "expected": [
+        {
+          "id": "r_what",
+          "teaches": "¿qué es?",
+          "accept": ["que es", "que es una horchata", "que es la horchata"],
+          "requireAny": [["que"]],
+          "next": "explain"
+        },
+        {
+          "id": "r_yes",
+          "teaches": "una horchata, por favor",
+          "accept": ["una horchata por favor", "si por favor", "si quiero una horchata", "si"],
+          "requireAny": [["horchata", "si"]],
+          "next": "fartons",
+          "slips": [
+            {
+              "id": "slip_un_horchata",
+              "triggers": ["un horchata"],
+              "correctedNodeId": "correct_una",
+              "targetWord": "una"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "line": {
+        "speaker": "hector",
+        "simple": "Es una bebida blanca y dulce. Es típica de Valencia.",
+        "standard": "Es una bebida blanca, dulce y muy fría. Es típica de Valencia.",
+        "english": "It's a white, sweet, very cold drink. It's typical of Valencia.",
+        "cues": [{ "type": "highlight", "word": "dulce" }]
+      },
+      "autoAdvanceTo": "try"
+    },
+    {
+      "id": "try",
+      "line": {
+        "speaker": "hector",
+        "simple": "¿La quieres probar?",
+        "standard": "¿Quieres probarla?",
+        "english": "Do you want to try it?"
+      },
+      "expected": [
+        {
+          "id": "r_try",
+          "accept": ["si", "si por favor", "vale", "una horchata por favor"],
+          "requireAny": [["si", "vale", "horchata"]],
+          "next": "fartons"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no"],
+          "requireAny": [["no"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "correct_una",
+      "line": {
+        "speaker": "hector",
+        "simple": "Una horchata, marchando.",
+        "standard": "Una horchata, marchando.",
+        "english": "One horchata, coming right up.",
+        "emphasize": "una",
+        "cues": [{ "type": "highlight", "word": "una" }]
+      },
+      "autoAdvanceTo": "fartons"
+    },
+    {
+      "id": "fartons",
+      "line": {
+        "speaker": "hector",
+        "simple": "¿Con fartons? Son dulces, para mojar.",
+        "standard": "¿La quieres con fartons? Son unos bollos para mojar.",
+        "english": "Do you want it with fartons? They're little buns for dipping.",
+        "cues": [{ "type": "icon", "icon": "bread" }]
+      },
+      "expected": [
+        {
+          "id": "r_with",
+          "teaches": "con fartons",
+          "accept": ["con fartons", "si con fartons", "si", "si por favor"],
+          "requireAny": [["con", "si", "fartons"]],
+          "next": "price_with"
+        },
+        {
+          "id": "r_without",
+          "teaches": "sin fartons",
+          "accept": ["sin fartons", "no gracias", "no", "solo la horchata"],
+          "requireAny": [["sin", "no", "solo"]],
+          "next": "price_without"
+        }
+      ]
+    },
+    {
+      "id": "price_with",
+      "line": {
+        "speaker": "hector",
+        "simple": "Son cuatro euros.",
+        "standard": "Con fartons, son cuatro euros.",
+        "english": "With fartons, that's four euros."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "price_without",
+      "line": {
+        "speaker": "hector",
+        "simple": "Son tres euros.",
+        "standard": "Solo la horchata, son tres euros.",
+        "english": "Just the horchata, that's three euros."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "hector",
+        "simple": "¡Gracias! Adiós.",
+        "standard": "¡Gracias! Que te guste. ¡Adiós!",
+        "english": "Thanks! Hope you like it. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "hector",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_coffee",
+      "keywords": ["cafe", "te", "cerveza"],
+      "line": {
+        "speaker": "hector",
+        "simple": "Lo siento, aquí solo hay horchata.",
+        "standard": "Lo siento, aquí solo vendemos horchata.",
+        "english": "Sorry, we only sell horchata here."
+      }
+    }
+  ]
+}

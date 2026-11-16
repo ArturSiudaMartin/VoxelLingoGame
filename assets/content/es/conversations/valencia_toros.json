@@ -1,0 +1,133 @@
+{
+  "_comment": "Telling the time: '¿qué hora es?', 'es la una', 'son las...'.",
+  "id": "valencia_toros",
+  "title": "What time is it?",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "amparo",
+        "simple": "¡Hola! Soy Amparo. Perdona, ¿qué hora es?",
+        "standard": "¡Hola! Soy Amparo. Perdona, ¿sabes qué hora es?",
+        "english": "Hi! I'm Amparo. Excuse me, do you know what time it is?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Amparo" }, { "type": "icon", "icon": "clock" }]
+      },
+      "expected": [
+        {
+          "id": "r_time",
+          "teaches": "son las + number",
+          "accept": ["son las dos", "son las tres", "son las cuatro", "son las doce", "son las once", "son las cinco"],
+          "requireAny": [["son", "las"]],
+          "next": "thanks",
+          "slips": [
+            {
+              "id": "slip_es_las",
+              "triggers": ["es las"],
+              "correctedNodeId": "correct_son",
+              "targetWord": "son"
+            }
+          ]
+        },
+        {
+          "id": "r_one",
+          "teaches": "es la una",
+          "accept": ["es la una", "la una"],
+          "requireAny": [["una"]],
+          "next": "thanks"
+        },
+        {
+          "id": "r_dont_know",
+          "teaches": "no lo sé",
+          "accept": ["no lo se", "no se", "no tengo reloj", "lo siento no se"],
+          "requireAny": [["se", "reloj"]],
+          "next": "no_watch"
+        }
+      ]
+    },
+    {
+      "id": "correct_son",
+      "line": {
+        "speaker": "amparo",
+        "simple": "¿Son las tres? ¡Uy, es tarde!",
+        "standard": "Ah, ¿ya son las tres? ¡Uy, qué tarde es!",
+        "english": "Oh, it's already three? Oops, how late it is!",
+        "emphasize": "son",
+        "cues": [{ "type": "highlight", "word": "son" }]
+      },
+      "autoAdvanceTo": "explain"
+    },
+    {
+      "id": "thanks",
+      "line": {
+        "speaker": "amparo",
+        "simple": "¡Gracias! ¡Uy, es tarde!",
+        "standard": "¡Muchas gracias! ¡Uy, qué tarde es!",
+        "english": "Thank you very much! Oops, how late it is!"
+      },
+      "autoAdvanceTo": "explain"
+    },
+    {
+      "id": "no_watch",
+      "line": {
+        "speaker": "amparo",
+        "simple": "No pasa nada. Mira, el reloj: son las tres.",
+        "standard": "No pasa nada. Mira, allí hay un reloj: son las tres.",
+        "english": "No problem. Look, there's a clock over there: it's three o'clock.",
+        "cues": [{ "type": "highlight", "word": "son" }, { "type": "icon", "icon": "clock" }]
+      },
+      "autoAdvanceTo": "explain"
+    },
+    {
+      "id": "explain",
+      "line": {
+        "speaker": "amparo",
+        "simple": "Mi autobús sale a las tres y media.",
+        "standard": "Es que mi autobús sale a las tres y media.",
+        "english": "It's just that my bus leaves at half past three."
+      },
+      "expected": [
+        {
+          "id": "r_good_luck",
+          "teaches": "¡buena suerte!",
+          "accept": ["buena suerte", "corre", "date prisa", "adios"],
+          "requireAny": [["suerte", "corre", "prisa", "adios"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "amparo",
+        "simple": "¡Gracias! ¡Adiós!",
+        "standard": "¡Gracias, me voy corriendo! ¡Adiós!",
+        "english": "Thanks, I'm running off! Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "amparo",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_bullring",
+      "keywords": ["toros", "plaza", "que es"],
+      "line": {
+        "speaker": "amparo",
+        "simple": "Es la plaza de toros. Es muy antigua.",
+        "standard": "Es la plaza de toros, al lado de la estación. Es muy antigua.",
+        "english": "It's the bullring, next to the station. It's very old."
+      }
+    }
+  ]
+}

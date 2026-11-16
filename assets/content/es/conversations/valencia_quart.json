@@ -1,0 +1,155 @@
+{
+  "_comment": "Directions to the river gardens: '¿cómo llego al río?', with 'todo recto', 'a la izquierda', 'cerca' in the replies.",
+  "id": "valencia_quart",
+  "title": "The way to the river",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "andreu",
+        "simple": "¡Hola! Soy Andreu. ¿Te ayudo?",
+        "standard": "¡Hola! Soy Andreu. ¿Te puedo ayudar?",
+        "english": "Hi! I'm Andreu. Can I help you?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Andreu" }]
+      },
+      "expected": [
+        {
+          "id": "r_river",
+          "teaches": "¿cómo llego al río?",
+          "accept": ["como llego al rio", "donde esta el rio", "busco el rio", "el rio por favor", "donde esta el parque"],
+          "requireAny": [["rio", "parque", "jardin", "turia"]],
+          "next": "directions",
+          "slips": [
+            {
+              "id": "slip_a_el",
+              "triggers": ["a el rio"],
+              "correctedNodeId": "correct_al",
+              "targetWord": "al"
+            }
+          ]
+        },
+        {
+          "id": "r_towers",
+          "accept": ["que son estas torres", "que es esto", "que son"],
+          "requireAny": [["que"]],
+          "next": "towers"
+        }
+      ]
+    },
+    {
+      "id": "correct_al",
+      "line": {
+        "speaker": "andreu",
+        "simple": "¿Al río? Es muy fácil.",
+        "standard": "¿Quieres ir al río? Es muy fácil.",
+        "english": "You want to go to the river? It's very easy.",
+        "emphasize": "al",
+        "cues": [{ "type": "highlight", "word": "al" }]
+      },
+      "autoAdvanceTo": "directions"
+    },
+    {
+      "id": "towers",
+      "line": {
+        "speaker": "andreu",
+        "simple": "Son las Torres de Quart. Son muy antiguas.",
+        "standard": "Son las Torres de Quart, una puerta de la antigua muralla.",
+        "english": "They're the Quart Towers, a gate in the old city wall."
+      },
+      "autoAdvanceTo": "river_tip"
+    },
+    {
+      "id": "river_tip",
+      "line": {
+        "speaker": "andreu",
+        "simple": "¿Conoces el río? Ahora es un parque.",
+        "standard": "¿Sabes que el río ahora es un parque enorme? ¿Quieres ir?",
+        "english": "Did you know the river is now a huge park? Do you want to go?"
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": ["si", "si como llego", "si por favor", "donde esta"],
+          "requireAny": [["si", "llego", "donde"]],
+          "next": "directions"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no"],
+          "requireAny": [["no"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "directions",
+      "line": {
+        "speaker": "andreu",
+        "simple": "Todo recto y a la izquierda. Está cerca.",
+        "standard": "Sigue todo recto y luego a la izquierda. Está muy cerca, a cinco minutos.",
+        "english": "Go straight on and then left. It's very close, five minutes away.",
+        "cues": [{ "type": "highlight", "word": "izquierda" }, { "type": "icon", "icon": "map" }]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": ["gracias", "muchas gracias", "vale gracias"],
+          "requireAny": [["gracias", "vale"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_left",
+          "teaches": "¿a la izquierda?",
+          "accept": ["a la izquierda", "izquierda", "a la derecha"],
+          "requireAny": [["izquierda", "derecha"]],
+          "next": "confirm"
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "line": {
+        "speaker": "andreu",
+        "simple": "Sí, a la izquierda.",
+        "standard": "Eso es, a la izquierda.",
+        "english": "That's right, to the left.",
+        "cues": [{ "type": "highlight", "word": "izquierda" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "andreu",
+        "simple": "¡De nada! Adiós.",
+        "standard": "¡De nada! Que tengas un buen día.",
+        "english": "You're welcome! Have a good day."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "andreu",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_bike",
+      "keywords": ["bici", "bicicleta", "correr"],
+      "line": {
+        "speaker": "andreu",
+        "simple": "En el parque puedes ir en bici.",
+        "standard": "En el parque del río puedes ir en bici o correr.",
+        "english": "In the river park you can cycle or go for a run."
+      }
+    }
+  ]
+}

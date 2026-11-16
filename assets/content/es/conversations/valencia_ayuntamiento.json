@@ -1,0 +1,153 @@
+{
+  "_comment": "Asking what something is ('¿qué son las Fallas?') and saying what you like ('me gustan los fuegos artificiales').",
+  "id": "valencia_ayuntamiento",
+  "title": "What are the Fallas?",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "lola",
+        "simple": "¡Hola! Soy Lola. ¿Conoces las Fallas?",
+        "standard": "¡Hola! Soy Lola. ¿Conoces las Fallas de Valencia?",
+        "english": "Hi! I'm Lola. Do you know Valencia's Fallas?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Lola" }]
+      },
+      "expected": [
+        {
+          "id": "r_what",
+          "teaches": "¿qué son?",
+          "accept": ["no que son", "que son las fallas", "que son", "no"],
+          "requireAny": [["que", "no"]],
+          "next": "explain"
+        },
+        {
+          "id": "r_yes",
+          "accept": ["si", "si las conozco", "si son muy famosas"],
+          "requireAny": [["si"]],
+          "next": "know"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "line": {
+        "speaker": "lola",
+        "simple": "Es una fiesta en marzo. Hay figuras enormes y fuego.",
+        "standard": "Es una fiesta en marzo. Hacemos figuras enormes y luego las quemamos.",
+        "english": "It's a festival in March. We make huge figures and then we burn them.",
+        "cues": [{ "type": "highlight", "word": "fiesta" }]
+      },
+      "autoAdvanceTo": "fireworks"
+    },
+    {
+      "id": "know",
+      "line": {
+        "speaker": "lola",
+        "simple": "¡Muy bien! Es en marzo, aquí en esta plaza.",
+        "standard": "¡Genial! Son en marzo, y lo mejor pasa aquí, en esta plaza.",
+        "english": "Great! They're in March, and the best bit happens right here, in this square."
+      },
+      "autoAdvanceTo": "fireworks"
+    },
+    {
+      "id": "fireworks",
+      "line": {
+        "speaker": "lola",
+        "simple": "¿Te gustan los fuegos artificiales?",
+        "standard": "Hay muchos fuegos artificiales. ¿Te gustan?",
+        "english": "There are lots of fireworks. Do you like them?",
+        "cues": [{ "type": "highlight", "word": "gustan" }]
+      },
+      "expected": [
+        {
+          "id": "r_like",
+          "teaches": "me gustan",
+          "accept": ["si me gustan", "me gustan mucho", "me encantan", "si"],
+          "requireAny": [["gustan", "encantan", "si", "gusta"]],
+          "next": "like",
+          "slips": [
+            {
+              "id": "slip_gusta_plural",
+              "triggers": ["me gusta los", "si me gusta"],
+              "correctedNodeId": "correct_gustan",
+              "targetWord": "gustan"
+            }
+          ]
+        },
+        {
+          "id": "r_dislike",
+          "teaches": "no me gustan",
+          "accept": ["no me gustan", "no mucho", "no", "hacen mucho ruido"],
+          "requireAny": [["no", "ruido"]],
+          "next": "dislike"
+        }
+      ]
+    },
+    {
+      "id": "correct_gustan",
+      "line": {
+        "speaker": "lola",
+        "simple": "¡Te gustan! A mí también me gustan.",
+        "standard": "¡Te gustan! A mí también me gustan muchísimo.",
+        "english": "You like them! I like them so much too.",
+        "emphasize": "gustan",
+        "cues": [{ "type": "highlight", "word": "gustan" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "like",
+      "line": {
+        "speaker": "lola",
+        "simple": "¡Pues ven en marzo!",
+        "standard": "¡Pues tienes que venir en marzo!",
+        "english": "Then you have to come in March!"
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "dislike",
+      "line": {
+        "speaker": "lola",
+        "simple": "Sí, hay mucho ruido. ¡Ja, ja!",
+        "standard": "Es verdad, hacen muchísimo ruido. ¡Ja, ja!",
+        "english": "That's true, they make a huge amount of noise. Ha ha!"
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "lola",
+        "simple": "¡Adiós! Hasta pronto.",
+        "standard": "¡Bueno, adiós! Hasta pronto.",
+        "english": "Well, goodbye! See you soon."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "lola",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_building",
+      "keywords": ["ayuntamiento", "edificio", "alcalde"],
+      "line": {
+        "speaker": "lola",
+        "simple": "Es el ayuntamiento. Es muy bonito.",
+        "standard": "Ese edificio es el ayuntamiento. Es precioso, ¿verdad?",
+        "english": "That building is the town hall. It's beautiful, isn't it?"
+      }
+    }
+  ]
+}

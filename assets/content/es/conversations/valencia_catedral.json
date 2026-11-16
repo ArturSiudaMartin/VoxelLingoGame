@@ -1,0 +1,128 @@
+{
+  "_comment": "Wants and abilities: '¿quieres subir?', 'sí, quiero subir', and '¿cuántos escalones hay?'.",
+  "id": "valencia_catedral",
+  "title": "Climbing the Miguelete",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "pilar",
+        "simple": "¡Hola! Soy Pilar. Esta es la catedral.",
+        "standard": "¡Hola! Soy Pilar. Estás en la catedral de Valencia.",
+        "english": "Hi! I'm Pilar. You're at Valencia cathedral.",
+        "cues": [{ "type": "nameBadge", "badgeText": "Pilar" }]
+      },
+      "autoAdvanceTo": "tower"
+    },
+    {
+      "id": "tower",
+      "line": {
+        "speaker": "pilar",
+        "simple": "La torre se llama el Miguelete. ¿Quieres subir?",
+        "standard": "La torre se llama el Miguelete. ¿Quieres subir? Las vistas son preciosas.",
+        "english": "The tower is called the Miguelete. Do you want to go up? The views are beautiful.",
+        "cues": [{ "type": "highlight", "word": "subir" }]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "sí, quiero subir",
+          "accept": ["si quiero subir", "si", "quiero subir", "claro"],
+          "requireAny": [["si", "subir", "claro", "quiero"]],
+          "next": "steps_q"
+        },
+        {
+          "id": "r_steps",
+          "teaches": "¿cuántos escalones hay?",
+          "accept": ["cuantos escalones hay", "cuantos escalones", "es muy alta"],
+          "requireAny": [["escalones", "alta", "cuantos"]],
+          "next": "steps"
+        },
+        {
+          "id": "r_no",
+          "accept": ["no gracias", "no"],
+          "requireAny": [["no"]],
+          "next": "grail"
+        }
+      ]
+    },
+    {
+      "id": "steps_q",
+      "line": {
+        "speaker": "pilar",
+        "simple": "¡Muy bien! Pero hay muchos escalones.",
+        "standard": "¡Perfecto! Pero cuidado, hay muchos escalones.",
+        "english": "Perfect! But be careful, there are lots of steps.",
+        "cues": [{ "type": "highlight", "word": "escalones" }]
+      },
+      "autoAdvanceTo": "steps"
+    },
+    {
+      "id": "steps",
+      "line": {
+        "speaker": "pilar",
+        "simple": "Hay doscientos siete escalones.",
+        "standard": "Hay doscientos siete escalones hasta arriba.",
+        "english": "There are two hundred and seven steps to the top."
+      },
+      "expected": [
+        {
+          "id": "r_ok",
+          "accept": ["vale", "no pasa nada", "muy bien", "vamos"],
+          "requireAny": [["vale", "pasa", "bien", "vamos"]],
+          "next": "goodbye"
+        },
+        {
+          "id": "r_too_many",
+          "accept": ["son muchos", "muchos", "uf", "no gracias"],
+          "requireAny": [["muchos", "uf", "no"]],
+          "next": "grail"
+        }
+      ]
+    },
+    {
+      "id": "grail",
+      "line": {
+        "speaker": "pilar",
+        "simple": "Dentro está el Santo Grial. ¡Es famoso!",
+        "standard": "Entonces entra en la catedral: dentro está el Santo Grial.",
+        "english": "Then go into the cathedral: the Holy Grail is inside."
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "pilar",
+        "simple": "¡Adiós! Que te guste.",
+        "standard": "¡Adiós! Espero que te guste.",
+        "english": "Goodbye! I hope you like it."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "pilar",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_price",
+      "keywords": ["cuanto", "precio", "cuesta", "entrada"],
+      "line": {
+        "speaker": "pilar",
+        "simple": "Subir cuesta dos euros.",
+        "standard": "Subir a la torre cuesta dos euros.",
+        "english": "Going up the tower costs two euros."
+      }
+    }
+  ]
+}

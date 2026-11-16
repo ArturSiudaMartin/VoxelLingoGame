@@ -1,0 +1,134 @@
+{
+  "_comment": "Languages: '¿hablas inglés?', 'hablo un poco de español', and '¿cómo se dice...?'.",
+  "id": "bcn_catedral",
+  "title": "Do you speak Spanish?",
+  "language": "es",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "teresa",
+        "simple": "¡Hola! Me llamo Teresa. ¿Hablas español?",
+        "standard": "¡Hola, buenos días! Me llamo Teresa. ¿Hablas español?",
+        "english": "Hello, good morning! My name is Teresa. Do you speak Spanish?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Teresa" }]
+      },
+      "expected": [
+        {
+          "id": "r_little",
+          "teaches": "hablo un poco de español",
+          "accept": ["hablo un poco de espanol", "un poco", "si un poco", "hablo un poco"],
+          "requireAny": [["poco", "hablo", "si"]],
+          "next": "well",
+          "slips": [
+            {
+              "id": "slip_hablar",
+              "triggers": ["yo hablar", "hablar un poco"],
+              "correctedNodeId": "correct_hablo",
+              "targetWord": "hablas"
+            }
+          ]
+        },
+        {
+          "id": "r_no",
+          "accept": ["no", "no mucho", "no hablo espanol"],
+          "requireAny": [["no"]],
+          "next": "well"
+        }
+      ]
+    },
+    {
+      "id": "correct_hablo",
+      "line": {
+        "speaker": "teresa",
+        "simple": "¡Hablas un poco! Muy bien.",
+        "standard": "¡Pues hablas un poco, y muy bien!",
+        "english": "Well, you speak a little, and very well!",
+        "emphasize": "hablas",
+        "cues": [{ "type": "highlight", "word": "hablas" }]
+      },
+      "autoAdvanceTo": "languages"
+    },
+    {
+      "id": "well",
+      "line": {
+        "speaker": "teresa",
+        "simple": "¡Hablas muy bien!",
+        "standard": "¡Pues lo hablas muy bien!",
+        "english": "Well, you speak it very well!"
+      },
+      "autoAdvanceTo": "languages"
+    },
+    {
+      "id": "languages",
+      "line": {
+        "speaker": "teresa",
+        "simple": "Yo hablo español y catalán. ¿Y tú?",
+        "standard": "Yo hablo español y catalán. ¿Y tú, qué idiomas hablas?",
+        "english": "I speak Spanish and Catalan. And you, which languages do you speak?",
+        "cues": [{ "type": "highlight", "word": "hablo" }]
+      },
+      "expected": [
+        {
+          "id": "r_english",
+          "teaches": "hablo inglés",
+          "accept": ["hablo ingles", "ingles", "hablo ingles y un poco de espanol", "ingles y espanol"],
+          "requireAny": [["ingles", "frances", "aleman", "hablo"]],
+          "next": "teach"
+        }
+      ]
+    },
+    {
+      "id": "teach",
+      "line": {
+        "speaker": "teresa",
+        "simple": "En catalán, gracias es «gràcies».",
+        "standard": "Te enseño una palabra: en catalán, gracias se dice «gràcies».",
+        "english": "I'll teach you a word: in Catalan, thank you is 'gràcies'.",
+        "cues": [{ "type": "highlight", "word": "gràcies" }]
+      },
+      "expected": [
+        {
+          "id": "r_gracies",
+          "teaches": "gràcies",
+          "accept": ["gracies", "moltes gracies", "gracias"],
+          "requireAny": [["gracies", "gracias"]],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "teresa",
+        "simple": "¡Muy bien! Adiós.",
+        "standard": "¡Perfecto! Ya hablas un poco de catalán. ¡Adiós!",
+        "english": "Perfect! Now you speak a little Catalan. Goodbye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "teresa",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_cathedral",
+      "keywords": ["catedral", "entrar", "iglesia"],
+      "line": {
+        "speaker": "teresa",
+        "simple": "La catedral es muy antigua. Puedes entrar.",
+        "standard": "La catedral es muy antigua, del siglo trece. Puedes entrar.",
+        "english": "The cathedral is very old, from the thirteenth century. You can go in."
+      }
+    }
+  ]
+}

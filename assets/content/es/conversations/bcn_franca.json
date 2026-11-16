@@ -1,0 +1,136 @@
+{
+  "_comment": "Buying a train ticket to another city: 'un billete para Valencia', 'para hoy / mañana', and the platform number.",
+  "id": "bcn_franca",
+  "title": "A train ticket to Valencia",
+  "language": "es",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "montse",
+        "simple": "¡Hola! Soy Montse. ¿Adónde vas?",
+        "standard": "¡Buenos días! Soy Montse, de la taquilla. ¿Adónde quieres viajar?",
+        "english": "Good morning! I'm Montse, from the ticket office. Where do you want to travel?",
+        "cues": [{ "type": "nameBadge", "badgeText": "Montse" }, { "type": "icon", "icon": "ticket" }]
+      },
+      "expected": [
+        {
+          "id": "r_valencia",
+          "teaches": "un billete para + city",
+          "accept": ["un billete para valencia", "a valencia", "quiero ir a valencia", "para valencia por favor"],
+          "requireAny": [["valencia"]],
+          "next": "when",
+          "slips": [
+            {
+              "id": "slip_por_para",
+              "triggers": ["billete por valencia", "por valencia"],
+              "correctedNodeId": "correct_para",
+              "targetWord": "para"
+            }
+          ]
+        },
+        {
+          "id": "r_madrid",
+          "teaches": "un billete para + city",
+          "accept": ["un billete para madrid", "a madrid", "quiero ir a madrid", "para madrid por favor"],
+          "requireAny": [["madrid"]],
+          "next": "when"
+        }
+      ]
+    },
+    {
+      "id": "correct_para",
+      "line": {
+        "speaker": "montse",
+        "simple": "Un billete para Valencia, muy bien.",
+        "standard": "Un billete para Valencia, perfecto.",
+        "english": "A ticket to Valencia, perfect.",
+        "emphasize": "para",
+        "cues": [{ "type": "highlight", "word": "para" }]
+      },
+      "autoAdvanceTo": "when"
+    },
+    {
+      "id": "when",
+      "line": {
+        "speaker": "montse",
+        "simple": "¿Para hoy o para mañana?",
+        "standard": "¿Para cuándo lo quieres, para hoy o para mañana?",
+        "english": "When do you want it for, today or tomorrow?",
+        "cues": [{ "type": "icon", "icon": "clock" }]
+      },
+      "expected": [
+        {
+          "id": "r_today",
+          "teaches": "para hoy",
+          "accept": ["para hoy", "hoy", "hoy por favor"],
+          "requireAny": [["hoy"]],
+          "next": "today"
+        },
+        {
+          "id": "r_tomorrow",
+          "teaches": "para mañana",
+          "accept": ["para manana", "manana", "manana por la manana"],
+          "requireAny": [["manana"]],
+          "next": "tomorrow"
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "line": {
+        "speaker": "montse",
+        "simple": "El tren sale a las tres. Andén cuatro.",
+        "standard": "Hay un tren a las tres de la tarde. Sale del andén cuatro.",
+        "english": "There's a train at three in the afternoon. It leaves from platform four.",
+        "cues": [{ "type": "highlight", "word": "andén" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "tomorrow",
+      "line": {
+        "speaker": "montse",
+        "simple": "El tren sale a las nueve. Andén dos.",
+        "standard": "Mañana hay un tren a las nueve de la mañana, en el andén dos.",
+        "english": "Tomorrow there's a train at nine in the morning, on platform two.",
+        "cues": [{ "type": "highlight", "word": "andén" }]
+      },
+      "autoAdvanceTo": "goodbye"
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "montse",
+        "simple": "Aquí tienes el billete. ¡Buen viaje!",
+        "standard": "Aquí tienes tu billete. ¡Buen viaje!",
+        "english": "Here's your ticket. Have a good trip!",
+        "cues": [{ "type": "icon", "icon": "ticket" }]
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "montse",
+        "simple": "Perdona, ¿otra vez?",
+        "standard": "Perdona, no te he entendido. ¿Puedes repetir?",
+        "english": "Sorry, I didn't understand. Can you repeat?"
+      }
+    },
+    {
+      "id": "fb_price",
+      "keywords": ["cuanto", "precio", "cuesta"],
+      "line": {
+        "speaker": "montse",
+        "simple": "El billete cuesta treinta euros.",
+        "standard": "El billete cuesta unos treinta euros.",
+        "english": "The ticket costs about thirty euros."
+      }
+    }
+  ]
+}
