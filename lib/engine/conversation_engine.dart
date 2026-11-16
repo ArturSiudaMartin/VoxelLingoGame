@@ -221,10 +221,25 @@ class ConversationEngine extends ChangeNotifier {
     final node = _node;
     if (node == null || !node.waitsForUser) return null;
     for (final option in node.expected) {
-      if (option.accept.isNotEmpty) return option.accept.first;
+      if (option.accept.isEmpty) continue;
+      // The fullest phrasing that's still short: "yo me llamo" teaches more
+      // than "soy", but a ten-word variant is a lot to repeat back.
+      String? best;
+      var bestWords = 0;
+      for (final phrase in option.accept) {
+        final words = phrase.trim().split(RegExp(r'\s+')).length;
+        if (words > bestWords && words <= 6) {
+          best = phrase;
+          bestWords = words;
+        }
+      }
+      return best ?? option.accept.first;
     }
     return null;
   }
+
+  /// The learner opened the suggestion card.
+  void noteHintShown() => _hintsUsed++;
 
   /// Reads [suggestion] aloud in a neutral coach voice, so the learner can
   /// hear how it's said before trying. The mic stays shut meanwhile.
@@ -233,7 +248,6 @@ class ConversationEngine extends ChangeNotifier {
     if (hint == null) return;
     if (_phase != EnginePhase.awaitingUser && _phase != EnginePhase.listening) return;
     if (_phase == EnginePhase.listening) await stt.cancel();
-    _hintsUsed++;
     _setPhase(EnginePhase.avatarSpeaking);
     await tts.speak(
       SpeechRequest(

@@ -356,6 +356,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     entry: lastAvatarLine,
                     speaking: speaking,
                     yourTurn: engine.phase == EnginePhase.awaitingUser,
+                    listening: engine.phase == EnginePhase.listening,
                     showText: showText,
                     showEnglish: session.settings.showMotherTongueClues,
                     canPeek: !session.settings.showSubtitles,
@@ -368,7 +369,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   layout: layout,
                   lastUserLine: lastUserLine.text.isEmpty ? null : lastUserLine,
                   hintOpen: _hintOpen,
-                  onHint: () => setState(() => _hintOpen = !_hintOpen),
+                  onHint: () {
+                    if (!_hintOpen) engine.noteHintShown();
+                    setState(() => _hintOpen = !_hintOpen);
+                  },
                   onType: _typeAnswer,
                   onLog: () => _openLog(engine, session, services),
                 ),
@@ -672,6 +676,7 @@ class _DialogueBox extends StatelessWidget {
     required this.entry,
     required this.speaking,
     required this.yourTurn,
+    required this.listening,
     required this.showText,
     required this.showEnglish,
     required this.canPeek,
@@ -682,6 +687,7 @@ class _DialogueBox extends StatelessWidget {
   final TranscriptEntry entry;
   final bool speaking;
   final bool yourTurn;
+  final bool listening;
   final bool showText;
   final bool showEnglish;
   final bool canPeek;
@@ -728,11 +734,13 @@ class _DialogueBox extends StatelessWidget {
                 child: Text(
                   speaking
                       ? 'Listen…'
-                      : yourTurn
-                          ? 'Your turn to answer'
-                          : entry.text.isEmpty
-                              ? '…'
-                              : 'Listen again with ↻',
+                      : listening
+                          ? 'Speak now…'
+                          : yourTurn
+                              ? 'Your turn to answer'
+                              : '…',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Palette.inkSoft,
                     fontWeight: FontWeight.w700,

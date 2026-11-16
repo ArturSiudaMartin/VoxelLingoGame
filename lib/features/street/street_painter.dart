@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../../art/voxel_characters.dart';
 import '../../art/voxel_icons.dart';
+import '../../art/voxel_palette.dart';
 import '../../art/voxel_props.dart';
 import '../../data/models/world.dart';
 import '../../theme/palette.dart';
-import '../../widgets/grid_painter.dart';
+import '../../widgets/sprite_pictures.dart';
 import 'street_layout.dart';
 
 /// How a stop's person should be drawn.
@@ -19,6 +20,7 @@ class StopLook {
     this.image,
     this.done = false,
     this.locked = false,
+    this.next = false,
   });
 
   final String spriteKey;
@@ -30,6 +32,9 @@ class StopLook {
   final bool done;
   final bool locked;
 
+  /// The person to talk to next. Gets a warm glow on the ground.
+  final bool next;
+
   double get aspect {
     final image = this.image;
     if (image != null) return image.width / image.height;
@@ -38,79 +43,101 @@ class StopLook {
   }
 }
 
-/// Facade and sky colours per city theme, all from the brief's palette.
+/// Pastel facades and sky per city theme.
 class StreetTheme {
   const StreetTheme({
     required this.facades,
+    required this.awnings,
     required this.walkway,
+    required this.pavement,
     required this.skyTop,
   });
 
   final List<Color> facades;
+  final List<Color> awnings;
   final Color walkway;
+  final Color pavement;
   final Color skyTop;
 
   static StreetTheme of(String theme) => switch (theme) {
         'seafront' => const StreetTheme(
-            facades: [Palette.white, Palette.grayLit, Palette.cream, Palette.lemonLit],
-            walkway: Palette.creamDeep,
-            skyTop: Palette.oceanLit,
+            facades: [Color(0xFFFFFBF2), Color(0xFFE9F3F8), Color(0xFFFFF0D9), Color(0xFFF4ECE0)],
+            awnings: [Color(0xFF9FD0EC), Color(0xFFFFD65C), Color(0xFFFFB59E)],
+            walkway: Color(0xFFF3E5C9),
+            pavement: Color(0xFFF7EEDD),
+            skyTop: Color(0xFF94CDEE),
           ),
         'market' => const StreetTheme(
-            facades: [Palette.lemonLit, Palette.cream, Palette.creamDeep, Palette.white],
-            walkway: Palette.gray,
-            skyTop: Color(0xFF8CC3E6),
+            facades: [Color(0xFFFFE9C7), Color(0xFFFDE0D4), Color(0xFFF2EBD9), Color(0xFFE4EED9)],
+            awnings: [Color(0xFFFFB59E), Color(0xFF9CCB8F), Color(0xFFFFD65C)],
+            walkway: Color(0xFFEADBC4),
+            pavement: Color(0xFFF1E6D3),
+            skyTop: Color(0xFFA9D7F1),
           ),
         _ => const StreetTheme(
-            facades: [Palette.cream, Palette.creamDeep, Palette.grayLit, Palette.lemonLit],
-            walkway: Palette.creamDeep,
-            skyTop: Color(0xFF8CC3E6),
+            facades: [Color(0xFFFFF3DD), Color(0xFFF6E3D4), Color(0xFFEDE8F4), Color(0xFFFFEBC2)],
+            awnings: [Color(0xFFFFD65C), Color(0xFFFFB59E), Color(0xFF9CCB8F)],
+            walkway: Color(0xFFEFE2CC),
+            pavement: Color(0xFFF6EEDF),
+            skyTop: Palette.sky,
           ),
       };
 
   /// Haze at the horizon, which far buildings fade into.
-  Color get haze => Palette.grayLit;
+  Color get haze => const Color(0xFFF4F1EC);
 }
 
-/// Where a stop's person is on screen, for tapping and for placing the
-/// objective arrow over them. Null when they're behind the camera.
-Rect? personRect(StreetStop stop, StopLook look, StreetCamera camera) {
+/// Where a stop's person is on screen, for tapping and for placing UI over
+/// them. Null when they're behind the camera.
+Rect? personRect(StreetStop stop, StopLook look, StreetCamera camera, {double hop = 0}) {
   if (!camera.visible(stop.z)) return null;
   final feet = camera.project(stop.sign * StreetLayout.personX, 0, stop.z);
   final height = StreetLayout.personHeight * camera.scaleAt(stop.z);
   final width = height * look.aspect;
-  return Rect.fromLTWH(feet.dx - width / 2, feet.dy - height, width, height);
+  return Rect.fromLTWH(feet.dx - width / 2, feet.dy - height - hop * height, width, height);
 }
 
 /// Draws the street: sky, buildings, landmarks and the people along it.
 ///
-/// Everything is painted back to front, in two bands. First whatever stands
-/// on or behind the building line (buildings and landmarks), then whatever
-/// stands on the pavement in front of it (people, lamps, trees). Something
-/// on the pavement is always nearer the walkway than any wall at the same
-/// depth, so it can never be hidden by one — which is what lets the two
-/// bands be sorted separately.
+/// Painted back to front in two bands: whatever stands on or behind the
+/// building line, then whatever stands on the pavement in front of it.
+/// Something on the pavement is always nearer the walkway than any wall at
+/// the same depth, so the two bands can be sorted separately.
+///
+/// Driven by [repaint] — the walk loop ticks it every frame — so moving
+/// repaints this canvas only, not the screen's widgets.
 class StreetPainter extends CustomPainter {
   StreetPainter({
     required this.layout,
-    required this.camera,
+    required this.cameraOf,
     required this.looks,
     required this.theme,
+    required this.hopOf,
+    super.repaint,
   });
 
   final StreetLayout layout;
-  final StreetCamera camera;
+
+  /// Reads the current camera; called at paint time so every frame uses the
+  /// latest position without rebuilding the painter.
+  final StreetCamera Function(Size size) cameraOf;
 
   /// By station id.
   final Map<String, StopLook> looks;
 
   final StreetTheme theme;
 
+  /// How high a stop's person is hopping (0..1 of their height) right now.
+  final double Function(String stationId) hopOf;
+
   /// Beyond this, nothing but the skyline is drawn.
   static const double drawDistance = 280;
 
+  late StreetCamera camera;
+
   @override
   void paint(Canvas canvas, Size size) {
+    camera = cameraOf(size);
     canvas.clipRect(Offset.zero & size);
     _sky(canvas, size);
     _ground(canvas, size);
@@ -174,19 +201,48 @@ class StreetPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           sky.topCenter,
           sky.bottomCenter,
-          [theme.skyTop, Color.lerp(theme.skyTop, Palette.white, 0.75)!],
+          [theme.skyTop, const Color(0xFFE7F3FA), const Color(0xFFFFF0DA)],
+          const [0.0, 0.7, 1.0],
         ),
     );
+
+    // Soft clouds that drift a little as you walk, for parallax.
+    final cloud = Paint()..color = Palette.white.withValues(alpha: 0.8);
+    final drift = (camera.cameraZ * 0.6) % (size.width * 1.6);
+    for (final (fx, fy, fw) in const [(0.15, 0.25, 0.3), (0.7, 0.12, 0.22), (1.15, 0.42, 0.18)]) {
+      final w = size.width * fw;
+      var x = size.width * fx - drift;
+      if (x < -w) x += size.width * 1.6;
+      final c = Offset(x, horizon * fy);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: w, height: w * 0.26), Radius.circular(w)),
+        cloud,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: c + Offset(-w * 0.1, -w * 0.11), width: w * 0.5, height: w * 0.26),
+          Radius.circular(w),
+        ),
+        cloud,
+      );
+    }
 
     // A distant skyline along the horizon, so the far end of the street is
     // a city rather than a line. Seeded per city, so it never shimmers.
     final random = math.Random(layout.city.id.length * 7919 + layout.city.id.codeUnitAt(0));
-    final paint = Paint()..color = Color.lerp(Palette.grayShade, Palette.white, 0.45)!;
+    final paint = Paint()..color = const Color(0xFFDCD6EC);
     var x = 0.0;
     while (x < size.width) {
       final width = 14 + random.nextDouble() * 34;
       final height = 8 + random.nextDouble() * horizon * 0.16;
-      canvas.drawRect(Rect.fromLTWH(x, horizon - height, width + 1, height), paint);
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(x, horizon - height, width + 1, height + 1),
+          topLeft: const Radius.circular(3),
+          topRight: const Radius.circular(3),
+        ),
+        paint,
+      );
       x += width;
     }
   }
@@ -195,15 +251,14 @@ class StreetPainter extends CustomPainter {
     final horizon = camera.horizon;
     canvas.drawRect(
       Rect.fromLTRB(0, horizon, size.width, size.height),
-      Paint()..color = Palette.grayLit,
+      Paint()..color = theme.pavement,
     );
 
     final near = camera.cameraZ + StreetCamera.nearClip;
     final far = camera.cameraZ + 600;
 
-    // Open squares in front of the landmarks: paler paving that runs back
-    // from the building line.
-    final plaza = Paint()..color = Palette.white;
+    // Open squares in front of the landmarks: paler paving.
+    final plaza = Paint()..color = const Color(0xFFFFFBF3);
     for (final stop in layout.stops) {
       if (stop.landmarkArt == null) continue;
       final (from, to) = stop.plazaSpan;
@@ -228,23 +283,19 @@ class StreetPainter extends CustomPainter {
       camera.project(-half, 0, far),
     ], Paint()..color = theme.walkway);
 
-    // Paving joints across the walkway. They're what make walking visible:
-    // the lines stream towards you as you move.
+    // Paving joints across the walkway: they stream towards you as you move,
+    // which is what makes walking visible.
     const step = 2.5;
-    final joint = Paint()
-      ..color = Palette.grayShade
-      ..strokeWidth = 1;
+    final joint = Paint()..color = const Color(0xFFDCCAB0);
     var z = (near / step).ceil() * step;
     for (; z < camera.cameraZ + 140; z += step) {
-      final a = camera.project(-half, 0, z);
-      final b = camera.project(half, 0, z);
-      joint.strokeWidth = (camera.scaleAt(z) * 0.05).clamp(0.5, 2.0);
-      canvas.drawLine(a, b, joint);
+      joint.strokeWidth = (camera.scaleAt(z) * 0.04).clamp(0.5, 1.6);
+      canvas.drawLine(camera.project(-half, 0, z), camera.project(half, 0, z), joint);
     }
 
-    // Kerbs.
+    // Soft kerbs.
     final kerb = Paint()
-      ..color = Palette.ink
+      ..color = const Color(0xFFD6C3A5)
       ..strokeWidth = 2;
     for (final x in [-half, half]) {
       canvas.drawLine(camera.project(x, 0, near), camera.project(x, 0, far), kerb);
@@ -260,15 +311,17 @@ class StreetPainter extends CustomPainter {
     final h = building.height;
     final sign = x.sign;
     final depth = near - camera.cameraZ;
-    final colour = _fogged(theme.facades[building.tone % theme.facades.length], depth);
+    final base = theme.facades[building.tone % theme.facades.length];
+    final colour = _fogged(base, depth);
+    final edge = _fogged(Color.lerp(base, const Color(0xFF8C7E92), 0.35)!, depth);
     final outline = Paint()
-      ..color = _fogged(Palette.ink, depth)
+      ..color = edge
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (camera.scaleAt(near) * 0.06).clamp(0.6, 2.5)
+      ..strokeWidth = (camera.scaleAt(near) * 0.04).clamp(0.5, 1.6)
       ..strokeJoin = StrokeJoin.round;
 
     // The end wall facing you, only when the building's real near end is in
-    // view. Drawn first so the front's outline sits on top of the corner.
+    // view.
     if (building.near >= camera.cameraZ + StreetCamera.nearClip) {
       final corner = [
         camera.project(x, 0, near),
@@ -276,7 +329,7 @@ class StreetPainter extends CustomPainter {
         camera.project(x + sign * 12, h, near),
         camera.project(x, h, near),
       ];
-      _quad(canvas, corner, Paint()..color = Color.lerp(colour, Palette.ink, 0.16)!);
+      _quad(canvas, corner, Paint()..color = Color.lerp(colour, const Color(0xFF6D6380), 0.12)!);
       _quad(canvas, corner, outline);
     }
 
@@ -288,11 +341,19 @@ class StreetPainter extends CustomPainter {
     ];
     _quad(canvas, front, Paint()..color = colour);
 
-    // Windows, floor by floor. Skipped once they'd be under a couple of
-    // pixels: at that size they're noise and the cost adds up.
+    // Roof line: a slightly darker band along the top.
+    _quad(canvas, [
+      camera.project(x, h - 0.6, near),
+      camera.project(x, h - 0.6, far),
+      camera.project(x, h, far),
+      camera.project(x, h, near),
+    ], Paint()..color = Color.lerp(colour, edge, 0.5)!);
+
+    // Windows, floor by floor, catching a little sky. Skipped once they'd
+    // be under a couple of pixels.
     if (camera.scaleAt(far) * 1.4 > 2) {
-      final glass = Paint()..color = _fogged(Palette.inkSoft, depth);
-      for (var y = 3.6; y + 1.5 < h - 0.6; y += 3.0) {
+      final glass = Paint()..color = _fogged(const Color(0xFFA9C7DA), depth);
+      for (var y = 3.6; y + 1.5 < h - 0.8; y += 3.0) {
         for (var z = building.near + 1.2; z + 1.2 < far - 0.8; z += 2.6) {
           if (z - camera.cameraZ < StreetCamera.nearClip) continue;
           if (camera.scaleAt(z + 1.2) * 1.2 < 2) break;
@@ -306,11 +367,12 @@ class StreetPainter extends CustomPainter {
       }
     }
 
-    // Shopfront awning along the ground floor.
-    final awning = Paint()..color = _fogged(Palette.lemon, depth);
+    // Shop awning along the ground floor, a different colour per shop.
+    final awning = Paint()
+      ..color = _fogged(theme.awnings[building.tone % theme.awnings.length], depth);
     _quad(canvas, [
-      camera.project(x, 2.5, near),
-      camera.project(x, 2.5, far),
+      camera.project(x, 2.4, near),
+      camera.project(x, 2.4, far),
       camera.project(x, 3.0, far),
       camera.project(x, 3.0, near),
     ], awning);
@@ -329,7 +391,7 @@ class StreetPainter extends CustomPainter {
       size.width * scale,
       size.height * scale,
     );
-    VoxelGridPainter.paintRows(canvas, art.rows, rect);
+    SpritePictures.draw(canvas, art.rows, rect, legend: softSceneryLegend);
   }
 
   void _landmarkSign(Canvas canvas, StreetStop stop) {
@@ -339,13 +401,13 @@ class StreetPainter extends CustomPainter {
     if (depth < StreetCamera.nearClip || depth > 110) return;
     final scale = camera.scaleAt(stop.landmarkZ);
     final top = camera.project(stop.landmarkX, stop.landmarkSize.height, stop.landmarkZ);
-    final fontSize = (scale * 0.9).clamp(9.0, 16.0);
+    final fontSize = (scale * 0.9).clamp(10.0, 16.0);
     _tag(
       canvas,
       landmark.label,
       Offset(top.dx, top.dy - 6),
       fontSize: fontSize,
-      fill: Palette.ink,
+      fill: Palette.ink.withValues(alpha: 0.82),
       text: Palette.white,
       // Fades in as it comes out of the haze, rather than popping.
       opacity: ((110 - depth) / 30).clamp(0.0, 1.0),
@@ -371,68 +433,86 @@ class StreetPainter extends CustomPainter {
     final base = camera.project(x, 0, z);
     final h = height * scale;
     final w = h * rows.first.length / rows.length;
-    VoxelGridPainter.paintRows(
-      canvas,
-      rows,
-      Rect.fromLTWH(base.dx - w / 2, base.dy - h, w, h),
+    canvas.drawOval(
+      Rect.fromCenter(center: base, width: w * 0.8, height: w * 0.16),
+      Paint()..color = Palette.shadow,
     );
+    SpritePictures.draw(canvas, rows, Rect.fromLTWH(base.dx - w / 2, base.dy - h, w, h), legend: softSceneryLegend);
   }
 
   void _person(Canvas canvas, StreetStop stop, StopLook look) {
-    final rect = personRect(stop, look, camera);
+    final hop = hopOf(stop.station.id);
+    final rect = personRect(stop, look, camera, hop: hop);
     if (rect == null) return;
+    final feet = Offset(rect.center.dx, rect.bottom + hop * rect.height);
 
-    // A soft shadow under the feet grounds the sprite on the pavement.
+    // Warm glow on the ground under whoever you should talk to next.
+    if (look.next) {
+      canvas.drawOval(
+        Rect.fromCenter(center: feet, width: rect.width * 1.9, height: rect.width * 0.55),
+        Paint()
+          ..shader = ui.Gradient.radial(
+            feet,
+            rect.width,
+            [Palette.peach.withValues(alpha: 0.75), Palette.peach.withValues(alpha: 0)],
+          ),
+      );
+    }
+
+    // A soft shadow that shrinks as they hop.
     canvas.drawOval(
       Rect.fromCenter(
-        center: rect.bottomCenter,
-        width: rect.width * 0.9,
-        height: rect.width * 0.22,
+        center: feet,
+        width: rect.width * 0.85 * (1 - hop),
+        height: rect.width * 0.2 * (1 - hop),
       ),
-      Paint()..color = Palette.ink.withValues(alpha: 0.18),
+      Paint()..color = Palette.shadow,
     );
 
     if (look.locked) {
-      canvas.saveLayer(rect.inflate(2), Paint()..color = const Color(0x73000000));
+      canvas.saveLayer(
+        rect.inflate(2),
+        Paint()..colorFilter = const ColorFilter.mode(Color(0x8CE9E4F2), BlendMode.srcATop),
+      );
     }
 
-    // Everyone faces the walkway: sprites are drawn facing right, so the
-    // people on the right pavement are mirrored.
+    // Everyone faces the walkway: sprites face right, so the people on the
+    // right pavement are mirrored.
     final mirrored = stop.side == StreetSide.right;
-    if (mirrored) {
-      canvas.save();
-      canvas.translate(rect.center.dx, 0);
-      canvas.scale(-1, 1);
-      canvas.translate(-rect.center.dx, 0);
-    }
     final image = look.image;
     if (image != null) {
+      if (mirrored) {
+        canvas.save();
+        canvas.translate(rect.center.dx, 0);
+        canvas.scale(-1, 1);
+        canvas.translate(-rect.center.dx, 0);
+      }
       canvas.drawImageRect(
         image,
         Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
         rect,
         Paint()..filterQuality = FilterQuality.none,
       );
+      if (mirrored) canvas.restore();
     } else {
-      VoxelGridPainter.paintRows(canvas, voxelCharacter(look.spriteKey).rows, rect);
+      SpritePictures.draw(canvas, voxelCharacter(look.spriteKey).rows, rect, flipX: mirrored);
     }
-    if (mirrored) canvas.restore();
     if (look.locked) canvas.restore();
   }
 
   void _nameTag(Canvas canvas, StreetStop stop, StopLook look) {
     final depth = stop.z - camera.cameraZ;
     if (depth < StreetCamera.nearClip || depth > 60) return;
-    final rect = personRect(stop, look, camera);
+    final rect = personRect(stop, look, camera, hop: hopOf(stop.station.id));
     if (rect == null) return;
-    final fontSize = (camera.scaleAt(stop.z) * 0.22).clamp(8.0, 13.0);
+    final fontSize = (camera.scaleAt(stop.z) * 0.22).clamp(9.0, 14.0);
     final tag = _tag(
       canvas,
       look.name,
-      Offset(rect.center.dx, rect.top - 4),
+      Offset(rect.center.dx, rect.top - 5),
       fontSize: fontSize,
-      fill: Palette.ink,
-      text: Palette.white,
+      fill: look.next ? Palette.peach : Palette.white,
+      text: Palette.ink,
       opacity: ((60 - depth) / 15).clamp(0.0, 1.0),
     );
 
@@ -442,33 +522,43 @@ class StreetPainter extends CustomPainter {
     if (look.done) {
       final star = voxelIcon('star');
       if (star != null) {
-        VoxelGridPainter.paintRows(
-          canvas,
-          star,
-          Rect.fromCenter(center: at, width: badge, height: badge),
-        );
+        SpritePictures.draw(canvas, star, Rect.fromCenter(center: at, width: badge, height: badge));
       }
     } else if (look.locked) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: String.fromCharCode(Icons.lock_rounded.codePoint),
-          style: TextStyle(
-            fontFamily: Icons.lock_rounded.fontFamily,
-            package: Icons.lock_rounded.fontPackage,
-            fontSize: badge,
-            color: Palette.ink,
-          ),
+      final painter = _textPainter(
+        String.fromCharCode(Icons.lock_rounded.codePoint),
+        TextStyle(
+          fontFamily: Icons.lock_rounded.fontFamily,
+          package: Icons.lock_rounded.fontPackage,
+          fontSize: badge,
+          color: Palette.inkSoft,
         ),
-        textDirection: TextDirection.ltr,
-      )..layout();
+      );
       painter.paint(canvas, at - Offset(painter.width / 2, painter.height / 2));
     }
   }
 
   // --- Helpers ----------------------------------------------------------------
 
-  /// A dark pill with light text, centred on [bottomCentre]'s x and sitting
-  /// on its y. Returns where it was drawn.
+  /// Laid-out text, kept between frames: the same handful of names are drawn
+  /// every frame, and laying text out is the expensive part of drawing it.
+  static final Map<(String, TextStyle), TextPainter> _textCache = {};
+
+  static TextPainter _textPainter(String text, TextStyle style) {
+    if (_textCache.length > 200) _textCache.clear();
+    return _textCache.putIfAbsent(
+      (text, style),
+      () => TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: 260),
+    );
+  }
+
+  /// A rounded pill with text, centred on [bottomCentre]'s x and sitting on
+  /// its y. Returns where it was drawn.
   Rect _tag(
     Canvas canvas,
     String label,
@@ -478,21 +568,15 @@ class StreetPainter extends CustomPainter {
     required Color text,
     double opacity = 1,
   }) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: TextStyle(
-          color: text.withValues(alpha: opacity),
-          fontSize: fontSize,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-      ellipsis: '…',
-    )..layout(maxWidth: camera.viewport.width * 0.7);
-    final padH = fontSize * 0.5;
-    final padV = fontSize * 0.2;
+    // Font size rounded to a half point so the cache isn't defeated by
+    // every fractional size during a walk.
+    final size = (fontSize * 2).roundToDouble() / 2;
+    final painter = _textPainter(
+      label,
+      TextStyle(color: text, fontSize: size, fontWeight: FontWeight.w800),
+    );
+    final padH = size * 0.6;
+    final padV = size * 0.25;
     final rect = Rect.fromLTWH(
       bottomCentre.dx - painter.width / 2 - padH,
       bottomCentre.dy - painter.height - padV * 2,
@@ -500,11 +584,13 @@ class StreetPainter extends CustomPainter {
       painter.height + padV * 2,
     );
     if (opacity <= 0) return rect;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(fontSize * 0.4)),
-      Paint()..color = fill.withValues(alpha: opacity),
-    );
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2));
+    final layer = opacity < 1;
+    if (layer) canvas.saveLayer(rect.inflate(4), Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
+    canvas.drawRRect(rrect.shift(const Offset(0, 1.5)), Paint()..color = Palette.shadow);
+    canvas.drawRRect(rrect, Paint()..color = fill);
     painter.paint(canvas, Offset(rect.left + padH, rect.top + padV));
+    if (layer) canvas.restore();
     return rect;
   }
 
@@ -515,12 +601,9 @@ class StreetPainter extends CustomPainter {
   /// Blends towards the horizon haze with distance — the cheapest depth cue
   /// there is, and it stops far buildings competing with near ones.
   Color _fogged(Color colour, double depth) =>
-      Color.lerp(colour, theme.haze, (depth / drawDistance).clamp(0.0, 0.7))!;
+      Color.lerp(colour, theme.haze, (depth / drawDistance).clamp(0.0, 0.75))!;
 
   @override
   bool shouldRepaint(StreetPainter old) =>
-      old.camera.cameraZ != camera.cameraZ ||
-      old.camera.viewport != camera.viewport ||
-      old.looks != looks ||
-      old.layout != layout;
+      old.looks != looks || old.layout != layout || old.theme != theme;
 }

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../art/voxel_palette.dart';
 import '../../art/voxel_props.dart';
 import '../../theme/palette.dart';
 import '../sprite_pictures.dart';
@@ -220,14 +221,14 @@ class _ScenePainter extends CustomPainter {
     final isLandmark = landmark != null;
     // A landmark fills the upper middle behind the speaker; a prop stands
     // small beside them.
-    final height = isLandmark ? size.height * 0.42 : size.height * 0.14;
+    final height = isLandmark ? size.height * 0.42 : size.height * 0.11;
     final width = height * art.width / art.height;
     final maxWidth = size.width * (isLandmark ? 0.95 : 0.4);
     final scale = width > maxWidth ? maxWidth / width : 1.0;
     final w = width * scale;
     final ht = height * scale;
-    final base = isLandmark ? h + size.height * 0.02 : h + size.height * 0.1;
-    final left = isLandmark ? (size.width - w) / 2 : size.width * 0.72 - w / 2;
+    final base = isLandmark ? h + size.height * 0.02 : h + size.height * 0.05;
+    final left = isLandmark ? (size.width - w) / 2 : size.width * 0.13 - w / 2;
     final rect = Rect.fromLTWH(left, base - ht, w, ht);
 
     // Contact shadow so it stands on the ground.
@@ -236,7 +237,7 @@ class _ScenePainter extends CustomPainter {
       Paint()..color = Palette.shadow,
     );
     if (!isLandmark) {
-      SpritePictures.draw(canvas, art.rows, rect);
+      SpritePictures.draw(canvas, art.rows, rect, legend: softSceneryLegend);
       return;
     }
     // Pushed back into the air a little, so the speaker in front reads first.
@@ -246,7 +247,7 @@ class _ScenePainter extends CustomPainter {
       Paint()
         ..colorFilter = const ColorFilter.mode(Color(0x52EAF4FA), BlendMode.srcATop),
     );
-    SpritePictures.draw(canvas, art.rows, rect);
+    SpritePictures.draw(canvas, art.rows, rect, legend: softSceneryLegend);
     canvas.restore();
   }
 
