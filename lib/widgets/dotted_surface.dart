@@ -14,10 +14,10 @@ class DottedSurface extends StatelessWidget {
     super.key,
     this.child,
     this.colour = Palette.cream,
-    this.dotColour = Palette.ink,
-    this.spacing = 26,
-    this.dotRadius = 1.6,
-    this.dotOpacity = 0.20,
+    this.dotColour = Palette.lemonShade,
+    this.spacing = 30,
+    this.dotRadius = 1.8,
+    this.dotOpacity = 0.16,
   });
 
   final Widget? child;

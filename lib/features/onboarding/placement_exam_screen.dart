@@ -64,7 +64,8 @@ class _PlacementExamScreenState extends State<PlacementExamScreen> {
       SpeechRequest(
         text: text,
         languageTag: _session.language.bcp47,
-        rateScale: 0.9,
+        characterId: 'examiner',
+        rateScale: _session.settings.speechPace,
       ),
     );
     if (mounted) setState(() => _busy = false);

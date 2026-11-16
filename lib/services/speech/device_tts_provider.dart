@@ -2,20 +2,38 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import 'speech_provider.dart';
+import 'voice_casting.dart';
 
-/// On-device text-to-speech. This is the default provider.
+/// On-device text-to-speech. Free, offline-capable, and — cast properly —
+/// natural enough for conversation practice.
 ///
-/// Why not Google Cloud TTS by default: the brief makes budget a hard
-/// constraint, and the platform voices for es-ES and de-DE are good enough for
-/// A1 material at exactly zero cost and zero setup. The Cloud provider exists
-/// behind the same interface if you later decide the voices matter more than
-/// the bill — see `google_cloud_tts_provider.dart`.
+/// What makes the platform voices sound robotic is mostly how they're
+/// driven, not the voices themselves:
+///  * one voice pitch-shifted up and down to fake a cast (chipmunks/robots),
+///  * a rate well below the engine's natural pace (stretched vowels, no tune),
+///  * sentences chopped into separate utterances for emphasis.
+/// This provider avoids all three: every character is cast to a real
+/// installed voice ([VoiceCaster]), pace stays close to natural, and each
+/// line is spoken in one breath with punctuation doing the phrasing.
 class DeviceTtsProvider implements TextToSpeechProvider {
   DeviceTtsProvider();
 
   final FlutterTts _tts = FlutterTts();
   bool _ready = false;
   bool _speaking = false;
+  VoiceCaster _caster = VoiceCaster(const []);
+
+  /// What the engine is currently set to, so unchanged settings aren't
+  /// re-sent before every line (each call is a platform round trip).
+  String? _language;
+  String? _voiceName;
+  double? _pitch;
+  double? _rate;
+
+  /// The engine's natural speaking rate. flutter_tts uses 0.5 on Android and
+  /// iOS, but hands the number straight to the browser on web, where 1.0 is
+  /// normal.
+  static const double _naturalRate = kIsWeb ? 1.0 : 0.5;
 
   @override
   bool get isSpeaking => _speaking;
@@ -23,108 +41,89 @@ class DeviceTtsProvider implements TextToSpeechProvider {
   @override
   Future<void> init() async {
     if (_ready) return;
+    _ready = true;
     // Makes `speak` a real future that completes when audio ends — without
-    // this the whole conversation flow would race ahead of the audio.
+    // this the conversation flow would race ahead of the audio.
     await _tts.awaitSpeakCompletion(true);
     if (!kIsWeb) {
-      // Keeps the avatar audible when the phone is on silent (iOS).
       try {
         await _tts.setIosAudioCategory(
           IosTextToSpeechAudioCategory.playback,
-          [IosTextToSpeechAudioCategoryOptions.defaultToSpeaker],
+          [
+            IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
+            IosTextToSpeechAudioCategoryOptions.duckOthers,
+          ],
         );
       } catch (_) {
         // Non-iOS platforms throw here; harmless.
       }
     }
-    _ready = true;
+    try {
+      final raw = await _tts.getVoices;
+      final voices = <InstalledVoice>[
+        if (raw is List)
+          for (final entry in raw)
+            ?InstalledVoice.fromPlatform(entry),
+      ];
+      _caster = VoiceCaster(voices);
+    } catch (_) {
+      // No voice list (some web browsers before first use). Default voice.
+    }
   }
 
   @override
   Future<void> speak(SpeechRequest request) async {
     await init();
-    if (request.text.trim().isEmpty) return;
+    final text = SpokenText.prepare(request.text, emphasize: request.emphasize);
+    if (text.isEmpty) return;
+
+    final cast = _caster.cast(
+      characterId: request.characterId,
+      profile: request.voice,
+      languageTag: request.languageTag,
+    );
+
+    // A line that models a correction is said a touch more deliberately, the
+    // way a patient speaker repeats something back.
+    final care = request.emphasize == null ? 1.0 : 0.94;
+    final rate = (_naturalRate * cast.pace * request.rateScale * care)
+        .clamp(_naturalRate * 0.7, _naturalRate * 1.2);
 
     _speaking = true;
     try {
-      await _tts.setLanguage(request.languageTag);
-      await _applyVoice(request);
-
-      final segments = _segment(request.text, request.emphasize);
-      for (final segment in segments) {
-        if (!_speaking) break; // stopped mid-utterance
-        await _applySegmentProsody(request, segment);
-        await _tts.speak(segment.text);
-      }
+      await _configure(request.languageTag, cast, rate);
+      if (!_speaking) return;
+      await _tts.speak(text);
     } finally {
       _speaking = false;
-      // Leave prosody in a neutral state for the next speaker.
-      await _safeSetPitch(1.0);
     }
   }
 
-  /// Splits an utterance around the word to stress. Platform TTS engines don't
-  /// give us reliable SSML, so emphasis is produced by speaking the target
-  /// word as its own utterance, slower and slightly higher — which is roughly
-  /// what a patient native speaker does when modelling a correction.
-  List<SpeechSegment> _segment(String text, String? emphasize) {
-    if (emphasize == null || emphasize.trim().isEmpty) {
-      return [SpeechSegment(text: text)];
+  Future<void> _configure(String language, CastVoice cast, double rate) async {
+    if (_language != language) {
+      await _tts.setLanguage(language);
+      _language = language;
+      _voiceName = null; // setLanguage resets the voice on Android
     }
-    final pattern = RegExp(
-      r'(?<![\wáéíóúüñ])' + RegExp.escape(emphasize) + r'(?![\wáéíóúüñ])',
-      caseSensitive: false,
-      unicode: true,
-    );
-    final match = pattern.firstMatch(text);
-    if (match == null) return [SpeechSegment(text: text)];
-
-    final before = text.substring(0, match.start).trim();
-    final target = text.substring(match.start, match.end);
-    final after = text.substring(match.end).trim();
-
-    return [
-      if (before.isNotEmpty) SpeechSegment(text: before),
-      SpeechSegment(text: target, emphasised: true),
-      if (after.isNotEmpty) SpeechSegment(text: after),
-    ];
-  }
-
-  Future<void> _applyVoice(SpeechRequest request) async {
-    final name = request.voice.voiceName;
-    if (name != null && name.isNotEmpty) {
+    final voice = cast.voice;
+    if (voice != null && voice.name != _voiceName) {
       try {
-        await _tts.setVoice({'name': name, 'locale': request.languageTag});
+        await _tts.setVoice({'name': voice.name, 'locale': voice.locale});
+        _voiceName = voice.name;
       } catch (_) {
-        // Device doesn't have that voice; pitch/rate alone still differentiate
-        // the characters.
+        // Voice vanished (uninstalled mid-session); the language default
+        // still speaks.
       }
     }
-  }
-
-  Future<void> _applySegmentProsody(
-    SpeechRequest request,
-    SpeechSegment segment,
-  ) async {
-    final voice = request.voice;
-    var pitch = voice.pitch;
-    var rate = voice.rate * request.rateScale;
-
-    if (voice.stylised) pitch *= 0.75; // non-human characters sit lower
-    if (segment.emphasised) {
-      pitch *= 1.12;
-      rate *= 0.7;
+    if (_pitch != cast.pitch) {
+      try {
+        await _tts.setPitch(cast.pitch);
+        _pitch = cast.pitch;
+      } catch (_) {}
     }
-
-    await _safeSetPitch(pitch.clamp(0.5, 2.0));
-    await _tts.setSpeechRate(rate.clamp(0.1, 1.0));
-  }
-
-  Future<void> _safeSetPitch(double pitch) async {
-    try {
-      await _tts.setPitch(pitch);
-    } catch (_) {
-      // Some platforms reject extreme values; ignore rather than break speech.
+    if (_rate != rate) {
+      await _tts.setSpeechRate(rate);
+      _rate = rate;
     }
   }
 

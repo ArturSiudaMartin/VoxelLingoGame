@@ -64,7 +64,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           (p) => p.copyWith(
             level: level,
             placementTaken: true,
-            settings: p.settings.copyWith(speechRate: level.defaultSpeechRate),
+            settings: p.settings.copyWith(speechPace: level.defaultSpeechPace),
           ),
         );
     if (mounted) setState(() => _step = _Step.intro);

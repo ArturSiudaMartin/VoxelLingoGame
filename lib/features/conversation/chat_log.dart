@@ -7,20 +7,17 @@ import '../../theme/palette.dart';
 
 /// The running transcript of a conversation.
 ///
-/// Everything said so far, avatar and learner alike, kept on screen like a
-/// chat history rather than replaced each turn. Tapping any word shows its
-/// English just above it.
-///
-/// Off by default and toggled by [ChatLogToggle] — the app is audio-first, and
-/// a permanent wall of text would undo that. But once a learner is stuck,
-/// being able to look back at what was actually said is the difference
-/// between recovering and giving up.
+/// Everything said so far, avatar and learner alike, as a chat history.
+/// Tapping any word shows its English just above it. Lives in a pull-up
+/// sheet during a conversation (the app is audio-first, so it's never in
+/// the way by default) and full-screen when reading an old one back.
 class ChatLog extends StatefulWidget {
   const ChatLog({
     super.key,
     required this.entries,
     required this.translate,
     this.showEnglishGloss = false,
+    this.scrollController,
   });
 
   final List<TranscriptEntry> entries;
@@ -32,12 +29,22 @@ class ChatLog extends StatefulWidget {
   /// the learner's "English clues" setting.
   final bool showEnglishGloss;
 
+  /// Supplied when the log lives in a draggable sheet, so dragging the list
+  /// and dragging the sheet are one gesture.
+  final ScrollController? scrollController;
+
   @override
   State<ChatLog> createState() => _ChatLogState();
 }
 
 class _ChatLogState extends State<ChatLog> {
-  final _scroll = ScrollController();
+  late final ScrollController _scroll = widget.scrollController ?? ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollToEnd(animate: false);
+  }
 
   @override
   void didUpdateWidget(ChatLog old) {
@@ -45,21 +52,22 @@ class _ChatLogState extends State<ChatLog> {
     if (widget.entries.length != old.entries.length) _scrollToEnd();
   }
 
-  void _scrollToEnd() {
+  void _scrollToEnd({bool animate = true}) {
     // After the new bubble has been laid out, not before.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
-      _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOut,
-      );
+      if (!mounted || !_scroll.hasClients) return;
+      final end = _scroll.position.maxScrollExtent;
+      if (animate) {
+        _scroll.animateTo(end, duration: const Duration(milliseconds: 240), curve: Curves.easeOut);
+      } else {
+        _scroll.jumpTo(end);
+      }
     });
   }
 
   @override
   void dispose() {
-    _scroll.dispose();
+    if (widget.scrollController == null) _scroll.dispose();
     super.dispose();
   }
 
@@ -79,7 +87,7 @@ class _ChatLogState extends State<ChatLog> {
 
     return ListView.builder(
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       itemCount: widget.entries.length,
       itemBuilder: (context, i) => _Bubble(
         entry: widget.entries[i],
@@ -106,38 +114,39 @@ class _Bubble extends StatelessWidget {
     final isUser = entry.isUser;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(
-        crossAxisAlignment:
-            isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4, right: 4, bottom: 3),
+            padding: const EdgeInsets.only(left: 6, right: 6, bottom: 4),
             child: Text(
               entry.speakerName,
               style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.4,
                 color: Palette.inkSoft,
               ),
             ),
           ),
           ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.82,
-            ),
+            constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
-                // The learner's own words sit on lemon, the avatar's on white,
-                // so the two sides are distinguishable at a glance without
-                // relying on alignment alone.
+                // Yours in butter on the right, theirs in white on the left:
+                // the two sides read at a glance without any outlines.
                 color: isUser
-                    ? Palette.lemon
-                    : (entry.isCorrection ? Palette.lemonLit : Palette.white),
-                borderRadius: BorderRadius.circular(AppTheme.radius),
-                border: Border.all(color: Palette.ink, width: 2.5),
+                    ? Palette.lemonLit
+                    : (entry.isCorrection ? const Color(0xFFFFF4D2) : Palette.white),
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(18),
+                  topRight: const Radius.circular(18),
+                  bottomLeft: Radius.circular(isUser ? 18 : 6),
+                  bottomRight: Radius.circular(isUser ? 6 : 18),
+                ),
+                boxShadow: AppTheme.softShadow(lift: 0.4),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,7 +161,7 @@ class _Bubble extends StatelessWidget {
                     Text(
                       entry.english!,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontStyle: FontStyle.italic,
                         color: Palette.inkSoft,
                       ),
@@ -198,36 +207,46 @@ class _TappableSentenceState extends State<TappableSentence> {
   /// Index of the word whose translation is showing, if any.
   int? _open;
 
-  bool _isHighlighted(String word) {
-    final target = widget.highlight;
-    if (target == null) return false;
-    return TextNormalizer.normalize(word) == TextNormalizer.normalize(target);
+  late List<String> _words = _split(widget.text);
+  late String? _target = _norm(widget.highlight);
+
+  @override
+  void didUpdateWidget(TappableSentence old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text) {
+      _words = _split(widget.text);
+      _open = null;
+    }
+    if (old.highlight != widget.highlight) _target = _norm(widget.highlight);
   }
+
+  // Split on whitespace, keeping punctuation attached to its word — the
+  // translation lookup normalises it away anyway.
+  static List<String> _split(String text) =>
+      text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+
+  static String? _norm(String? word) => word == null ? null : TextNormalizer.normalize(word);
 
   @override
   Widget build(BuildContext context) {
     final style = widget.style ??
         const TextStyle(
-          fontSize: 17,
-          height: 1.35,
-          fontWeight: FontWeight.w700,
+          fontSize: 16.5,
+          height: 1.4,
+          fontWeight: FontWeight.w600,
           color: Palette.ink,
         );
-
-    // Split on whitespace, keeping punctuation attached to its word — the
-    // translation lookup normalises it away anyway.
-    final words = widget.text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
 
     return Wrap(
       spacing: 5,
       runSpacing: 3,
       children: [
-        for (var i = 0; i < words.length; i++)
+        for (var i = 0; i < _words.length; i++)
           _Word(
-            word: words[i],
+            word: _words[i],
             style: style,
-            highlighted: _isHighlighted(words[i]),
-            translation: _open == i ? widget.translate(words[i]) : null,
+            highlighted: _target != null && TextNormalizer.normalize(_words[i]) == _target,
+            translation: _open == i ? widget.translate(_words[i]) : null,
             showTranslation: _open == i,
             onTap: () => setState(() => _open = _open == i ? null : i),
           ),
@@ -259,8 +278,9 @@ class _Word extends StatelessWidget {
       word,
       style: style.copyWith(
         decoration: showTranslation ? TextDecoration.underline : null,
-        decorationColor: Palette.ink,
-        decorationThickness: 2,
+        decorationColor: Palette.lemonShade,
+        decorationThickness: 2.5,
+        fontWeight: highlighted ? FontWeight.w800 : style.fontWeight,
       ),
     );
 
@@ -276,31 +296,32 @@ class _Word extends StatelessWidget {
             // The translation sits directly above the word it belongs to.
             if (showTranslation)
               Container(
-                margin: const EdgeInsets.only(bottom: 2),
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                margin: const EdgeInsets.only(bottom: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: Palette.ink,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  translation ?? 'no translation',
+                  translation ?? 'not in the glossary',
                   style: TextStyle(
                     color: translation == null ? Palette.grayShade : Palette.white,
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontStyle: translation == null ? FontStyle.italic : null,
                   ),
                 ),
               ),
             if (highlighted)
               DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: Palette.highlight,
-                  border: Border(
-                    bottom: BorderSide(color: Palette.ink, width: 3),
-                  ),
+                decoration: BoxDecoration(
+                  color: Palette.highlight.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(5),
                 ),
-                child: label,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: label,
+                ),
               )
             else
               label,
@@ -309,98 +330,4 @@ class _Word extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The button that opens and closes the log: two speech bubbles in a circle,
-/// bottom right.
-class ChatLogToggle extends StatelessWidget {
-  const ChatLogToggle({
-    super.key,
-    required this.open,
-    required this.onPressed,
-    this.size = 56,
-  });
-
-  final bool open;
-  final VoidCallback onPressed;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: open ? 'Hide the conversation text' : 'Show the conversation text',
-      child: GestureDetector(
-        onTap: onPressed,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: open ? Palette.ink : Palette.lemon,
-            shape: BoxShape.circle,
-            border: Border.all(color: Palette.ink, width: AppTheme.outline),
-            boxShadow: [
-              BoxShadow(
-                color: Palette.ink.withValues(alpha: 0.35),
-                offset: const Offset(0, 3),
-                blurRadius: 0,
-              ),
-            ],
-          ),
-          child: CustomPaint(
-            painter: _SpeechBubblesPainter(
-              colour: open ? Palette.lemon : Palette.ink,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Two overlapping speech bubbles, drawn rather than pulled from an icon font
-/// so the shapes match the app's chunky outlined style.
-class _SpeechBubblesPainter extends CustomPainter {
-  const _SpeechBubblesPainter({required this.colour});
-
-  final Color colour;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final unit = size.width / 56;
-    final fill = Paint()..color = colour;
-    final knockout = Paint()..color = Colors.transparent;
-
-    void bubble(Rect body, {required bool tailLeft}) {
-      final rrect = RRect.fromRectAndRadius(body, Radius.circular(5 * unit));
-      canvas.drawRRect(rrect, fill);
-      // Tail: a small triangle under one bottom corner.
-      final path = Path();
-      final tailX = tailLeft ? body.left + 5 * unit : body.right - 5 * unit;
-      path.moveTo(tailX, body.bottom - unit);
-      path.lineTo(tailX + (tailLeft ? -4 : 4) * unit, body.bottom + 5 * unit);
-      path.lineTo(tailX + (tailLeft ? 5 : -5) * unit, body.bottom - unit);
-      path.close();
-      canvas.drawPath(path, fill);
-    }
-
-    // Back bubble, up and to the right.
-    bubble(
-      Rect.fromLTWH(22 * unit, 12 * unit, 22 * unit, 15 * unit),
-      tailLeft: false,
-    );
-    // A gap so the front bubble reads as a separate shape rather than a blob.
-    canvas.saveLayer(Offset.zero & size, Paint());
-    canvas.drawRect(Offset.zero & size, knockout);
-    canvas.restore();
-
-    // Front bubble, down and to the left, drawn over the first.
-    bubble(
-      Rect.fromLTWH(11 * unit, 24 * unit, 24 * unit, 16 * unit),
-      tailLeft: true,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SpeechBubblesPainter old) => old.colour != colour;
 }

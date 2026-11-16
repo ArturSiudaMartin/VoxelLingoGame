@@ -86,6 +86,9 @@ class ConversationEngine extends ChangeNotifier {
   int _attemptsOnNode = 0;
   bool _disposed = false;
   bool _micAvailable = true;
+  bool _spokeBefore = false;
+  int _hintsUsed = 0;
+  final Set<String> _answeredNodes = {};
 
   EnginePhase get phase => _phase;
 
@@ -186,17 +189,91 @@ class ConversationEngine extends ChangeNotifier {
     );
     _setPhase(EnginePhase.avatarSpeaking);
 
-    final voice = world.npc(line.speakerId)?.voice ?? const VoiceProfile();
-    await tts.speak(
+    // A short breath between consecutive lines, like a person collecting
+    // their next thought. Back-to-back utterances are a big part of why
+    // synthetic speech sounds machine-made.
+    if (_spokeBefore) {
+      await Future<void>.delayed(const Duration(milliseconds: 260));
+      if (_disposed) return;
+    }
+    _spokeBefore = true;
+    await _say(line.speakerId, text, emphasize: line.emphasize);
+  }
+
+  Future<void> _say(String speakerId, String text, {String? emphasize}) {
+    return tts.speak(
       SpeechRequest(
         text: text,
         languageTag: languageTag,
-        voice: voice,
-        emphasize: line.emphasize,
-        // The learner's speed preference scales every voice equally.
-        rateScale: settings.speechRate / 0.45,
+        voice: world.npc(speakerId)?.voice ?? const VoiceProfile(),
+        characterId: speakerId,
+        emphasize: emphasize,
+        rateScale: settings.speechPace,
       ),
     );
+  }
+
+  // --- help for the learner ------------------------------------------------
+
+  /// Something the learner could say right now — the first phrasing of the
+  /// first expected answer. Null when nothing is being asked.
+  String? get suggestion {
+    final node = _node;
+    if (node == null || !node.waitsForUser) return null;
+    for (final option in node.expected) {
+      if (option.accept.isNotEmpty) return option.accept.first;
+    }
+    return null;
+  }
+
+  /// Reads [suggestion] aloud in a neutral coach voice, so the learner can
+  /// hear how it's said before trying. The mic stays shut meanwhile.
+  Future<void> speakSuggestion() async {
+    final hint = suggestion;
+    if (hint == null) return;
+    if (_phase != EnginePhase.awaitingUser && _phase != EnginePhase.listening) return;
+    if (_phase == EnginePhase.listening) await stt.cancel();
+    _hintsUsed++;
+    _setPhase(EnginePhase.avatarSpeaking);
+    await tts.speak(
+      SpeechRequest(
+        text: hint,
+        languageTag: languageTag,
+        characterId: 'coach',
+        rateScale: settings.speechPace * 0.95,
+      ),
+    );
+    if (_disposed) return;
+    _setPhase(EnginePhase.awaitingUser);
+  }
+
+  /// How many times the learner asked for a suggestion. Shown on the result
+  /// card — not a penalty, just honest.
+  int get hintsUsed => _hintsUsed;
+
+  /// Answers the learner gives on the main route through this conversation,
+  /// for the progress dots. Walks the authored happy path once.
+  late final int plannedTurns = _countPlannedTurns();
+
+  /// Answers given so far that moved the conversation on.
+  int get turnsAnswered => _answeredNodes.length;
+
+  int _countPlannedTurns() {
+    final seen = <String>{};
+    var id = conversation.startNodeId;
+    var turns = 0;
+    while (seen.add(id)) {
+      final node = conversation.node(id);
+      if (node == null || node.isEnd) break;
+      if (node.autoAdvanceTo != null) {
+        id = node.autoAdvanceTo!;
+        continue;
+      }
+      if (!node.waitsForUser) break;
+      turns++;
+      id = node.expected.first.nextNodeId;
+    }
+    return turns == 0 ? 1 : turns;
   }
 
   String? _cueWord(AvatarLine line) {
@@ -271,6 +348,11 @@ class ConversationEngine extends ChangeNotifier {
     );
     notifyListeners();
 
+    if (result.outcome == JudgeOutcome.accepted ||
+        result.outcome == JudgeOutcome.acceptedWithSlip) {
+      _answeredNodes.add(node.id);
+    }
+
     switch (result.outcome) {
       case JudgeOutcome.accepted:
         _turnScores.add(result.score);
@@ -333,16 +415,7 @@ class ConversationEngine extends ChangeNotifier {
     if (wasListening) await stt.cancel();
 
     _setPhase(EnginePhase.avatarSpeaking);
-    final voice = world.npc(node.line.speakerId)?.voice ?? const VoiceProfile();
-    await tts.speak(
-      SpeechRequest(
-        text: node.line.textFor(level),
-        languageTag: languageTag,
-        voice: voice,
-        emphasize: node.line.emphasize,
-        rateScale: settings.speechRate / 0.45,
-      ),
-    );
+    await _say(node.line.speakerId, node.line.textFor(level), emphasize: node.line.emphasize);
     if (_disposed) return;
     _setPhase(EnginePhase.awaitingUser);
   }

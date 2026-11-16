@@ -39,10 +39,10 @@ class ReadableText extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = style ?? const TextStyle(fontSize: 20, fontWeight: FontWeight.w900);
     final fontSize = base.fontSize ?? 20;
-    final stroke = haloWidth ?? (fontSize * 0.30);
+    final stroke = haloWidth ?? (fontSize * 0.18);
 
     final fill = onDark ? Palette.white : Palette.ink;
-    final halo = onDark ? Palette.ink : Palette.white;
+    final halo = onDark ? Palette.ink : Palette.cream;
 
     return Text(
       text,
