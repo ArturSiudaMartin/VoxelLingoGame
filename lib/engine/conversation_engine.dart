@@ -4,6 +4,7 @@ import '../data/models/dialogue.dart';
 import '../data/models/user_profile.dart';
 import '../data/models/world.dart';
 import '../services/judging/answer_judge.dart';
+import '../services/judging/text_normalizer.dart';
 import '../services/speech/speech_provider.dart';
 
 enum EnginePhase {
@@ -86,6 +87,9 @@ class ConversationEngine extends ChangeNotifier {
   int _attemptsOnNode = 0;
   bool _disposed = false;
   bool _micAvailable = true;
+  bool _spokeBefore = false;
+  int _hintsUsed = 0;
+  final Set<String> _answeredNodes = {};
 
   EnginePhase get phase => _phase;
 
@@ -186,17 +190,105 @@ class ConversationEngine extends ChangeNotifier {
     );
     _setPhase(EnginePhase.avatarSpeaking);
 
-    final voice = world.npc(line.speakerId)?.voice ?? const VoiceProfile();
-    await tts.speak(
+    // A short breath between consecutive lines, like a person collecting
+    // their next thought. Back-to-back utterances are a big part of why
+    // synthetic speech sounds machine-made.
+    if (_spokeBefore) {
+      await Future<void>.delayed(const Duration(milliseconds: 260));
+      if (_disposed) return;
+    }
+    _spokeBefore = true;
+    await _say(line.speakerId, text, emphasize: line.emphasize);
+  }
+
+  Future<void> _say(String speakerId, String text, {String? emphasize}) {
+    return tts.speak(
       SpeechRequest(
         text: text,
         languageTag: languageTag,
-        voice: voice,
-        emphasize: line.emphasize,
-        // The learner's speed preference scales every voice equally.
-        rateScale: settings.speechRate / 0.45,
+        voice: world.npc(speakerId)?.voice ?? const VoiceProfile(),
+        characterId: speakerId,
+        emphasize: emphasize,
+        rateScale: settings.speechPace,
       ),
     );
+  }
+
+  // --- help for the learner ------------------------------------------------
+
+  /// Something the learner could say right now — the first phrasing of the
+  /// first expected answer. Null when nothing is being asked.
+  String? get suggestion {
+    final node = _node;
+    if (node == null || !node.waitsForUser) return null;
+    for (final option in node.expected) {
+      if (option.accept.isEmpty) continue;
+      // The fullest phrasing that's still short: "yo me llamo" teaches more
+      // than "soy", but a ten-word variant is a lot to repeat back.
+      String? best;
+      var bestWords = 0;
+      for (final phrase in option.accept) {
+        final words = phrase.trim().split(RegExp(r'\s+')).length;
+        if (words > bestWords && words <= 6) {
+          best = phrase;
+          bestWords = words;
+        }
+      }
+      return best ?? option.accept.first;
+    }
+    return null;
+  }
+
+  /// The learner opened the suggestion card.
+  void noteHintShown() => _hintsUsed++;
+
+  /// Reads [suggestion] aloud in a neutral coach voice, so the learner can
+  /// hear how it's said before trying. The mic stays shut meanwhile.
+  Future<void> speakSuggestion() async {
+    final hint = suggestion;
+    if (hint == null) return;
+    if (_phase != EnginePhase.awaitingUser && _phase != EnginePhase.listening) return;
+    if (_phase == EnginePhase.listening) await stt.cancel();
+    _setPhase(EnginePhase.avatarSpeaking);
+    await tts.speak(
+      SpeechRequest(
+        text: hint,
+        languageTag: languageTag,
+        characterId: 'coach',
+        rateScale: settings.speechPace * 0.95,
+      ),
+    );
+    if (_disposed) return;
+    _setPhase(EnginePhase.awaitingUser);
+  }
+
+  /// How many times the learner asked for a suggestion. Shown on the result
+  /// card — not a penalty, just honest.
+  int get hintsUsed => _hintsUsed;
+
+  /// Answers the learner gives on the main route through this conversation,
+  /// for the progress dots. Walks the authored happy path once.
+  late final int plannedTurns = _countPlannedTurns();
+
+  /// Answers given so far that moved the conversation on.
+  int get turnsAnswered => _answeredNodes.length;
+
+  int _countPlannedTurns() {
+    final seen = <String>{};
+    var id = conversation.startNodeId;
+    var turns = 0;
+    while (seen.add(id)) {
+      final node = conversation.node(id);
+      if (node == null || node.isEnd) break;
+      if (node.autoAdvanceTo != null) {
+        id = node.autoAdvanceTo!;
+        continue;
+      }
+      if (!node.waitsForUser) break;
+      turns++;
+      id = node.expected.first.nextNodeId;
+    }
+    return turns == 0 ? 1 : turns;
   }
 
   String? _cueWord(AvatarLine line) {
@@ -266,10 +358,15 @@ class ConversationEngine extends ChangeNotifier {
         isUser: true,
         // Glow the learner's mistaken word so the avatar's corrected version
         // reads as a direct answer to it.
-        highlightWord: result.slip?.targetWord,
+        highlightWord: result.slip == null ? null : slipWordIn(said, result.slip!),
       ),
     );
     notifyListeners();
+
+    if (result.outcome == JudgeOutcome.accepted ||
+        result.outcome == JudgeOutcome.acceptedWithSlip) {
+      _answeredNodes.add(node.id);
+    }
 
     switch (result.outcome) {
       case JudgeOutcome.accepted:
@@ -287,6 +384,32 @@ class ConversationEngine extends ChangeNotifier {
         _turnScores.add(result.score);
         await _handleOffScript(said, node);
     }
+  }
+
+  /// The word the learner actually got wrong, as they said it.
+  ///
+  /// A slip names the *correct* word ("me"), which the reply glows. The
+  /// learner's own line should glow what they said instead ("mi"), or the
+  /// highlight points at a word that isn't there. That's the trigger word
+  /// closest in spelling to the target without being it; when nothing
+  /// fits, the target itself.
+  @visibleForTesting
+  static String slipWordIn(String said, CommonSlip slip) {
+    final target = TextNormalizer.normalize(slip.targetWord);
+    final spoken = TextNormalizer.tokenize(said, dropFillers: false).toSet();
+    String? best;
+    var bestDistance = 1 << 30;
+    for (final trigger in slip.triggers) {
+      for (final token in TextNormalizer.tokenize(trigger, dropFillers: false)) {
+        if (token == target || !spoken.contains(token)) continue;
+        final d = TextNormalizer.editDistance(token, target);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = token;
+        }
+      }
+    }
+    return best ?? slip.targetWord;
   }
 
   /// Gentle tolerance rather than hard redirection: acknowledge what they
@@ -333,16 +456,7 @@ class ConversationEngine extends ChangeNotifier {
     if (wasListening) await stt.cancel();
 
     _setPhase(EnginePhase.avatarSpeaking);
-    final voice = world.npc(node.line.speakerId)?.voice ?? const VoiceProfile();
-    await tts.speak(
-      SpeechRequest(
-        text: node.line.textFor(level),
-        languageTag: languageTag,
-        voice: voice,
-        emphasize: node.line.emphasize,
-        rateScale: settings.speechRate / 0.45,
-      ),
-    );
+    await _say(node.line.speakerId, node.line.textFor(level), emphasize: node.line.emphasize);
     if (_disposed) return;
     _setPhase(EnginePhase.awaitingUser);
   }

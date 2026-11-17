@@ -49,18 +49,19 @@ enum ProficiencyLevel {
   /// same forgiving cutoff the placement exam used to draw at a single line.
   bool get isBeginnerPaced => this == beginner || this == a1;
 
-  /// Starting point for the speaking-speed setting — still just a default,
-  /// the learner can move the slider afterward. Beginners get a slow, clear
-  /// pace; C2 gets close to natural speed. Matches the slider's 0.25..0.7
-  /// range in settings_screen.dart.
-  double get defaultSpeechRate => switch (this) {
-        beginner => 0.30,
-        a1 => 0.35,
-        a2 => 0.40,
-        b1 => 0.45,
-        b2 => 0.50,
-        c1 => 0.60,
-        c2 => 0.70,
+  /// Starting pace for the speaking-speed setting, as a multiple of natural
+  /// speech. Beginners hear things a little slower, never so slow the voice
+  /// turns robotic: below about 0.8x the platform voices start stretching
+  /// vowels and lose their intonation, which is worse for listening than a
+  /// natural pace with a replay button. The learner can still move it.
+  double get defaultSpeechPace => switch (this) {
+        beginner => 0.84,
+        a1 => 0.88,
+        a2 => 0.93,
+        b1 => 0.97,
+        b2 => 1.0,
+        c1 => 1.04,
+        c2 => 1.08,
       };
 
   static ProficiencyLevel fromId(String? id) =>
@@ -73,7 +74,7 @@ class AppSettings {
   const AppSettings({
     this.showSubtitles = false,
     this.showMotherTongueClues = false,
-    this.speechRate = 0.45,
+    this.speechPace = 0.9,
     this.autoListen = true,
   });
 
@@ -83,8 +84,12 @@ class AppSettings {
   /// English glosses under the captions.
   final bool showMotherTongueClues;
 
-  /// flutter_tts rate, 0..1. 0.45 is close to natural speed for es-ES.
-  final double speechRate;
+  /// How fast avatars talk, as a multiple of natural speed (0.75..1.15).
+  /// Applied on top of each character's own pace.
+  final double speechPace;
+
+  static const double minPace = 0.75;
+  static const double maxPace = 1.15;
 
   /// Open the mic automatically once the avatar stops talking.
   final bool autoListen;
@@ -92,13 +97,13 @@ class AppSettings {
   AppSettings copyWith({
     bool? showSubtitles,
     bool? showMotherTongueClues,
-    double? speechRate,
+    double? speechPace,
     bool? autoListen,
   }) {
     return AppSettings(
       showSubtitles: showSubtitles ?? this.showSubtitles,
       showMotherTongueClues: showMotherTongueClues ?? this.showMotherTongueClues,
-      speechRate: speechRate ?? this.speechRate,
+      speechPace: speechPace ?? this.speechPace,
       autoListen: autoListen ?? this.autoListen,
     );
   }
@@ -106,16 +111,28 @@ class AppSettings {
   Map<String, dynamic> toJson() => {
         'showSubtitles': showSubtitles,
         'showMotherTongueClues': showMotherTongueClues,
-        'speechRate': speechRate,
+        'speechPace': speechPace,
         'autoListen': autoListen,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
         showSubtitles: j['showSubtitles'] as bool? ?? false,
         showMotherTongueClues: j['showMotherTongueClues'] as bool? ?? false,
-        speechRate: (j['speechRate'] as num?)?.toDouble() ?? 0.45,
+        speechPace: _readPace(j),
         autoListen: j['autoListen'] as bool? ?? true,
       );
+
+  /// Reads the pace, migrating the old setting. Before 1.1 the slider stored
+  /// the raw engine rate (0.25..0.7, with 0.45 meant as "natural"), which is
+  /// why beginners heard speech at about 60% speed. Those values are mapped
+  /// onto the new pace scale so nobody's preference is lost.
+  static double _readPace(Map<String, dynamic> j) {
+    final pace = (j['speechPace'] as num?)?.toDouble();
+    if (pace != null) return pace.clamp(minPace, maxPace);
+    final legacy = (j['speechRate'] as num?)?.toDouble();
+    if (legacy == null) return 0.9;
+    return (0.78 + (legacy - 0.25) / 0.45 * 0.32).clamp(minPace, maxPace);
+  }
 }
 
 /// How the account was created. Social values exist so the storage format

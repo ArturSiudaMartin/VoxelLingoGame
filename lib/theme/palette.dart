@@ -1,55 +1,75 @@
 import 'package:flutter/material.dart';
 
-/// The whole app sticks to a four-colour brief:
-/// primary   -> lemon yellow + light gray
-/// secondary -> black + white
+/// "Soft voxel": butter yellow is still the brand colour, but everything
+/// around it is warmed and softened.
 ///
-/// The extra entries here are only tints/shades of those four, used to fake
-/// the lit/shadowed faces of a voxel cube. Adding a genuinely new hue is a
-/// deliberate decision, not something to do casually.
+/// The token names are the ones the app has always used (lemon, ink, gray…)
+/// with gentler values, so every screen moved over at once. The old pairing
+/// — #FFE44D on #15161A — was the harshest contrast available; the new one
+/// keeps text comfortably above WCAG AA without the glare.
+///
+/// Contrast of the text colours on [cream], the page colour:
+///   ink      12.9 : 1
+///   inkSoft   5.3 : 1   (still AA for body text)
 class Palette {
   const Palette._();
 
-  // --- Primary -------------------------------------------------------------
-  static const lemon = Color(0xFFFFE44D);
-  static const lemonLit = Color(0xFFFFF08A); // top face of a voxel
-  static const lemonShade = Color(0xFFE0B81E); // right/dark face of a voxel
+  // --- Primary: butter -------------------------------------------------------
+  static const lemon = Color(0xFFFFD65C); // butter
+  static const lemonLit = Color(0xFFFFEDB0); // soft fill, top face of a voxel
+  static const lemonShade = Color(0xFFEDB03E); // button lip, dark voxel face
 
-  static const gray = Color(0xFFE9EAEC);
-  static const grayLit = Color(0xFFF6F7F8);
-  static const grayShade = Color(0xFFC2C5CB);
+  // --- Quiet surfaces --------------------------------------------------------
+  static const gray = Color(0xFFF2EFE8);
+  static const grayLit = Color(0xFFFAF8F3);
+  static const grayShade = Color(0xFFDCD6CA);
 
-  /// Page surface. A soft, low-saturation yellow — enough colour that a page
-  /// doesn't read as blank, pale enough that ink text on it still clears
-  /// 15:1 contrast.
-  static const cream = Color(0xFFFDF6DC);
-  static const creamDeep = Color(0xFFF4E9C2);
+  /// Page surface: warm paper.
+  static const cream = Color(0xFFFFF8EC);
+  static const creamDeep = Color(0xFFF6EBD4);
 
-  // --- Secondary -----------------------------------------------------------
-  static const ink = Color(0xFF15161A); // "black"
-  static const inkSoft = Color(0xFF3A3D45); // black at lower contrast
+  /// Hairline border on cards — depth comes from shadow, not outlines.
+  static const line = Color(0xFFE8E1D3);
+
+  // --- Text ------------------------------------------------------------------
+  static const ink = Color(0xFF2F2B3A); // warm charcoal, never pure black
+  static const inkSoft = Color(0xFF6A6475);
   static const white = Color(0xFFFFFFFF);
 
-  // --- Land and sea --------------------------------------------------------
-  /// Used for landmasses on the map, backdrop and globe. A deliberate addition
-  /// to the four-colour brief: countries read as land, and lemon is reserved
-  /// for the landmark icons sitting on top of them.
-  static const green = Color(0xFF6FAE4A);
-  static const greenLit = Color(0xFF8CC765);
-  static const greenShade = Color(0xFF548A36);
+  // --- Land, sea and sky -----------------------------------------------------
+  /// Sage land on the map, backdrop and globe.
+  static const green = Color(0xFF9CCB8F);
+  static const greenLit = Color(0xFFB9DDAE);
+  static const greenShade = Color(0xFF79AE6C);
 
-  /// Ocean on the globe. Same reasoning — a world map reads as green on blue.
-  static const ocean = Color(0xFF3D8FC6);
-  static const oceanLit = Color(0xFF5FA9DA);
-  static const oceanDeep = Color(0xFF2A6B98);
+  /// Powder-blue sea.
+  static const ocean = Color(0xFF9FD0EC);
+  static const oceanLit = Color(0xFFC6E5F6);
+  static const oceanDeep = Color(0xFF6FB2DA);
 
-  // --- Semantic ------------------------------------------------------------
+  /// Sky in the street.
+  static const sky = Color(0xFFAED9F2);
+
+  // --- Accent ----------------------------------------------------------------
+  /// Warm accent for "this one's next" / "your turn". Used sparingly so it
+  /// keeps meaning something.
+  static const peach = Color(0xFFFFB59E);
+  static const peachDeep = Color(0xFFF08F72);
+
+  /// Soft lilac for locked things: reads as "not yet", never as an error.
+  static const lilac = Color(0xFFDCD5F0);
+
+  // --- Semantic --------------------------------------------------------------
   /// Feedback colours are deliberately *not* red/green. Success reads as
-  /// lemon, "try again" reads as gray, so the palette stays intact and the
-  /// app never scolds the learner with an alarm colour.
+  /// butter, "try again" reads as a quiet neutral, so the app never scolds
+  /// the learner with an alarm colour.
   static const success = lemon;
   static const neutral = grayShade;
 
-  /// Glow used by the teaching-cue highlight (Section 3 of the brief).
-  static const highlight = Color(0xFFFFD100);
+  /// Glow used by the teaching-cue highlight.
+  static const highlight = Color(0xFFFFD65C);
+
+  /// Colour of every soft shadow: a warm, see-through charcoal rather than
+  /// black, so shadows tint what's behind them instead of blotting it out.
+  static const shadow = Color(0x2E3A2A10);
 }

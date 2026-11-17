@@ -34,20 +34,45 @@ class HighlightedCaption extends StatefulWidget {
 
 class _HighlightedCaptionState extends State<HighlightedCaption>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat(reverse: true);
+  /// Created only when there's something to glow — most captions have
+  /// nothing highlighted, and each idle repeating controller still costs a
+  /// frame callback.
+  AnimationController? _pulse;
+  (int, int)? _range;
+
+  @override
+  void initState() {
+    super.initState();
+    _update();
+  }
+
+  @override
+  void didUpdateWidget(HighlightedCaption old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text || old.highlight != widget.highlight) _update();
+  }
+
+  void _update() {
+    _range = _findRange();
+    final reduce = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+    if (_range != null && !reduce) {
+      _pulse ??= AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))
+        ..repeat(reverse: true);
+    } else {
+      _pulse?.dispose();
+      _pulse = null;
+    }
+  }
 
   @override
   void dispose() {
-    _pulse.dispose();
+    _pulse?.dispose();
     super.dispose();
   }
 
   /// Finds the highlighted word's character range, comparing normalised forms
   /// so "Café" matches a target of "cafe".
-  (int, int)? _range() {
+  (int, int)? _findRange() {
     final target = widget.highlight;
     if (target == null || target.trim().isEmpty) return null;
     final wantedTokens = TextNormalizer.tokenize(target, dropFillers: false);
@@ -74,20 +99,17 @@ class _HighlightedCaptionState extends State<HighlightedCaption>
   @override
   Widget build(BuildContext context) {
     final baseStyle = widget.style ??
-        const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.3);
-    final range = _range();
+        const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.3, color: Palette.ink);
+    final range = _range;
 
     if (range == null) {
       return Text(widget.text, textAlign: widget.textAlign, style: baseStyle);
     }
 
     final (start, end) = range;
-    return AnimatedBuilder(
-      animation: _pulse,
-      builder: (context, _) {
-        final glow = 0.55 + 0.45 * _pulse.value;
-        return RichText(
+    Widget build(double glow) => RichText(
           textAlign: widget.textAlign,
+          textScaler: MediaQuery.textScalerOf(context),
           text: TextSpan(
             style: baseStyle.copyWith(color: Palette.ink),
             children: [
@@ -96,26 +118,33 @@ class _HighlightedCaptionState extends State<HighlightedCaption>
                 text: widget.text.substring(start, end),
                 style: baseStyle.copyWith(
                   color: Palette.ink,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   background: Paint()
                     ..color = Palette.highlight.withValues(alpha: glow)
-                    ..strokeJoin = StrokeJoin.round,
+                    ..strokeWidth = 8
+                    ..strokeJoin = StrokeJoin.round
+                    ..style = PaintingStyle.fill,
                   decoration: TextDecoration.underline,
-                  decorationThickness: 3,
-                  decorationColor: Palette.ink,
+                  decorationThickness: 2.5,
+                  decorationColor: Palette.lemonShade,
                 ),
               ),
               TextSpan(text: widget.text.substring(end)),
             ],
           ),
         );
-      },
+
+    final pulse = _pulse;
+    if (pulse == null) return build(0.8);
+    return AnimatedBuilder(
+      animation: pulse,
+      builder: (context, _) => build(0.45 + 0.45 * pulse.value),
     );
   }
 }
 
 /// The name badge that pops above an avatar's head when they introduce
-/// themselves — the brief's example of teaching without translation.
+/// themselves — teaching without translation.
 class NameBadge extends StatelessWidget {
   const NameBadge({super.key, required this.name});
 
@@ -125,27 +154,31 @@ class NameBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutBack,
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.elasticOut,
       builder: (context, t, child) => Transform.scale(scale: t, child: child),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
         decoration: BoxDecoration(
-          color: Palette.lemon,
-          borderRadius: BorderRadius.circular(AppTheme.radius),
-          border: Border.all(color: Palette.ink, width: AppTheme.outline),
-          boxShadow: AppTheme.blockShadow(dx: 3, dy: 3),
+          color: Palette.white,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Palette.lemon, width: 2.5),
+          boxShadow: AppTheme.softShadow(lift: 0.7),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const VoxelIcon(iconKey: 'person', size: 16),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: const BoxDecoration(color: Palette.lemonLit, shape: BoxShape.circle),
+              child: const VoxelIcon(iconKey: 'person', size: 14),
+            ),
             const SizedBox(width: 8),
             Text(
               name,
               style: const TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
                 color: Palette.ink,
               ),
             ),
@@ -166,19 +199,17 @@ class CueIconBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutBack,
+      duration: const Duration(milliseconds: 480),
+      curve: Curves.elasticOut,
       builder: (context, t, child) => Transform.scale(scale: t, child: child),
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Palette.white,
-          shape: BoxShape.rectangle,
-          borderRadius: BorderRadius.circular(AppTheme.radius),
-          border: Border.all(color: Palette.ink, width: AppTheme.outline),
-          boxShadow: AppTheme.blockShadow(dx: 3, dy: 3),
+          shape: BoxShape.circle,
+          boxShadow: AppTheme.softShadow(),
         ),
-        child: VoxelIcon(iconKey: iconKey, size: 34),
+        child: VoxelIcon(iconKey: iconKey, size: 40),
       ),
     );
   }

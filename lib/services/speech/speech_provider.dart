@@ -1,19 +1,11 @@
 import '../../data/models/world.dart';
 
-/// A chunk of speech. Splitting an utterance into segments is how we deliver
-/// the "emphasise the corrected word" effect without SSML support.
-class SpeechSegment {
-  const SpeechSegment({required this.text, this.emphasised = false});
-
-  final String text;
-  final bool emphasised;
-}
-
 class SpeechRequest {
   const SpeechRequest({
     required this.text,
     required this.languageTag,
     this.voice = VoiceProfile.player,
+    this.characterId = 'narrator',
     this.emphasize,
     this.rateScale = 1.0,
   });
@@ -23,21 +15,24 @@ class SpeechRequest {
   /// BCP-47 tag, e.g. 'es-ES'.
   final String languageTag;
 
+  /// The authored voice intent (pitch/rate hints) for this character.
   final VoiceProfile voice;
+
+  /// Who is talking. The same character is always cast to the same voice.
+  final String characterId;
 
   /// Word to stress. The correction mechanic depends on this landing audibly.
   final String? emphasize;
 
-  /// Global multiplier applied on top of the voice's own rate (the learner's
-  /// speed setting).
+  /// The learner's pace setting: a multiple of natural speed.
   final double rateScale;
 }
 
 /// Text-to-speech behind an interface so the provider can be swapped.
 ///
-/// Two implementations ship: on-device (free, default) and Google Cloud
-/// (higher quality, needs a key). Nothing above this layer knows which is in
-/// use — see `service_locator.dart`.
+/// On-device is the default (free, offline). A cloud provider with neural
+/// voices can be dropped in behind this interface later; nothing above this
+/// layer knows which is in use — see `service_locator.dart`.
 abstract class TextToSpeechProvider {
   Future<void> init();
 

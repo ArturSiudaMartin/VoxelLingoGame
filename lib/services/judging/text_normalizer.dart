@@ -34,21 +34,24 @@ class TextNormalizer {
   static String normalize(String input) {
     final lower = input.toLowerCase().trim();
     final buffer = StringBuffer();
+    var lastWasSpace = true;
     for (final rune in lower.runes) {
-      final ch = String.fromCharCode(rune);
-      final folded = _foldings[ch];
-      if (folded != null) {
+      final isAsciiWord = (rune >= 0x61 && rune <= 0x7A) || (rune >= 0x30 && rune <= 0x39);
+      final folded = isAsciiWord ? null : _foldings[String.fromCharCode(rune)];
+      if (isAsciiWord) {
+        buffer.writeCharCode(rune);
+        lastWasSpace = false;
+      } else if (folded != null) {
         buffer.write(folded);
-      } else if (RegExp(r'[a-z0-9]').hasMatch(ch)) {
-        buffer.write(ch);
-      } else if (ch == ' ' || ch == '\t' || ch == '\n') {
+        lastWasSpace = false;
+      } else if (!lastWasSpace) {
+        // Whitespace and punctuation alike become one space, so
+        // "hola,que tal" still splits and runs collapse.
         buffer.write(' ');
-      } else {
-        // Punctuation becomes a space so "hola,que tal" still splits.
-        buffer.write(' ');
+        lastWasSpace = true;
       }
     }
-    return buffer.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+    return buffer.toString().trim();
   }
 
   /// Normalised tokens with hesitation noise removed.

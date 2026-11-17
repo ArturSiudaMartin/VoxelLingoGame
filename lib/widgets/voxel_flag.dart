@@ -28,18 +28,12 @@ class VoxelFlag extends StatelessWidget {
       width: height * 1.5,
       height: height,
       decoration: BoxDecoration(
-        border: Border.all(color: Palette.ink, width: 2.5),
-        borderRadius: BorderRadius.circular(4),
-        boxShadow: [
-          BoxShadow(
-            color: Palette.ink.withValues(alpha: 0.35),
-            offset: const Offset(2, 2),
-            blurRadius: 0,
-          ),
-        ],
+        border: Border.all(color: Palette.ink.withValues(alpha: 0.12), width: 1),
+        borderRadius: BorderRadius.circular(height * 0.18),
+        boxShadow: AppTheme.softShadow(lift: 0.4),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(height * 0.16),
         child: Column(
           children: [
             for (var i = 0; i < bands.length; i++)
@@ -84,7 +78,7 @@ class LanguageFlagRow extends StatelessWidget {
                 languageName,
                 style: const TextStyle(
                   fontSize: 20,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   color: Palette.ink,
                 ),
               ),
@@ -98,7 +92,7 @@ class LanguageFlagRow extends StatelessWidget {
             ],
           ),
         ),
-        const Icon(Icons.chevron_right_rounded, size: 30, color: Palette.ink),
+        const Icon(Icons.arrow_forward_rounded, size: 24, color: Palette.inkSoft),
       ],
     );
   }

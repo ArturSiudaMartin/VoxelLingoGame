@@ -128,11 +128,39 @@ class Progress {
     final existing = stations[result.stationId];
     if (existing == null || result.accuracy > existing.accuracy) {
       stations[result.stationId] = result;
+    } else {
+      // Keep the best score, but remember that it was played again today —
+      // the daily streak reads these dates.
+      stations[result.stationId] = StationResult(
+        stationId: existing.stationId,
+        accuracy: existing.accuracy,
+        turnsTaken: existing.turnsTaken,
+        completedAt: result.completedAt,
+      );
     }
   }
 
   int get totalStars =>
       stations.values.fold(0, (sum, r) => sum + r.rank.stars);
+
+  /// Days in a row with at least one finished conversation, counting back
+  /// from [today] (or from yesterday, so the streak isn't lost before you've
+  /// had a chance to play today). Read from the results already stored, so
+  /// it needs no extra state.
+  int streakDays(DateTime today) {
+    final days = {
+      for (final r in stations.values)
+        DateTime(r.completedAt.year, r.completedAt.month, r.completedAt.day),
+    };
+    var day = DateTime(today.year, today.month, today.day);
+    if (!days.contains(day)) day = day.subtract(const Duration(days: 1));
+    var streak = 0;
+    while (days.contains(day)) {
+      streak++;
+      day = DateTime(day.year, day.month, day.day - 1);
+    }
+    return streak;
+  }
 
   Map<String, dynamic> toJson() => {
         'stations': stations.map((k, v) => MapEntry(k, v.toJson())),

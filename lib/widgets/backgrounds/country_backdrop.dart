@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../art/voxel_icons.dart';
 import '../../features/map/country_shapes.dart';
+import '../../features/map/landmass_painter.dart';
 import '../../features/map/geography.dart';
 import '../../theme/palette.dart';
 import '../voxel_sprite.dart';
@@ -47,7 +48,7 @@ class CountryBackdrop extends StatelessWidget {
                         children: [
                           Positioned.fill(
                             child: CustomPaint(
-                              painter: _LandmassPainter(outline, box),
+                              painter: LandmassPainter(outline, box, muted: true),
                             ),
                           ),
                           for (final mark in landmarks)
@@ -62,68 +63,6 @@ class CountryBackdrop extends StatelessWidget {
       ],
     );
   }
-}
-
-class _LandmassPainter extends CustomPainter {
-  const _LandmassPainter(this.points, this.box);
-
-  final List<(double, double)> points;
-
-  /// Aspect-correct rectangle the country is drawn into.
-  final Rect box;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path();
-    for (var i = 0; i < points.length; i++) {
-      final (px, py) = points[i];
-      final point = Offset(
-        box.left + box.width * px,
-        box.top + box.height * py,
-      );
-      if (i == 0) {
-        path.moveTo(point.dx, point.dy);
-      } else {
-        path.lineTo(point.dx, point.dy);
-      }
-    }
-    path.close();
-
-    // Hard offset shadow: the same extrusion trick used everywhere else.
-    canvas.drawPath(
-      path.shift(const Offset(7, 9)),
-      Paint()..color = Palette.ink.withValues(alpha: 0.55),
-    );
-    canvas.drawPath(path, Paint()..color = Palette.green);
-
-    // Block texture clipped to the country.
-    canvas.save();
-    canvas.clipPath(path);
-    final grid = Paint()
-      ..color = Palette.greenShade.withValues(alpha: 0.35)
-      ..strokeWidth = 1.5;
-    const step = 24.0;
-    for (var x = 0.0; x < size.width; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-    }
-    for (var y = 0.0; y < size.height; y += step) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-    canvas.restore();
-
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = Palette.ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_LandmassPainter old) =>
-      old.points != points || old.box != box;
 }
 
 class _LandmarkIcon extends StatelessWidget {

@@ -39,11 +39,11 @@ enum HairColour {
 /// letting players tell their avatar apart matters more here than palette
 /// purity, and it's confined to the character.
 enum ClothColour {
-  red('red', 'Red', Color(0xFFD3352B)),
-  black('black', 'Black', Color(0xFF15161A)),
+  red('red', 'Red', Color(0xFFE2675B)),
+  black('black', 'Black', Color(0xFF34303F)),
   white('white', 'White', Color(0xFFFFFFFF)),
-  blue('blue', 'Blue', Color(0xFF2F6FD0)),
-  yellow('yellow', 'Yellow', Color(0xFFFFE44D));
+  blue('blue', 'Blue', Color(0xFF5E92DA)),
+  yellow('yellow', 'Yellow', Color(0xFFFFD65C));
 
   const ClothColour(this.id, this.label, this.colour);
 

@@ -141,7 +141,7 @@ class Session extends ChangeNotifier {
       (p) => p.copyWith(
         level: outcome.level,
         placementTaken: true,
-        settings: p.settings.copyWith(speechRate: outcome.level.defaultSpeechRate),
+        settings: p.settings.copyWith(speechPace: outcome.level.defaultSpeechPace),
       ),
     );
   }

@@ -70,7 +70,7 @@ class StreetLayout {
 
   /// Where the people at each stop stand: on the pavement, nearer the
   /// walkway than the buildings so they're never lost against a wall.
-  static const double personX = 4.8;
+  static const double personX = 4.3;
 
   /// Lamps and trees, along the building line where they frame the street
   /// without standing in the way of it.
@@ -104,6 +104,10 @@ class StreetLayout {
     }
     return 0;
   }
+
+  /// Where to stand to talk to [stop]: just short of them, so they're in
+  /// view beside you rather than behind your back.
+  static double standZ(StreetStop stop) => stop.z - 5.0;
 
   /// The person you're level with, if any. Nearest wins when two overlap.
   StreetStop? stopInReach(double z) {
@@ -297,23 +301,41 @@ class StreetFurniture {
 /// the size. That alone is what makes the flat voxel sprites read as
 /// standing in a 3D street.
 class StreetCamera {
-  StreetCamera({required this.viewport, required this.cameraZ});
+  StreetCamera({
+    required this.viewport,
+    required this.cameraZ,
+    this.ahead = playerAhead,
+    this.eye = eyeHeight,
+  });
+
+  /// A camera looking through the player's own eyes rather than over their
+  /// shoulder.
+  factory StreetCamera.firstPerson({required Size viewport, required double playerZ}) =>
+      StreetCamera(viewport: viewport, cameraZ: playerZ, ahead: 0, eye: 1.62);
 
   final Size viewport;
   final double cameraZ;
 
-  static const double eyeHeight = 2.3;
+  /// How far in front of the camera the player stands.
+  final double ahead;
+
+  /// Camera height in metres.
+  final double eye;
+
+  bool get isFirstPerson => ahead == 0;
+
+  static const double eyeHeight = 2.1;
 
   /// The player stands this far in front of the camera, so they're seen
   /// from just behind, like a third-person game.
-  static const double playerAhead = 5.0;
+  static const double playerAhead = 4.2;
 
   /// Anything nearer than this is behind or inside the camera and skipped.
   static const double nearClip = 0.8;
 
-  double get playerZ => cameraZ + playerAhead;
+  double get playerZ => cameraZ + ahead;
 
-  double get horizon => viewport.height * 0.40;
+  double get horizon => viewport.height * 0.36;
 
   double get focal => math.min(viewport.width * 0.78, viewport.height * 0.55);
 
@@ -327,6 +349,6 @@ class StreetCamera {
   Offset project(double x, double y, double z) {
     final depth = math.max(z - cameraZ, nearClip);
     final s = focal / depth;
-    return Offset(centreX + x * s, horizon + (eyeHeight - y) * s);
+    return Offset(centreX + x * s, horizon + (eye - y) * s);
   }
 }
