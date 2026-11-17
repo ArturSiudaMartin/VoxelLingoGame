@@ -51,9 +51,13 @@ class _VoxelButtonState extends State<VoxelButton> {
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
     final lip = enabled && !_down ? AppTheme.lip : 1.0;
-    final face = enabled ? widget.color : Color.lerp(widget.color, Palette.gray, 0.55)!;
+    final face = enabled
+        ? widget.color
+        : Color.lerp(widget.color, Palette.gray, 0.55)!;
     final textColor = enabled ? widget.textColor : Palette.inkSoft;
-    final radius = BorderRadius.circular(widget.compact ? 14 : AppTheme.buttonRadius);
+    final radius = BorderRadius.circular(
+      widget.compact ? 14 : AppTheme.buttonRadius,
+    );
 
     return Semantics(
       button: true,
@@ -82,7 +86,9 @@ class _VoxelButtonState extends State<VoxelButton> {
           decoration: BoxDecoration(
             color: enabled ? AppTheme.lipFor(widget.color) : Palette.grayShade,
             borderRadius: radius,
-            boxShadow: enabled && !_down ? AppTheme.softShadow(lift: 0.6) : null,
+            boxShadow: enabled && !_down
+                ? AppTheme.softShadow(lift: 0.6)
+                : null,
           ),
           child: Container(
             padding: EdgeInsets.symmetric(
@@ -95,11 +101,18 @@ class _VoxelButtonState extends State<VoxelButton> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (widget.icon != null) ...[
-                  VoxelIcon(iconKey: widget.icon!, size: widget.compact ? 18 : 22),
+                  VoxelIcon(
+                    iconKey: widget.icon!,
+                    size: widget.compact ? 18 : 22,
+                  ),
                   const SizedBox(width: 10),
                 ],
                 if (widget.materialIcon != null) ...[
-                  Icon(widget.materialIcon, size: widget.compact ? 18 : 22, color: textColor),
+                  Icon(
+                    widget.materialIcon,
+                    size: widget.compact ? 18 : 22,
+                    color: textColor,
+                  ),
                   const SizedBox(width: 8),
                 ],
                 Flexible(
@@ -181,6 +194,7 @@ class RoundIconButton extends StatelessWidget {
     this.size = 44,
     this.color = Palette.white,
     this.iconColor = Palette.ink,
+    this.showTooltip = true,
   });
 
   final IconData icon;
@@ -190,45 +204,47 @@ class RoundIconButton extends StatelessWidget {
   final Color color;
   final Color iconColor;
 
+  /// Off where the button already has a visible label beside it, so the
+  /// hover bubble doesn't repeat it (and linger on the web).
+  final bool showTooltip;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        enabled: enabled,
-        label: tooltip,
-        excludeSemantics: true,
-        child: Material(
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: enabled
-                ? () {
-                    HapticFeedback.selectionClick();
-                    onPressed!();
-                  }
-                : null,
-            child: Ink(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: enabled ? color : color.withValues(alpha: 0.6),
-                shape: BoxShape.circle,
-                boxShadow: AppTheme.softShadow(lift: 0.6),
-              ),
-              child: Icon(
-                icon,
-                size: size * 0.5,
-                color: enabled ? iconColor : Palette.grayShade,
-              ),
+    final button = Semantics(
+      button: true,
+      enabled: enabled,
+      label: tooltip,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: enabled
+              ? () {
+                  HapticFeedback.selectionClick();
+                  onPressed!();
+                }
+              : null,
+          child: Ink(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: enabled ? color : color.withValues(alpha: 0.6),
+              shape: BoxShape.circle,
+              boxShadow: AppTheme.softShadow(lift: 0.6),
+            ),
+            child: Icon(
+              icon,
+              size: size * 0.5,
+              color: enabled ? iconColor : Palette.grayShade,
             ),
           ),
         ),
       ),
     );
+    return showTooltip ? Tooltip(message: tooltip, child: button) : button;
   }
 }
 

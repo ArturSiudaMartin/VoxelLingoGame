@@ -4,6 +4,7 @@ import '../data/models/dialogue.dart';
 import '../data/models/user_profile.dart';
 import '../data/models/world.dart';
 import '../services/judging/answer_judge.dart';
+import '../services/judging/text_normalizer.dart';
 import '../services/speech/speech_provider.dart';
 
 enum EnginePhase {
@@ -357,7 +358,7 @@ class ConversationEngine extends ChangeNotifier {
         isUser: true,
         // Glow the learner's mistaken word so the avatar's corrected version
         // reads as a direct answer to it.
-        highlightWord: result.slip?.targetWord,
+        highlightWord: result.slip == null ? null : slipWordIn(said, result.slip!),
       ),
     );
     notifyListeners();
@@ -383,6 +384,32 @@ class ConversationEngine extends ChangeNotifier {
         _turnScores.add(result.score);
         await _handleOffScript(said, node);
     }
+  }
+
+  /// The word the learner actually got wrong, as they said it.
+  ///
+  /// A slip names the *correct* word ("me"), which the reply glows. The
+  /// learner's own line should glow what they said instead ("mi"), or the
+  /// highlight points at a word that isn't there. That's the trigger word
+  /// closest in spelling to the target without being it; when nothing
+  /// fits, the target itself.
+  @visibleForTesting
+  static String slipWordIn(String said, CommonSlip slip) {
+    final target = TextNormalizer.normalize(slip.targetWord);
+    final spoken = TextNormalizer.tokenize(said, dropFillers: false).toSet();
+    String? best;
+    var bestDistance = 1 << 30;
+    for (final trigger in slip.triggers) {
+      for (final token in TextNormalizer.tokenize(trigger, dropFillers: false)) {
+        if (token == target || !spoken.contains(token)) continue;
+        final d = TextNormalizer.editDistance(token, target);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = token;
+        }
+      }
+    }
+    return best ?? slip.targetWord;
   }
 
   /// Gentle tolerance rather than hard redirection: acknowledge what they

@@ -218,11 +218,8 @@ void main() {
           await tester.pump(const Duration(milliseconds: 200));
         }
         expect(find.byType(ConversationScreen), findsOneWidget);
-        final hint = find.byTooltip('Hint');
-        if (hint.evaluate().isNotEmpty) {
-          await tester.tap(hint);
-          await tester.pump(const Duration(milliseconds: 400));
-        }
+        await tester.tap(find.text('Hint'));
+        await tester.pump(const Duration(milliseconds: 400));
         await tester.tap(find.text('Conversation so far'));
         for (var i = 0; i < 4; i++) {
           await tester.pump(const Duration(milliseconds: 150));

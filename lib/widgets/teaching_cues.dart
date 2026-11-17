@@ -118,7 +118,7 @@ class _HighlightedCaptionState extends State<HighlightedCaption>
                 text: widget.text.substring(start, end),
                 style: baseStyle.copyWith(
                   color: Palette.ink,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   background: Paint()
                     ..color = Palette.highlight.withValues(alpha: glow)
                     ..strokeWidth = 8

@@ -295,7 +295,7 @@ class _QuestionPrompt extends StatelessWidget {
             const Text(
               'Listen',
               style: TextStyle(
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
                 letterSpacing: 1.5,
                 fontSize: 12,
               ),

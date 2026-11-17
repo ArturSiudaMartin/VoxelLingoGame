@@ -326,7 +326,7 @@ class AvatarNameTag extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: Palette.ink,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
           fontSize: 11 * scale,
           letterSpacing: 0.2,
         ),

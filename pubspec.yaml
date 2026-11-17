@@ -31,3 +31,18 @@ flutter:
     - assets/content/common/
     - assets/content/es/
     - assets/content/es/conversations/
+
+  # Nunito (SIL Open Font License, see assets/fonts/OFL.txt): rounded
+  # letterforms that match the soft UI. Latin subset, which covers every
+  # Spanish and German character the app uses.
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-400.ttf
+          weight: 400
+        - asset: assets/fonts/Nunito-600.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-700.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito-800.ttf
+          weight: 800

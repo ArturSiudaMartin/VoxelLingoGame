@@ -1209,6 +1209,7 @@ class _SideAction extends StatelessWidget {
             RoundIconButton(
               icon: icon,
               tooltip: label,
+              showTooltip: false,
               size: 50,
               color: active ? Palette.peach : Palette.white,
               onPressed: onTap,

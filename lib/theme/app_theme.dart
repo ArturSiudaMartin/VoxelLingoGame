@@ -21,8 +21,16 @@ class AppTheme {
   /// Height of the darker band under a button that squashes on press.
   static const double lip = 4;
 
+  /// Rounded letterforms to match the soft UI, bundled so it looks the same
+  /// on every platform and never has to be fetched.
+  static const String fontFamily = 'Nunito';
+
   static ThemeData build() {
-    final base = ThemeData.light(useMaterial3: true);
+    final base = ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      fontFamily: fontFamily,
+    );
     const ink = Palette.ink;
     return base.copyWith(
       scaffoldBackgroundColor: Palette.cream,
@@ -59,12 +67,10 @@ class AppTheme {
               fontWeight: FontWeight.w700,
               color: ink,
             ),
-            bodyMedium: const TextStyle(
-              fontSize: 15,
-              height: 1.4,
-              color: ink,
-            ),
-          ),
+            bodyMedium: const TextStyle(fontSize: 15, height: 1.4, color: ink),
+          )
+          // Last, so the styles restated above get it too.
+          .apply(fontFamily: fontFamily),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
@@ -81,9 +87,18 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Palette.grayLit,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        labelStyle: const TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w600),
-        floatingLabelStyle: const TextStyle(color: ink, fontWeight: FontWeight.w700),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        labelStyle: const TextStyle(
+          color: Palette.inkSoft,
+          fontWeight: FontWeight.w600,
+        ),
+        floatingLabelStyle: const TextStyle(
+          color: ink,
+          fontWeight: FontWeight.w700,
+        ),
         border: _inputBorder(Palette.line),
         enabledBorder: _inputBorder(Palette.line),
         focusedBorder: _inputBorder(Palette.lemonShade, width: 2),
@@ -92,16 +107,23 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: ink,
-        contentTextStyle: const TextStyle(color: Palette.white, fontWeight: FontWeight.w600),
+        contentTextStyle: const TextStyle(
+          color: Palette.white,
+          fontWeight: FontWeight.w600,
+        ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? Palette.white : Palette.white,
+          (states) => states.contains(WidgetState.selected)
+              ? Palette.white
+              : Palette.white,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? Palette.lemonShade : Palette.grayShade,
+          (states) => states.contains(WidgetState.selected)
+              ? Palette.lemonShade
+              : Palette.grayShade,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
@@ -116,7 +138,11 @@ class AppTheme {
         color: Palette.lemonShade,
         linearTrackColor: Palette.gray,
       ),
-      dividerTheme: const DividerThemeData(color: Palette.line, thickness: 1, space: 24),
+      dividerTheme: const DividerThemeData(
+        color: Palette.line,
+        thickness: 1,
+        space: 24,
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: Palette.inkSoft,
@@ -140,18 +166,18 @@ class AppTheme {
   /// The app's one shadow: warm, soft and see-through, so a card floats over
   /// whatever's behind it instead of being stamped onto it.
   static List<BoxShadow> softShadow({double lift = 1}) => [
-        BoxShadow(
-          color: Palette.shadow,
-          offset: Offset(0, 6 * lift),
-          blurRadius: 18 * lift,
-          spreadRadius: -2,
-        ),
-        BoxShadow(
-          color: Palette.shadow.withValues(alpha: 0.10),
-          offset: Offset(0, 1 * lift),
-          blurRadius: 3 * lift,
-        ),
-      ];
+    BoxShadow(
+      color: Palette.shadow,
+      offset: Offset(0, 6 * lift),
+      blurRadius: 18 * lift,
+      spreadRadius: -2,
+    ),
+    BoxShadow(
+      color: Palette.shadow.withValues(alpha: 0.10),
+      offset: Offset(0, 1 * lift),
+      blurRadius: 3 * lift,
+    ),
+  ];
 
   /// Kept under its old name so painted chips elsewhere still compile; it now
   /// returns the soft shadow rather than a hard black block.

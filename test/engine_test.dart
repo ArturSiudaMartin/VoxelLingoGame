@@ -154,6 +154,24 @@ void main() {
     expect(e.phase, isNot(EnginePhase.thinking));
   });
 
+  test('a slip glows the word the learner said, not the correct one', () async {
+    const slip = CommonSlip(
+      id: 's',
+      triggers: ['mi llamo', 'yo mi llamo'],
+      correctedNodeId: 'x',
+      targetWord: 'me',
+    );
+    expect(ConversationEngine.slipWordIn('Yo mi llamo Ana', slip), 'mi');
+    // Nothing recognisable: fall back to the target rather than nothing.
+    expect(ConversationEngine.slipWordIn('hola', slip), 'me');
+
+    final e = engine(_RecordingTts());
+    await e.start();
+    await e.submitUtterance('yo mi llamo Ana');
+    final mine = e.transcript.firstWhere((t) => t.isUser);
+    expect(mine.highlightWord, 'mi');
+  });
+
   test('plans the right number of turns for the progress bar', () {
     expect(engine(_RecordingTts()).plannedTurns, 3);
   });

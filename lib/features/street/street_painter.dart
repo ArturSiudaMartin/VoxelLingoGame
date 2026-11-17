@@ -8,6 +8,7 @@ import '../../art/voxel_icons.dart';
 import '../../art/voxel_palette.dart';
 import '../../art/voxel_props.dart';
 import '../../data/models/world.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
 import '../../widgets/sprite_pictures.dart';
 import 'street_layout.dart';
@@ -60,28 +61,43 @@ class StreetTheme {
   final Color skyTop;
 
   static StreetTheme of(String theme) => switch (theme) {
-        'seafront' => const StreetTheme(
-            facades: [Color(0xFFFFFBF2), Color(0xFFE9F3F8), Color(0xFFFFF0D9), Color(0xFFF4ECE0)],
-            awnings: [Color(0xFF9FD0EC), Color(0xFFFFD65C), Color(0xFFFFB59E)],
-            walkway: Color(0xFFF3E5C9),
-            pavement: Color(0xFFF7EEDD),
-            skyTop: Color(0xFF94CDEE),
-          ),
-        'market' => const StreetTheme(
-            facades: [Color(0xFFFFE9C7), Color(0xFFFDE0D4), Color(0xFFF2EBD9), Color(0xFFE4EED9)],
-            awnings: [Color(0xFFFFB59E), Color(0xFF9CCB8F), Color(0xFFFFD65C)],
-            walkway: Color(0xFFEADBC4),
-            pavement: Color(0xFFF1E6D3),
-            skyTop: Color(0xFFA9D7F1),
-          ),
-        _ => const StreetTheme(
-            facades: [Color(0xFFFFF3DD), Color(0xFFF6E3D4), Color(0xFFEDE8F4), Color(0xFFFFEBC2)],
-            awnings: [Color(0xFFFFD65C), Color(0xFFFFB59E), Color(0xFF9CCB8F)],
-            walkway: Color(0xFFEFE2CC),
-            pavement: Color(0xFFF6EEDF),
-            skyTop: Palette.sky,
-          ),
-      };
+    'seafront' => const StreetTheme(
+      facades: [
+        Color(0xFFFFFBF2),
+        Color(0xFFE9F3F8),
+        Color(0xFFFFF0D9),
+        Color(0xFFF4ECE0),
+      ],
+      awnings: [Color(0xFF9FD0EC), Color(0xFFFFD65C), Color(0xFFFFB59E)],
+      walkway: Color(0xFFF3E5C9),
+      pavement: Color(0xFFF7EEDD),
+      skyTop: Color(0xFF94CDEE),
+    ),
+    'market' => const StreetTheme(
+      facades: [
+        Color(0xFFFFE9C7),
+        Color(0xFFFDE0D4),
+        Color(0xFFF2EBD9),
+        Color(0xFFE4EED9),
+      ],
+      awnings: [Color(0xFFFFB59E), Color(0xFF9CCB8F), Color(0xFFFFD65C)],
+      walkway: Color(0xFFEADBC4),
+      pavement: Color(0xFFF1E6D3),
+      skyTop: Color(0xFFA9D7F1),
+    ),
+    _ => const StreetTheme(
+      facades: [
+        Color(0xFFFFF3DD),
+        Color(0xFFF6E3D4),
+        Color(0xFFEDE8F4),
+        Color(0xFFFFEBC2),
+      ],
+      awnings: [Color(0xFFFFD65C), Color(0xFFFFB59E), Color(0xFF9CCB8F)],
+      walkway: Color(0xFFEFE2CC),
+      pavement: Color(0xFFF6EEDF),
+      skyTop: Palette.sky,
+    ),
+  };
 
   /// Haze at the horizon, which far buildings fade into.
   Color get haze => const Color(0xFFF4F1EC);
@@ -89,12 +105,22 @@ class StreetTheme {
 
 /// Where a stop's person is on screen, for tapping and for placing UI over
 /// them. Null when they're behind the camera.
-Rect? personRect(StreetStop stop, StopLook look, StreetCamera camera, {double hop = 0}) {
+Rect? personRect(
+  StreetStop stop,
+  StopLook look,
+  StreetCamera camera, {
+  double hop = 0,
+}) {
   if (!camera.visible(stop.z)) return null;
   final feet = camera.project(stop.sign * StreetLayout.personX, 0, stop.z);
   final height = StreetLayout.personHeight * camera.scaleAt(stop.z);
   final width = height * look.aspect;
-  return Rect.fromLTWH(feet.dx - width / 2, feet.dy - height - hop * height, width, height);
+  return Rect.fromLTWH(
+    feet.dx - width / 2,
+    feet.dy - height - hop * height,
+    width,
+    height,
+  );
 }
 
 /// Draws the street: sky, buildings, landmarks and the people along it.
@@ -162,11 +188,15 @@ class StreetPainter extends CustomPainter {
     // --- Pavement, back to front --------------------------------------------
     final front = <(double, void Function())>[];
     for (final item in layout.furniture) {
-      if (!camera.visible(item.z) || item.z - camera.cameraZ > drawDistance) continue;
+      if (!camera.visible(item.z) || item.z - camera.cameraZ > drawDistance) {
+        continue;
+      }
       front.add((item.z, () => _furniture(canvas, item)));
     }
     for (final stop in layout.stops) {
-      if (!camera.visible(stop.z) || stop.z - camera.cameraZ > drawDistance) continue;
+      if (!camera.visible(stop.z) || stop.z - camera.cameraZ > drawDistance) {
+        continue;
+      }
       final look = looks[stop.station.id];
       if (look == null) continue;
       if (stop.propArt != null) {
@@ -209,18 +239,29 @@ class StreetPainter extends CustomPainter {
     // Soft clouds that drift a little as you walk, for parallax.
     final cloud = Paint()..color = Palette.white.withValues(alpha: 0.8);
     final drift = (camera.cameraZ * 0.6) % (size.width * 1.6);
-    for (final (fx, fy, fw) in const [(0.15, 0.25, 0.3), (0.7, 0.12, 0.22), (1.15, 0.42, 0.18)]) {
+    for (final (fx, fy, fw) in const [
+      (0.15, 0.25, 0.3),
+      (0.7, 0.12, 0.22),
+      (1.15, 0.42, 0.18),
+    ]) {
       final w = size.width * fw;
       var x = size.width * fx - drift;
       if (x < -w) x += size.width * 1.6;
       final c = Offset(x, horizon * fy);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: w, height: w * 0.26), Radius.circular(w)),
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: c, width: w, height: w * 0.26),
+          Radius.circular(w),
+        ),
         cloud,
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: c + Offset(-w * 0.1, -w * 0.11), width: w * 0.5, height: w * 0.26),
+          Rect.fromCenter(
+            center: c + Offset(-w * 0.1, -w * 0.11),
+            width: w * 0.5,
+            height: w * 0.26,
+          ),
           Radius.circular(w),
         ),
         cloud,
@@ -229,7 +270,9 @@ class StreetPainter extends CustomPainter {
 
     // A distant skyline along the horizon, so the far end of the street is
     // a city rather than a line. Seeded per city, so it never shimmers.
-    final random = math.Random(layout.city.id.length * 7919 + layout.city.id.codeUnitAt(0));
+    final random = math.Random(
+      layout.city.id.length * 7919 + layout.city.id.codeUnitAt(0),
+    );
     final paint = Paint()..color = const Color(0xFFDCD6EC);
     var x = 0.0;
     while (x < size.width) {
@@ -290,7 +333,11 @@ class StreetPainter extends CustomPainter {
     var z = (near / step).ceil() * step;
     for (; z < camera.cameraZ + 140; z += step) {
       joint.strokeWidth = (camera.scaleAt(z) * 0.04).clamp(0.5, 1.6);
-      canvas.drawLine(camera.project(-half, 0, z), camera.project(half, 0, z), joint);
+      canvas.drawLine(
+        camera.project(-half, 0, z),
+        camera.project(half, 0, z),
+        joint,
+      );
     }
 
     // Soft kerbs.
@@ -298,14 +345,21 @@ class StreetPainter extends CustomPainter {
       ..color = const Color(0xFFD6C3A5)
       ..strokeWidth = 2;
     for (final x in [-half, half]) {
-      canvas.drawLine(camera.project(x, 0, near), camera.project(x, 0, far), kerb);
+      canvas.drawLine(
+        camera.project(x, 0, near),
+        camera.project(x, 0, far),
+        kerb,
+      );
     }
   }
 
   // --- Building line ----------------------------------------------------------
 
   void _building(Canvas canvas, StreetBuilding building) {
-    final near = math.max(building.near, camera.cameraZ + StreetCamera.nearClip);
+    final near = math.max(
+      building.near,
+      camera.cameraZ + StreetCamera.nearClip,
+    );
     final far = building.far;
     final x = building.x;
     final h = building.height;
@@ -313,7 +367,10 @@ class StreetPainter extends CustomPainter {
     final depth = near - camera.cameraZ;
     final base = theme.facades[building.tone % theme.facades.length];
     final colour = _fogged(base, depth);
-    final edge = _fogged(Color.lerp(base, const Color(0xFF8C7E92), 0.35)!, depth);
+    final edge = _fogged(
+      Color.lerp(base, const Color(0xFF8C7E92), 0.35)!,
+      depth,
+    );
     final outline = Paint()
       ..color = edge
       ..style = PaintingStyle.stroke
@@ -329,7 +386,11 @@ class StreetPainter extends CustomPainter {
         camera.project(x + sign * 12, h, near),
         camera.project(x, h, near),
       ];
-      _quad(canvas, corner, Paint()..color = Color.lerp(colour, const Color(0xFF6D6380), 0.12)!);
+      _quad(
+        canvas,
+        corner,
+        Paint()..color = Color.lerp(colour, const Color(0xFF6D6380), 0.12)!,
+      );
       _quad(canvas, corner, outline);
     }
 
@@ -369,7 +430,10 @@ class StreetPainter extends CustomPainter {
 
     // Shop awning along the ground floor, a different colour per shop.
     final awning = Paint()
-      ..color = _fogged(theme.awnings[building.tone % theme.awnings.length], depth);
+      ..color = _fogged(
+        theme.awnings[building.tone % theme.awnings.length],
+        depth,
+      );
     _quad(canvas, [
       camera.project(x, 2.4, near),
       camera.project(x, 2.4, far),
@@ -400,7 +464,11 @@ class StreetPainter extends CustomPainter {
     final depth = stop.landmarkZ - camera.cameraZ;
     if (depth < StreetCamera.nearClip || depth > 110) return;
     final scale = camera.scaleAt(stop.landmarkZ);
-    final top = camera.project(stop.landmarkX, stop.landmarkSize.height, stop.landmarkZ);
+    final top = camera.project(
+      stop.landmarkX,
+      stop.landmarkSize.height,
+      stop.landmarkZ,
+    );
     final fontSize = (scale * 0.9).clamp(10.0, 16.0);
     _tag(
       canvas,
@@ -425,10 +493,22 @@ class StreetPainter extends CustomPainter {
   void _prop(Canvas canvas, StreetStop stop) {
     final art = stop.propArt!;
     final x = stop.sign * (StreetLayout.personX + 1.9);
-    _billboard(canvas, art.rows, x, stop.z + 0.6, StreetLayout.propHeight * 0.8);
+    _billboard(
+      canvas,
+      art.rows,
+      x,
+      stop.z + 0.6,
+      StreetLayout.propHeight * 0.8,
+    );
   }
 
-  void _billboard(Canvas canvas, List<String> rows, double x, double z, double height) {
+  void _billboard(
+    Canvas canvas,
+    List<String> rows,
+    double x,
+    double z,
+    double height,
+  ) {
     final scale = camera.scaleAt(z);
     final base = camera.project(x, 0, z);
     final h = height * scale;
@@ -437,7 +517,12 @@ class StreetPainter extends CustomPainter {
       Rect.fromCenter(center: base, width: w * 0.8, height: w * 0.16),
       Paint()..color = Palette.shadow,
     );
-    SpritePictures.draw(canvas, rows, Rect.fromLTWH(base.dx - w / 2, base.dy - h, w, h), legend: softSceneryLegend);
+    SpritePictures.draw(
+      canvas,
+      rows,
+      Rect.fromLTWH(base.dx - w / 2, base.dy - h, w, h),
+      legend: softSceneryLegend,
+    );
   }
 
   void _person(Canvas canvas, StreetStop stop, StopLook look) {
@@ -449,13 +534,16 @@ class StreetPainter extends CustomPainter {
     // Warm glow on the ground under whoever you should talk to next.
     if (look.next) {
       canvas.drawOval(
-        Rect.fromCenter(center: feet, width: rect.width * 1.9, height: rect.width * 0.55),
+        Rect.fromCenter(
+          center: feet,
+          width: rect.width * 1.9,
+          height: rect.width * 0.55,
+        ),
         Paint()
-          ..shader = ui.Gradient.radial(
-            feet,
-            rect.width,
-            [Palette.peach.withValues(alpha: 0.75), Palette.peach.withValues(alpha: 0)],
-          ),
+          ..shader = ui.Gradient.radial(feet, rect.width, [
+            Palette.peach.withValues(alpha: 0.75),
+            Palette.peach.withValues(alpha: 0),
+          ]),
       );
     }
 
@@ -472,7 +560,11 @@ class StreetPainter extends CustomPainter {
     if (look.locked) {
       canvas.saveLayer(
         rect.inflate(2),
-        Paint()..colorFilter = const ColorFilter.mode(Color(0x8CE9E4F2), BlendMode.srcATop),
+        Paint()
+          ..colorFilter = const ColorFilter.mode(
+            Color(0x8CE9E4F2),
+            BlendMode.srcATop,
+          ),
       );
     }
 
@@ -495,7 +587,12 @@ class StreetPainter extends CustomPainter {
       );
       if (mirrored) canvas.restore();
     } else {
-      SpritePictures.draw(canvas, voxelCharacter(look.spriteKey).rows, rect, flipX: mirrored);
+      SpritePictures.draw(
+        canvas,
+        voxelCharacter(look.spriteKey).rows,
+        rect,
+        flipX: mirrored,
+      );
     }
     if (look.locked) canvas.restore();
   }
@@ -522,7 +619,11 @@ class StreetPainter extends CustomPainter {
     if (look.done) {
       final star = voxelIcon('star');
       if (star != null) {
-        SpritePictures.draw(canvas, star, Rect.fromCenter(center: at, width: badge, height: badge));
+        SpritePictures.draw(
+          canvas,
+          star,
+          Rect.fromCenter(center: at, width: badge, height: badge),
+        );
       }
     } else if (look.locked) {
       final painter = _textPainter(
@@ -573,7 +674,12 @@ class StreetPainter extends CustomPainter {
     final size = (fontSize * 2).roundToDouble() / 2;
     final painter = _textPainter(
       label,
-      TextStyle(color: text, fontSize: size, fontWeight: FontWeight.w800),
+      TextStyle(
+        color: text,
+        fontSize: size,
+        fontWeight: FontWeight.w800,
+        fontFamily: AppTheme.fontFamily,
+      ),
     );
     final padH = size * 0.6;
     final padV = size * 0.25;
@@ -584,10 +690,21 @@ class StreetPainter extends CustomPainter {
       painter.height + padV * 2,
     );
     if (opacity <= 0) return rect;
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2));
+    final rrect = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(rect.height / 2),
+    );
     final layer = opacity < 1;
-    if (layer) canvas.saveLayer(rect.inflate(4), Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
-    canvas.drawRRect(rrect.shift(const Offset(0, 1.5)), Paint()..color = Palette.shadow);
+    if (layer) {
+      canvas.saveLayer(
+        rect.inflate(4),
+        Paint()..color = Color.fromRGBO(0, 0, 0, opacity),
+      );
+    }
+    canvas.drawRRect(
+      rrect.shift(const Offset(0, 1.5)),
+      Paint()..color = Palette.shadow,
+    );
     canvas.drawRRect(rrect, Paint()..color = fill);
     painter.paint(canvas, Offset(rect.left + padH, rect.top + padV));
     if (layer) canvas.restore();

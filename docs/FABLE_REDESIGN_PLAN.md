@@ -61,6 +61,7 @@ couldn't be tapped.
 ## 2. What changed
 
 ### Design system: "soft voxel"
+* **Nunito**, bundled (SIL OFL, see `assets/fonts/OFL.txt`): rounded letters to match the soft UI, the same on every platform.
 Characters and places stay blocky; the UI around them is soft.
 * **Palette:** butter `#FFD65C`, cream `#FFF8EC`, warm charcoal `#2F2B3A`
   (12.9:1 on cream), soft ink `#6A6475` (5.3:1), sage land, powder sea,
@@ -169,7 +170,7 @@ web build.
 
 ## 4. Testing
 
-The suite grew from 26 to **125 tests**:
+The suite grew from 26 to **126 tests**:
 * `voice_casting_test`: voice reading, casting, pitch bounds, line
   preparation.
 * `street_walker_test`: momentum, both directions, arrival, magnet, bounds,
