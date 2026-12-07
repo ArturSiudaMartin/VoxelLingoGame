@@ -20,7 +20,7 @@ import '../services/judging/text_normalizer.dart';
 ///   assets/content/<code>/manifest.json    list of conversation files
 ///   assets/content/<code>/conversations/*.json
 ///
-/// Adding German is copying the `es` folder, translating the strings, and
+/// Adding a language (Swedish was added this way) is copying the `es` folder, translating the strings, and
 /// adding `de` to [LearningLanguage] — no code changes here. The manifest
 /// exists because an app can't list an asset directory at runtime.
 class ContentRepository {
@@ -40,7 +40,14 @@ class ContentRepository {
   Map<String, CosmeticItem> _cosmetics = const {};
   bool _commonLoaded = false;
 
+  /// Every badge in every language. Most screens want [badgesFor].
   List<BadgeDef> get badges => _badges;
+
+  /// The badges of one language's course, in authored order.
+  List<BadgeDef> badgesFor(LearningLanguage language) => [
+    for (final b in _badges)
+      if (b.belongsTo(language.code)) b,
+  ];
 
   Map<String, CosmeticItem> get cosmetics => _cosmetics;
 
@@ -60,8 +67,12 @@ class ContentRepository {
     final code = language.code;
     if (_worlds.containsKey(code)) return;
 
-    _worlds[code] = WorldDef.fromJson(await _readJson('content/$code/world.json'));
-    _exams[code] = ExamBank.fromJson(await _readJson('content/$code/exam.json'));
+    _worlds[code] = WorldDef.fromJson(
+      await _readJson('content/$code/world.json'),
+    );
+    _exams[code] = ExamBank.fromJson(
+      await _readJson('content/$code/exam.json'),
+    );
 
     final manifest = await _readJson('content/$code/manifest.json');
     final files = ((manifest['conversations'] as List?) ?? []).cast<String>();
@@ -74,8 +85,10 @@ class ContentRepository {
     _conversations[code] = loaded;
 
     final glossary = await _readJson('content/$code/glossary.json');
-    _glossaries[code] = ((glossary['words'] as Map?)?.cast<String, dynamic>() ?? {})
-        .map((word, english) => MapEntry(word, english as String));
+    _glossaries[code] =
+        ((glossary['words'] as Map?)?.cast<String, dynamic>() ?? {}).map(
+          (word, english) => MapEntry(word, english as String),
+        );
   }
 
   /// English for a single word, or null if it isn't in the glossary.
@@ -94,8 +107,10 @@ class ContentRepository {
   WorldDef world(LearningLanguage language) {
     final world = _worlds[language.code];
     if (world == null) {
-      throw StateError('World for ${language.code} not loaded. '
-          'Call loadLanguage() first.');
+      throw StateError(
+        'World for ${language.code} not loaded. '
+        'Call loadLanguage() first.',
+      );
     }
     return world;
   }
@@ -115,8 +130,11 @@ class ContentRepository {
   /// how far the authored course goes.
   ProficiencyLevel courseCeiling(LearningLanguage language) {
     var ceiling = ProficiencyLevel.a1;
-    for (final conversation in _conversations[language.code]?.values ?? const <Conversation>[]) {
-      if (conversation.level.index > ceiling.index) ceiling = conversation.level;
+    for (final conversation
+        in _conversations[language.code]?.values ?? const <Conversation>[]) {
+      if (conversation.level.index > ceiling.index) {
+        ceiling = conversation.level;
+      }
     }
     return ceiling;
   }
@@ -129,8 +147,9 @@ class ContentRepository {
         .toList();
 
     final cosmeticJson = await _readJson('content/common/cosmetics.json');
-    final items = ((cosmeticJson['items'] as List?) ?? [])
-        .map((e) => CosmeticItem.fromJson((e as Map).cast<String, dynamic>()));
+    final items = ((cosmeticJson['items'] as List?) ?? []).map(
+      (e) => CosmeticItem.fromJson((e as Map).cast<String, dynamic>()),
+    );
     _cosmetics = {for (final item in items) item.id: item};
     _commonLoaded = true;
   }

@@ -1,0 +1,202 @@
+{
+  "id": "gbg_domkyrkan",
+  "title": "Opening times at the cathedral",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "greta",
+        "simple": "Hej! Kan jag hjälpa dig?",
+        "standard": "Hej! Kan jag hjälpa dig med något?",
+        "english": "Hi! Can I help you with anything?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Greta"
+          },
+          {
+            "type": "highlight",
+            "word": "hjälpa"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_open",
+          "teaches": "när öppnar ...?",
+          "accept": [
+            "när är det öppet",
+            "är kyrkan öppen",
+            "när öppnar ni"
+          ],
+          "requireAny": [
+            [
+              "öppet",
+              "öppen",
+              "öppnar",
+              "när"
+            ]
+          ],
+          "next": "hours"
+        },
+        {
+          "id": "r_concert",
+          "accept": [
+            "finns det en konsert",
+            "konsert",
+            "musik"
+          ],
+          "requireAny": [
+            [
+              "konsert",
+              "musik"
+            ]
+          ],
+          "next": "concert"
+        }
+      ]
+    },
+    {
+      "id": "hours",
+      "line": {
+        "speaker": "greta",
+        "simple": "Klockan tio till fyra.",
+        "standard": "Kyrkan är öppen från tio till fyra varje dag.",
+        "english": "The church is open from ten to four every day.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "tio"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "concert",
+      "line": {
+        "speaker": "greta",
+        "simple": "På söndag, klockan sju!",
+        "standard": "Ja, det är orgelkonsert på söndag, klockan sju.",
+        "english": "Yes, there's an organ concert on Sunday, at seven.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "söndag"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "ask_more",
+      "line": {
+        "speaker": "greta",
+        "simple": "Något mer?",
+        "standard": "Var det något mer du ville veta?",
+        "english": "Was there anything else you wanted to know?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "mer"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_price",
+          "accept": [
+            "kostar det något",
+            "vad kostar det",
+            "är det gratis"
+          ],
+          "requireAny": [
+            [
+              "kostar",
+              "gratis"
+            ]
+          ],
+          "next": "free"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "nej det var allt",
+            "tack"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "tack",
+              "allt"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "free",
+      "line": {
+        "speaker": "greta",
+        "simple": "Nej, det är gratis.",
+        "standard": "Nej, det är gratis att gå in.",
+        "english": "No, it's free to go in.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "gratis"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "greta",
+        "simple": "Välkommen in!",
+        "standard": "Varsågod, och välkommen in!",
+        "english": "You're welcome, and come on in!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "greta",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, vi pratar tyst här inne. En gång till?",
+        "english": "Sorry, we speak quietly in here. Once more?"
+      }
+    },
+    {
+      "id": "fb_photo",
+      "keywords": [
+        "foto",
+        "bild",
+        "kamera"
+      ],
+      "line": {
+        "speaker": "greta",
+        "simple": "Foton går bra.",
+        "standard": "Foton går bra, men utan blixt.",
+        "english": "Photos are fine, but without flash."
+      }
+    }
+  ]
+}

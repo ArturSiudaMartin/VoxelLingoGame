@@ -11,44 +11,53 @@ import 'backgrounds/flag_palette.dart';
 class VoxelFlag extends StatelessWidget {
   const VoxelFlag({super.key, required this.countryId, this.height = 34});
 
-  /// 'spain' or 'germany' — matches [FlagColours].
+  /// 'spain', 'sweden' or 'germany': matches [FlagColours].
   final String countryId;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final bands = FlagColours.bandsFor(countryId);
-    // Spain's middle band is double height, like the real flag; Germany's are
-    // even thirds.
-    final weights = countryId == 'spain'
-        ? const [0.25, 0.5, 0.25]
-        : List<double>.filled(bands.length, 1 / bands.length);
-
     return Container(
       width: height * 1.5,
       height: height,
       decoration: BoxDecoration(
-        border: Border.all(color: Palette.ink.withValues(alpha: 0.12), width: 1),
+        border: Border.all(
+          color: Palette.ink.withValues(alpha: 0.12),
+          width: 1,
+        ),
         borderRadius: BorderRadius.circular(height * 0.18),
         boxShadow: AppTheme.softShadow(lift: 0.4),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(height * 0.16),
-        child: Column(
-          children: [
-            for (var i = 0; i < bands.length; i++)
-              Expanded(
-                flex: (weights[i] * 100).round(),
-                child: ColoredBox(
-                  color: bands[i],
-                  child: const SizedBox(width: double.infinity),
-                ),
-              ),
-          ],
-        ),
+        child: CustomPaint(painter: _FlagPainter(countryId)),
       ),
     );
   }
+}
+
+class _FlagPainter extends CustomPainter {
+  const _FlagPainter(this.countryId);
+
+  final String countryId;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final p in FlagColours.patchesFor(countryId)) {
+      canvas.drawRect(
+        Rect.fromLTRB(
+          p.left * size.width,
+          p.top * size.height,
+          p.right * size.width,
+          p.bottom * size.height,
+        ),
+        Paint()..color = p.color,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FlagPainter old) => old.countryId != countryId;
 }
 
 /// The flag with the language and country beside it, as one tappable block.
@@ -58,11 +67,15 @@ class LanguageFlagRow extends StatelessWidget {
     required this.countryId,
     required this.languageName,
     required this.countryName,
+    this.enabled = true,
   });
 
   final String countryId;
   final String languageName;
   final String countryName;
+
+  /// False for a language that isn't ready yet: no arrow, nothing to tap.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +105,12 @@ class LanguageFlagRow extends StatelessWidget {
             ],
           ),
         ),
-        const Icon(Icons.arrow_forward_rounded, size: 24, color: Palette.inkSoft),
+        if (enabled)
+          const Icon(
+            Icons.arrow_forward_rounded,
+            size: 24,
+            color: Palette.inkSoft,
+          ),
       ],
     );
   }

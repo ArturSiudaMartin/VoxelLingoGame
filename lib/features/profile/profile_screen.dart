@@ -28,7 +28,10 @@ class ProfileScreen extends StatelessWidget {
     final content = session.services.content;
     final progress = session.progress;
 
-    final owned = progress.cosmetics.map(content.cosmetic).whereType<CosmeticItem>().toList();
+    final owned = progress.cosmetics
+        .map(content.cosmetic)
+        .whereType<CosmeticItem>()
+        .toList();
     final met = progress.stations.length;
 
     return Scaffold(
@@ -67,11 +70,17 @@ class ProfileScreen extends StatelessWidget {
                             profile.displayName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                           Text(
                             '${profile.language.englishName} · ${profile.level.label}',
-                            style: const TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              color: Palette.inkSoft,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           Wrap(
@@ -80,10 +89,17 @@ class ProfileScreen extends StatelessWidget {
                             children: [
                               SoftPill(
                                 label: '${progress.streakDays(DateTime.now())}',
-                                materialIcon: Icons.local_fire_department_rounded,
+                                materialIcon:
+                                    Icons.local_fire_department_rounded,
                               ),
-                              SoftPill(label: '${progress.totalStars}', icon: 'star'),
-                              SoftPill(label: '$met met', materialIcon: Icons.people_alt_rounded),
+                              SoftPill(
+                                label: '${progress.totalStars}',
+                                icon: 'star',
+                              ),
+                              SoftPill(
+                                label: '$met met',
+                                materialIcon: Icons.people_alt_rounded,
+                              ),
                             ],
                           ),
                         ],
@@ -94,7 +110,7 @@ class ProfileScreen extends StatelessWidget {
               ),
 
               const _Heading('Badges'),
-              if (content.badges.isEmpty)
+              if (content.badgesFor(session.language).isEmpty)
                 const Text('No badges yet.')
               else
                 LayoutBuilder(
@@ -105,10 +121,13 @@ class ProfileScreen extends StatelessWidget {
                       spacing: 12,
                       runSpacing: 12,
                       children: [
-                        for (final badge in content.badges)
+                        for (final badge in content.badgesFor(session.language))
                           SizedBox(
                             width: width,
-                            child: _BadgeTile(badge: badge, earned: progress.hasBadge(badge.id)),
+                            child: _BadgeTile(
+                              badge: badge,
+                              earned: progress.hasBadge(badge.id),
+                            ),
                           ),
                       ],
                     );
@@ -134,7 +153,8 @@ class ProfileScreen extends StatelessWidget {
                         config: profile.avatar,
                         equipped: progress.equipped[item.slot.id] == item.id,
                         onTap: () {
-                          final isOn = progress.equipped[item.slot.id] == item.id;
+                          final isOn =
+                              progress.equipped[item.slot.id] == item.id;
                           session.equip(item.slot.id, isOn ? null : item.id);
                         },
                       ),
@@ -184,7 +204,8 @@ class _BadgeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '${badge.name}, ${earned ? 'earned' : 'not earned yet'}. ${badge.description}',
+      label:
+          '${badge.name}, ${earned ? 'earned' : 'not earned yet'}. ${badge.description}',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(14),
@@ -222,7 +243,11 @@ class _BadgeTile extends StatelessWidget {
               badge.description,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: Palette.inkSoft, height: 1.3),
+              style: const TextStyle(
+                fontSize: 12,
+                color: Palette.inkSoft,
+                height: 1.3,
+              ),
             ),
           ],
         ),
@@ -262,7 +287,10 @@ class _CosmeticChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: equipped ? Palette.lemonLit : Palette.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: equipped ? Palette.lemonShade : Palette.line, width: 1.5),
+            border: Border.all(
+              color: equipped ? Palette.lemonShade : Palette.line,
+              width: 1.5,
+            ),
             boxShadow: AppTheme.softShadow(lift: 0.5),
           ),
           child: Column(
@@ -272,7 +300,10 @@ class _CosmeticChip extends StatelessWidget {
               Text(
                 item.name,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
               ),
               Text(
                 equipped ? 'Wearing' : 'Tap to wear',

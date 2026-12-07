@@ -77,9 +77,16 @@ void main() {
     'desktop': Size(1440, 900),
   };
 
-  Future<Services> services({bool onboarded = true, bool avatarChosen = true}) async {
+  Future<Services> services({
+    bool onboarded = true,
+    bool avatarChosen = true,
+    LearningLanguage language = LearningLanguage.spanish,
+  }) async {
     final store = MemoryStore();
-    final auth = LocalAuthService(store, hasher: const PasswordHasher(iterations: 1000));
+    final auth = LocalAuthService(
+      store,
+      hasher: const PasswordHasher(iterations: 1000),
+    );
     final s = Services.withParts(
       auth: auth,
       content: ContentRepository(),
@@ -93,11 +100,14 @@ void main() {
       password: 'testpassword',
       displayName: 'Tester',
     );
-    await auth.saveProfile(profile.copyWith(
-      avatarChosen: avatarChosen,
-      placementTaken: onboarded,
-      introCompleted: onboarded,
-    ));
+    await auth.saveProfile(
+      profile.copyWith(
+        language: language,
+        avatarChosen: avatarChosen,
+        placementTaken: onboarded,
+        introCompleted: onboarded,
+      ),
+    );
     return s;
   }
 
@@ -133,16 +143,18 @@ void main() {
       testWidgets('sign-in screen fits', (tester) async {
         await setSize(tester, entry.value);
         final store = MemoryStore();
-        await tester.pumpWidget(VoxelLingoApp(
-          services: Services.withParts(
-            auth: LocalAuthService(store),
-            content: ContentRepository(),
-            progress: KeyValueProgressRepository(store),
-            tts: _SilentTts(),
-            stt: _NoMic(),
-            judge: const FuzzyAnswerJudge(),
+        await tester.pumpWidget(
+          VoxelLingoApp(
+            services: Services.withParts(
+              auth: LocalAuthService(store),
+              content: ContentRepository(),
+              progress: KeyValueProgressRepository(store),
+              tts: _SilentTts(),
+              stt: _NoMic(),
+              judge: const FuzzyAnswerJudge(),
+            ),
           ),
-        ));
+        );
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.text('Voxel Lingo'), findsOneWidget);
         // Switch to sign-up: the extra field must still fit.
@@ -152,68 +164,89 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('map, city card and street fit', (tester) async {
-        await setSize(tester, entry.value);
-        final s = await tester.runAsync(services);
-        await tester.pumpWidget(VoxelLingoApp(services: s!));
-        // Content loads from the asset bundle for real; give it time.
-        for (var i = 0; i < 50 && find.textContaining('Walk into').evaluate().isEmpty; i++) {
-          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        expect(find.text('Madrid'), findsWidgets);
-        expect(find.textContaining('Walk into'), findsOneWidget);
-
-        // Pick a locked city: the card explains instead of failing.
-        await tester.tap(find.text('Barcelona').first);
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(find.textContaining('Earn the'), findsOneWidget);
-
-        // Into Madrid's street.
-        await tester.tap(find.text('Madrid').first);
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.textContaining('Walk into'));
-        for (var i = 0; i < 10; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        expect(find.byType(StreetScreen), findsOneWidget);
-
-        // Walk to the next person by itself.
-        final go = find.textContaining('Go to');
-        if (go.evaluate().isNotEmpty) {
-          await tester.tap(go);
-          for (var i = 0; i < 40; i++) {
+      for (final course in const [
+        (LearningLanguage.spanish, 'Madrid', 'Barcelona'),
+        (LearningLanguage.swedish, 'Stockholm', 'Malmö'),
+      ]) {
+        final (language, hub, locked) = course;
+        testWidgets('${language.englishName}: map, city card and street fit', (
+          tester,
+        ) async {
+          await setSize(tester, entry.value);
+          final s = await tester.runAsync(() => services(language: language));
+          await tester.pumpWidget(VoxelLingoApp(services: s!));
+          // Content loads from the asset bundle for real; give it time.
+          for (
+            var i = 0;
+            i < 50 && find.textContaining('Walk into').evaluate().isEmpty;
+            i++
+          ) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 100)),
+            );
             await tester.pump(const Duration(milliseconds: 100));
           }
-        }
-        // Hold to walk, then step back.
-        final forward = find.bySemanticsLabel('Hold to walk forward');
-        final gesture = await tester.startGesture(tester.getCenter(forward));
-        for (var i = 0; i < 10; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        await gesture.up();
-        for (var i = 0; i < 10; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        // Switch to first person and back.
-        await tester.tap(find.byTooltip('First-person view'));
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.byTooltip('Third-person view'));
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(tester.takeException(), isNull);
-      });
+          expect(find.text(hub), findsWidgets);
+          expect(find.textContaining('Walk into'), findsOneWidget);
+
+          // Pick a locked city: the card explains instead of failing.
+          await tester.tap(find.text(locked).first);
+          await tester.pump(const Duration(milliseconds: 400));
+          expect(find.textContaining('Earn the'), findsOneWidget);
+
+          // Into the hub's street.
+          await tester.tap(find.text(hub).first);
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.tap(find.textContaining('Walk into'));
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(find.byType(StreetScreen), findsOneWidget);
+
+          // Walk to the next person by itself.
+          final go = find.textContaining('Go to');
+          if (go.evaluate().isNotEmpty) {
+            await tester.tap(go);
+            for (var i = 0; i < 40; i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+          }
+          // Hold to walk, then step back.
+          final forward = find.bySemanticsLabel('Hold to walk forward');
+          final gesture = await tester.startGesture(tester.getCenter(forward));
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await gesture.up();
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          // Switch to first person and back.
+          await tester.tap(find.byTooltip('First-person view'));
+          await tester.pump(const Duration(milliseconds: 300));
+          await tester.tap(find.byTooltip('Third-person view'));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(tester.takeException(), isNull);
+        });
+      }
 
       testWidgets('conversation fits, with hints and the log', (tester) async {
         await setSize(tester, entry.value);
         final s = await tester.runAsync(services);
-        await tester.runAsync(() => s!.content.loadLanguage(LearningLanguage.spanish));
+        await tester.runAsync(
+          () => s!.content.loadLanguage(LearningLanguage.spanish),
+        );
         await host(
           tester,
           s!,
-          const ConversationScreen(conversationId: 'madrid_hotel', stationId: 'madrid_hotel'),
+          const ConversationScreen(
+            conversationId: 'madrid_hotel',
+            stationId: 'madrid_hotel',
+          ),
         );
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
         for (var i = 0; i < 5; i++) {
           await tester.pump(const Duration(milliseconds: 200));
         }
@@ -231,27 +264,125 @@ void main() {
       testWidgets('intro conversation (no station) fits', (tester) async {
         await setSize(tester, entry.value);
         final s = await tester.runAsync(services);
-        await tester.runAsync(() => s!.content.loadLanguage(LearningLanguage.spanish));
-        await host(tester, s!, const ConversationScreen(conversationId: 'intro_basics'));
+        await tester.runAsync(
+          () => s!.content.loadLanguage(LearningLanguage.spanish),
+        );
+        await host(
+          tester,
+          s!,
+          const ConversationScreen(conversationId: 'intro_basics'),
+        );
         for (var i = 0; i < 5; i++) {
           await tester.pump(const Duration(milliseconds: 200));
         }
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('onboarding: language and character steps fit', (tester) async {
+      testWidgets('onboarding: language and character steps fit', (
+        tester,
+      ) async {
         await setSize(tester, entry.value);
-        final s = await tester.runAsync(() => services(onboarded: false, avatarChosen: false));
+        final s = await tester.runAsync(
+          () => services(onboarded: false, avatarChosen: false),
+        );
         await host(tester, s!, const OnboardingFlow());
         expect(find.text('What are you here to speak?'), findsOneWidget);
         await tester.tap(find.text('Spanish'));
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
         for (var i = 0; i < 5; i++) {
           await tester.pump(const Duration(milliseconds: 150));
         }
         expect(find.text('Make your character'), findsOneWidget);
         await tester.tap(find.text('Feminine'));
         await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('Swedish conversation fits, with hints and the log', (
+        tester,
+      ) async {
+        await setSize(tester, entry.value);
+        final s = await tester.runAsync(
+          () => services(language: LearningLanguage.swedish),
+        );
+        await tester.runAsync(
+          () => s!.content.loadLanguage(LearningLanguage.swedish),
+        );
+        await host(
+          tester,
+          s!,
+          const ConversationScreen(
+            conversationId: 'sto_hotel',
+            stationId: 'sto_hotel',
+          ),
+        );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        expect(find.byType(ConversationScreen), findsOneWidget);
+        await tester.tap(find.text('Hint'));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(find.text('Conversation so far'));
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+        expect(find.text('So far'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('Swedish intro and beginner check fit', (tester) async {
+        await setSize(tester, entry.value);
+        final s = await tester.runAsync(
+          () => services(onboarded: false, language: LearningLanguage.swedish),
+        );
+        await host(tester, s!, const OnboardingFlow());
+        // Linnea offers the Swedish placement check.
+        expect(find.text('Where should we start?'), findsOneWidget);
+        await tester.tap(find.text('Take the quick check'));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+        expect(find.textContaining('God morgon'), findsWidgets);
+        expect(tester.takeException(), isNull);
+
+        await host(
+          tester,
+          s,
+          const ConversationScreen(conversationId: 'sv_intro_basics'),
+        );
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('language pickers offer Swedish and hold German back', (
+        tester,
+      ) async {
+        await setSize(tester, entry.value);
+        final s = await tester.runAsync(
+          () => services(onboarded: false, avatarChosen: false),
+        );
+        await host(tester, s!, const OnboardingFlow());
+        expect(find.text('Swedish'), findsOneWidget);
+        expect(find.textContaining('Coming soon'), findsOneWidget);
+        // German does nothing when tapped.
+        await tester.tap(find.text('German'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('What are you here to speak?'), findsOneWidget);
+        await tester.tap(find.text('Swedish'));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+        expect(find.text('Make your character'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

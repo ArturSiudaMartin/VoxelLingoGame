@@ -1,0 +1,238 @@
+{
+  "id": "mal_moderna",
+  "title": "Do you like art?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "frida",
+        "simple": "Hej! Gillar du konst?",
+        "standard": "Hej! Är du här för konsten? Gillar du konst?",
+        "english": "Hi! Are you here for the art? Do you like art?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Frida"
+          },
+          {
+            "type": "highlight",
+            "word": "konst"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "jag gillar ...",
+          "accept": [
+            "ja jag gillar konst",
+            "ja mycket",
+            "ja jag älskar konst"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gillar",
+              "älskar"
+            ]
+          ],
+          "next": "ask_kind"
+        },
+        {
+          "id": "r_bit",
+          "accept": [
+            "lite",
+            "ja lite",
+            "inte så mycket"
+          ],
+          "requireAny": [
+            [
+              "lite",
+              "inte"
+            ]
+          ],
+          "next": "ask_kind"
+        }
+      ]
+    },
+    {
+      "id": "ask_kind",
+      "line": {
+        "speaker": "frida",
+        "simple": "Vilken konst gillar du?",
+        "standard": "Vilken sorts konst gillar du mest?",
+        "english": "What kind of art do you like most?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "konst"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_modern",
+          "accept": [
+            "modern konst",
+            "modern",
+            "jag gillar modern konst"
+          ],
+          "requireAny": [
+            [
+              "modern",
+              "ny"
+            ]
+          ],
+          "next": "modern"
+        },
+        {
+          "id": "r_old",
+          "accept": [
+            "gammal konst",
+            "gamla målningar",
+            "jag gillar gammal konst"
+          ],
+          "requireAny": [
+            [
+              "gammal",
+              "gamla",
+              "målningar"
+            ]
+          ],
+          "next": "old"
+        }
+      ]
+    },
+    {
+      "id": "modern",
+      "line": {
+        "speaker": "frida",
+        "simple": "Då är du rätt här!",
+        "standard": "Då är du på rätt ställe! Här är allt modernt.",
+        "english": "Then you're in the right place! Everything here is modern.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "rätt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_favourite"
+    },
+    {
+      "id": "old",
+      "line": {
+        "speaker": "frida",
+        "simple": "Malmöhus har gammal konst.",
+        "standard": "Då ska du till Malmöhus. Där finns gammal konst.",
+        "english": "Then you should go to Malmöhus. There's old art there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "gammal"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_favourite"
+    },
+    {
+      "id": "ask_favourite",
+      "line": {
+        "speaker": "frida",
+        "simple": "Har du en favorit?",
+        "standard": "Har du en favoritkonstnär?",
+        "english": "Do you have a favourite artist?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Har"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_name",
+          "accept": [
+            "ja",
+            "ja Picasso",
+            "jag gillar Munch"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gillar"
+            ]
+          ],
+          "next": "nice"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej",
+            "nej inte direkt",
+            "jag vet inte"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "vet",
+              "inte"
+            ]
+          ],
+          "next": "nice"
+        }
+      ]
+    },
+    {
+      "id": "nice",
+      "line": {
+        "speaker": "frida",
+        "simple": "Kul! Titta runt.",
+        "standard": "Vad kul! Titta runt, det är gratis idag.",
+        "english": "How fun! Look around, it's free today.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Titta"
+          }
+        ]
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "frida",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, vad sa du? Det ekar här inne.",
+        "english": "Sorry, what did you say? It echoes in here."
+      }
+    },
+    {
+      "id": "fb_cafe",
+      "keywords": [
+        "kaffe",
+        "café",
+        "fika",
+        "toalett"
+      ],
+      "line": {
+        "speaker": "frida",
+        "simple": "Caféet är där.",
+        "standard": "Caféet är där borta, till höger.",
+        "english": "The café is over there, on the right.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "coffee"
+          }
+        ]
+      }
+    }
+  ]
+}

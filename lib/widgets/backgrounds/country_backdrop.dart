@@ -10,23 +10,18 @@ import '../voxel_sprite.dart';
 /// The still country picture shown once a language has been chosen.
 ///
 /// Same landmass geometry as the playable map — both project real lat/long —
-/// so the backdrop and the map agree about where Spain is. Each playable city
+/// so the backdrop and the map agree about where the country is. Each playable city
 /// gets the voxel icon of what it's known for.
 class CountryBackdrop extends StatelessWidget {
-  const CountryBackdrop({
-    super.key,
-    this.countryId = 'spain',
-    this.child,
-    this.landmarks = spainLandmarks,
-  });
+  const CountryBackdrop({super.key, this.countryId = 'spain', this.child});
 
   final String countryId;
   final Widget? child;
-  final List<PlaceMark> landmarks;
 
   @override
   Widget build(BuildContext context) {
-    final outline = countryShape(countryId);
+    final geography = CountryGeography.of(countryId);
+    final outline = countryShape(geography.id);
 
     return Stack(
       children: [
@@ -43,16 +38,24 @@ class CountryBackdrop extends StatelessWidget {
                       );
                       // One fitted box, shared by the outline and the icons,
                       // so they can never drift apart.
-                      final box = MapProjection.spain.fitInto(size);
+                      final box = geography.projection.fitInto(size);
                       return Stack(
                         children: [
                           Positioned.fill(
                             child: CustomPaint(
-                              painter: LandmassPainter(outline, box, muted: true),
+                              painter: LandmassPainter(
+                                outline,
+                                box,
+                                muted: true,
+                              ),
                             ),
                           ),
-                          for (final mark in landmarks)
-                            _LandmarkIcon(mark: mark, box: box),
+                          for (final mark in geography.landmarks)
+                            _LandmarkIcon(
+                              mark: mark,
+                              box: box,
+                              projection: geography.projection,
+                            ),
                         ],
                       );
                     },
@@ -66,15 +69,20 @@ class CountryBackdrop extends StatelessWidget {
 }
 
 class _LandmarkIcon extends StatelessWidget {
-  const _LandmarkIcon({required this.mark, required this.box});
+  const _LandmarkIcon({
+    required this.mark,
+    required this.box,
+    required this.projection,
+  });
 
   final PlaceMark mark;
   final Rect box;
+  final MapProjection projection;
 
   @override
   Widget build(BuildContext context) {
     const size = 42.0;
-    final at = MapProjection.spain.placeIn(box, mark.position);
+    final at = projection.placeIn(box, mark.position);
     return Positioned(
       left: at.dx - size / 2,
       top: at.dy - size / 2,

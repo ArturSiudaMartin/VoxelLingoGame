@@ -47,7 +47,8 @@ class InstalledVoice {
       locale: locale,
       gender: _genderOf(name, raw['gender']?.toString()),
       quality: quality,
-      needsNetwork: network == '1' || network == 'true' || name.endsWith('-network'),
+      needsNetwork:
+          network == '1' || network == 'true' || name.endsWith('-network'),
     );
   }
 
@@ -61,6 +62,11 @@ class InstalledVoice {
     'eed': VoiceGender.masculine,
     'eee': VoiceGender.feminine,
     'eef': VoiceGender.masculine,
+    // Swedish (Sweden)
+    'lfs': VoiceGender.feminine,
+    'cmh': VoiceGender.feminine,
+    'afp': VoiceGender.feminine,
+    'dmc': VoiceGender.masculine,
     // German (Germany)
     'dea': VoiceGender.feminine,
     'deb': VoiceGender.feminine,
@@ -135,7 +141,11 @@ class VoiceCaster {
     return _cache[key] ??= _choose(characterId, profile, languageTag);
   }
 
-  CastVoice _choose(String characterId, VoiceProfile profile, String languageTag) {
+  CastVoice _choose(
+    String characterId,
+    VoiceProfile profile,
+    String languageTag,
+  ) {
     final wanted = intendedGender(profile);
     final pool = _poolFor(languageTag);
     final pace = (profile.rate / 0.45).clamp(0.92, 1.08);
@@ -143,7 +153,10 @@ class VoiceCaster {
     if (pool.isEmpty) {
       // No named voices to choose from: the only lever left is pitch, so use
       // a little more of it — still far short of the old chipmunk range.
-      return CastVoice(pitch: _residualPitch(profile, strength: 0.45), pace: pace);
+      return CastVoice(
+        pitch: _residualPitch(profile, strength: 0.45),
+        pace: pace,
+      );
     }
 
     final matching = wanted == VoiceGender.any
@@ -172,7 +185,9 @@ class VoiceCaster {
     final language = tag.split('-').first;
     final exact = _installed.where((v) => _norm(v.locale) == tag).toList();
     if (exact.isNotEmpty) return exact;
-    return _installed.where((v) => _norm(v.locale).split('-').first == language).toList();
+    return _installed
+        .where((v) => _norm(v.locale).split('-').first == language)
+        .toList();
   }
 
   /// Local voices beat network ones of equal quality; a network voice still
@@ -181,7 +196,10 @@ class VoiceCaster {
 
   /// Keeps a hint of the authored pitch (a lively character is still a bit
   /// brighter) without bending the voice out of shape.
-  static double _residualPitch(VoiceProfile profile, {required double strength}) {
+  static double _residualPitch(
+    VoiceProfile profile, {
+    required double strength,
+  }) {
     final base = profile.stylised ? 0.88 : 1.0;
     final gendered = profile.pitch >= _feminineFrom
         ? profile.pitch - 0.18
@@ -189,7 +207,8 @@ class VoiceCaster {
     return (base + (gendered - 1.0) * strength).clamp(0.9, 1.1);
   }
 
-  static String _norm(String locale) => locale.replaceAll('_', '-').toLowerCase();
+  static String _norm(String locale) =>
+      locale.replaceAll('_', '-').toLowerCase();
 
   /// `String.hashCode` isn't stable across runs; a character should keep the
   /// same voice every time you meet them.

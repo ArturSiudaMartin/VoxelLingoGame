@@ -1,0 +1,209 @@
+{
+  "id": "sto_stadshuset",
+  "title": "A photo at the City Hall",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "sara",
+        "simple": "Ursäkta, kan du ta ett foto?",
+        "standard": "Ursäkta, kan du ta ett foto på oss?",
+        "english": "Excuse me, could you take a photo of us?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Sara"
+          },
+          {
+            "type": "highlight",
+            "word": "foto"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "ja visst",
+          "accept": [
+            "ja visst",
+            "ja absolut",
+            "ja det kan jag"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "visst",
+              "absolut",
+              "kan"
+            ]
+          ],
+          "next": "thanks_photo"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "förlåt jag har bråttom",
+            "nej tyvärr",
+            "tyvärr inte"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "tyvärr",
+              "bråttom"
+            ]
+          ],
+          "next": "no_photo"
+        }
+      ]
+    },
+    {
+      "id": "no_photo",
+      "line": {
+        "speaker": "sara",
+        "simple": "Ingen fara!",
+        "standard": "Ingen fara, jag frågar någon annan.",
+        "english": "No problem, I'll ask someone else."
+      },
+      "autoAdvanceTo": "ask_from"
+    },
+    {
+      "id": "thanks_photo",
+      "line": {
+        "speaker": "sara",
+        "simple": "Tack! Med tornet också.",
+        "standard": "Tack så mycket! Med tornet också, tack.",
+        "english": "Thanks so much! With the tower too, please.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "tornet"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_from"
+    },
+    {
+      "id": "ask_from",
+      "line": {
+        "speaker": "sara",
+        "simple": "Är du turist?",
+        "standard": "Är du turist här i Stockholm?",
+        "english": "Are you a tourist here in Stockholm?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "turist"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_tourist",
+          "teaches": "jag är turist",
+          "accept": [
+            "ja jag är turist",
+            "ja",
+            "ja jag är här på semester"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "turist",
+              "semester"
+            ]
+          ],
+          "next": "nobel"
+        },
+        {
+          "id": "r_live",
+          "accept": [
+            "nej jag bor här",
+            "jag bor i Stockholm",
+            "nej"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "bor"
+            ]
+          ],
+          "next": "nobel"
+        }
+      ]
+    },
+    {
+      "id": "nobel",
+      "line": {
+        "speaker": "sara",
+        "simple": "Här har de Nobelfesten.",
+        "standard": "Visste du att Nobelfesten är här, i Stadshuset?",
+        "english": "Did you know the Nobel banquet is held here, in the City Hall?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Nobelfesten"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_wow",
+          "accept": [
+            "oj vad häftigt",
+            "vad coolt",
+            "det visste jag inte"
+          ],
+          "requireAny": [
+            [
+              "oj",
+              "häftigt",
+              "coolt",
+              "visste",
+              "intressant"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "sara",
+        "simple": "Ja! Tack och hej då!",
+        "standard": "Ja, i december varje år. Tack för hjälpen, hej då!",
+        "english": "Yes, every December. Thanks for the help, bye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "sara",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, det blåser så mycket. Vad sa du?",
+        "english": "Sorry, it's so windy. What did you say?"
+      }
+    },
+    {
+      "id": "fb_camera",
+      "keywords": [
+        "hur",
+        "knapp",
+        "kamera"
+      ],
+      "line": {
+        "speaker": "sara",
+        "simple": "Tryck här.",
+        "standard": "Du trycker bara här, på knappen.",
+        "english": "You just press here, on the button."
+      }
+    }
+  ]
+}

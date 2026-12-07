@@ -53,6 +53,20 @@
       "slot": "chest",
       "sprite": "scarf",
       "color": "#C2C5CB"
+    },
+    {
+      "id": "cos_wool_hat",
+      "name": "Wool Hat",
+      "slot": "head",
+      "sprite": "wool_hat",
+      "color": "#E9EAEC"
+    },
+    {
+      "id": "cos_bun_tray",
+      "name": "Bun Tray",
+      "slot": "hand",
+      "sprite": "bun_tray",
+      "color": "#FFE44D"
     }
   ]
 }

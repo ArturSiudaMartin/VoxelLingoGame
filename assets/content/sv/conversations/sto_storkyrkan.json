@@ -1,0 +1,238 @@
+{
+  "id": "sto_storkyrkan",
+  "title": "Where are you from?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "elsa",
+        "simple": "Hej! Är du ny här?",
+        "standard": "Hej! Är du ny här i Gamla stan?",
+        "english": "Hi! Are you new here in the old town?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Elsa"
+          },
+          {
+            "type": "highlight",
+            "word": "ny"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja jag är ny här",
+            "ja jag är turist"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "ny",
+              "turist"
+            ]
+          ],
+          "next": "ask_from"
+        }
+      ]
+    },
+    {
+      "id": "ask_from",
+      "line": {
+        "speaker": "elsa",
+        "simple": "Var kommer du ifrån?",
+        "standard": "Vad kul! Var kommer du ifrån?",
+        "english": "How fun! Where are you from?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "ifrån"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_from",
+          "teaches": "jag kommer från ...",
+          "accept": [
+            "jag kommer från England",
+            "från England",
+            "jag kommer från Spanien"
+          ],
+          "requireAny": [
+            [
+              "kommer",
+              "från"
+            ]
+          ],
+          "next": "nice_place",
+          "slips": [
+            {
+              "id": "slip_kommer_av",
+              "triggers": [
+                "kommer av",
+                "jag är från"
+              ],
+              "correctedNodeId": "correct_fran",
+              "targetWord": "från"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_fran",
+      "line": {
+        "speaker": "elsa",
+        "simple": "Du kommer från ett fint land!",
+        "standard": "Du kommer från ett fint land! Välkommen.",
+        "english": "You come from a lovely country! Welcome.",
+        "emphasize": "från",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "från"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_lang"
+    },
+    {
+      "id": "nice_place",
+      "line": {
+        "speaker": "elsa",
+        "simple": "Vad fint!",
+        "standard": "Vad fint! Där har jag aldrig varit.",
+        "english": "How lovely! I've never been there."
+      },
+      "autoAdvanceTo": "ask_lang"
+    },
+    {
+      "id": "ask_lang",
+      "line": {
+        "speaker": "elsa",
+        "simple": "Pratar du mycket svenska?",
+        "standard": "Pratar du mycket svenska?",
+        "english": "Do you speak much Swedish?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "svenska"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_little",
+          "teaches": "jag pratar lite svenska",
+          "accept": [
+            "lite",
+            "bara lite",
+            "jag pratar lite svenska"
+          ],
+          "requireAny": [
+            [
+              "lite",
+              "bara"
+            ]
+          ],
+          "next": "good"
+        },
+        {
+          "id": "r_learning",
+          "accept": [
+            "jag lär mig",
+            "jag lär mig svenska",
+            "inte så mycket"
+          ],
+          "requireAny": [
+            [
+              "lär",
+              "inte"
+            ]
+          ],
+          "next": "good"
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "line": {
+        "speaker": "elsa",
+        "simple": "Du pratar jättebra!",
+        "standard": "Men du pratar ju jättebra!",
+        "english": "But you speak really well!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "jättebra"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "tack det var snällt"
+          ],
+          "requireAny": [
+            [
+              "tack",
+              "snällt"
+            ]
+          ],
+          "next": "church"
+        }
+      ]
+    },
+    {
+      "id": "church",
+      "line": {
+        "speaker": "elsa",
+        "simple": "Det är en gammal kyrka. Gå in!",
+        "standard": "Storkyrkan är Stockholms äldsta kyrka. Gå in och titta!",
+        "english": "Storkyrkan is Stockholm's oldest church. Go in and have a look!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kyrka"
+          }
+        ]
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "elsa",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, klockorna ringer. Vad sa du?",
+        "english": "Sorry, the bells are ringing. What did you say?"
+      }
+    },
+    {
+      "id": "fb_english",
+      "keywords": [
+        "english",
+        "engelska",
+        "sorry"
+      ],
+      "line": {
+        "speaker": "elsa",
+        "simple": "Svenska går bra!",
+        "standard": "Försök på svenska, det går jättebra!",
+        "english": "Try it in Swedish, you're doing great!"
+      }
+    }
+  ]
+}

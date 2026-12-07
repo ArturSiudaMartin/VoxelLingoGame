@@ -1,0 +1,268 @@
+{
+  "id": "sto_skansen",
+  "title": "What is Skansen?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "per",
+        "simple": "Hej! Ska du till Skansen?",
+        "standard": "Hej! Ska du också till Skansen?",
+        "english": "Hi! Are you going to Skansen too?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Per"
+          },
+          {
+            "type": "highlight",
+            "word": "Skansen"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_what",
+          "teaches": "vad är ...?",
+          "accept": [
+            "vad är Skansen",
+            "vad är det",
+            "jag vet inte vad det är"
+          ],
+          "requireAny": [
+            [
+              "vad",
+              "vet"
+            ]
+          ],
+          "next": "explain"
+        },
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja det ska jag",
+            "ja jag ska till Skansen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "ska"
+            ]
+          ],
+          "next": "explain"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "line": {
+        "speaker": "per",
+        "simple": "Det är ett museum ute.",
+        "standard": "Skansen är ett museum utomhus, med gamla hus och djur.",
+        "english": "Skansen is an open-air museum, with old houses and animals.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "museum"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_animals"
+    },
+    {
+      "id": "ask_animals",
+      "line": {
+        "speaker": "per",
+        "simple": "Gillar du djur?",
+        "standard": "Gillar du djur? Där finns älgar och björnar.",
+        "english": "Do you like animals? There are elks and bears there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "djur"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_like",
+          "teaches": "jag gillar ...",
+          "accept": [
+            "ja jag gillar djur",
+            "ja mycket",
+            "ja jag älskar djur"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gillar",
+              "älskar"
+            ]
+          ],
+          "next": "elk"
+        },
+        {
+          "id": "r_not",
+          "accept": [
+            "nej inte så mycket",
+            "nej",
+            "jag gillar hus"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inte",
+              "hus"
+            ]
+          ],
+          "next": "houses"
+        }
+      ]
+    },
+    {
+      "id": "elk",
+      "line": {
+        "speaker": "per",
+        "simple": "Jag också! Älgen är min favorit.",
+        "standard": "Jag också! Älgen är min favorit, den är så stor.",
+        "english": "Me too! The elk is my favourite, it's so big.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "favorit"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_ticket"
+    },
+    {
+      "id": "houses",
+      "line": {
+        "speaker": "per",
+        "simple": "Då gillar du de gamla husen.",
+        "standard": "Då kommer du att gilla de gamla husen.",
+        "english": "Then you'll like the old houses.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "husen"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_ticket"
+    },
+    {
+      "id": "ask_ticket",
+      "line": {
+        "speaker": "per",
+        "simple": "Har du biljett?",
+        "standard": "Har du redan biljett?",
+        "english": "Do you already have a ticket?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "ticket"
+          },
+          {
+            "type": "highlight",
+            "word": "biljett"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes_t",
+          "accept": [
+            "ja",
+            "ja jag har biljett",
+            "ja i telefonen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "har"
+            ]
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "r_no_t",
+          "accept": [
+            "nej",
+            "nej inte än",
+            "nej var köper man"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "var",
+              "inte"
+            ]
+          ],
+          "next": "where_buy"
+        }
+      ]
+    },
+    {
+      "id": "where_buy",
+      "line": {
+        "speaker": "per",
+        "simple": "Kassan är vid ingången.",
+        "standard": "Du köper den i kassan, vid ingången.",
+        "english": "You buy it at the ticket office, by the entrance.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kassan"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "per",
+        "simple": "Ha det så kul!",
+        "standard": "Ha det så kul på Skansen! Hej då!",
+        "english": "Have fun at Skansen! Bye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "per",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, vad sa du? En gång till?",
+        "english": "Sorry, what did you say? Once more?"
+      }
+    },
+    {
+      "id": "fb_open",
+      "keywords": [
+        "öppen",
+        "tid",
+        "klockan"
+      ],
+      "line": {
+        "speaker": "per",
+        "simple": "Den är öppen till fem.",
+        "standard": "Skansen är öppen varje dag, till klockan fem.",
+        "english": "Skansen is open every day, until five o'clock.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "_comment": "Erik is the main travel guide: the first of the three stops that earn the Travel badge.",
+  "id": "sto_sergels",
+  "title": "Sergels torg",
+  "language": "sv",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "erik",
+        "simple": "Hej! Jag heter Erik. Jag är guide.",
+        "standard": "Hej! Jag heter Erik, och jag är guide här i Stockholm.",
+        "english": "Hi! My name is Erik, and I'm a guide here in Stockholm.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Erik"
+          },
+          {
+            "type": "highlight",
+            "word": "guide"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_name"
+    },
+    {
+      "id": "ask_name",
+      "line": {
+        "speaker": "erik",
+        "simple": "Vad heter du?",
+        "standard": "Och du, vad heter du?",
+        "english": "And you, what's your name?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "heter"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_name",
+          "teaches": "jag heter",
+          "accept": [
+            "jag heter",
+            "mitt namn är",
+            "jag heter Artur"
+          ],
+          "requireAny": [
+            [
+              "heter",
+              "namn"
+            ]
+          ],
+          "next": "ask_want",
+          "slips": [
+            {
+              "id": "slip_ar_heter",
+              "triggers": [
+                "jag är heter",
+                "jag heta"
+              ],
+              "correctedNodeId": "correct_heter",
+              "targetWord": "heter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_heter",
+      "line": {
+        "speaker": "erik",
+        "simple": "Du heter så, vad fint!",
+        "standard": "Du heter så, vad fint! Välkommen.",
+        "english": "That's your name, how nice! Welcome.",
+        "emphasize": "heter",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "heter"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_want"
+    },
+    {
+      "id": "ask_want",
+      "line": {
+        "speaker": "erik",
+        "simple": "Vad vill du se?",
+        "standard": "Vad vill du se i Stockholm?",
+        "english": "What do you want to see in Stockholm?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "map"
+          },
+          {
+            "type": "highlight",
+            "word": "se"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_old",
+          "teaches": "jag vill se ...",
+          "accept": [
+            "gamla stan",
+            "jag vill se gamla stan",
+            "slottet"
+          ],
+          "requireAny": [
+            [
+              "gamla",
+              "stan",
+              "slottet"
+            ]
+          ],
+          "next": "old_town"
+        },
+        {
+          "id": "r_museum",
+          "accept": [
+            "ett museum",
+            "jag vill se ett museum",
+            "vasamuseet"
+          ],
+          "requireAny": [
+            [
+              "museum",
+              "museet",
+              "vasa"
+            ]
+          ],
+          "next": "museum"
+        }
+      ]
+    },
+    {
+      "id": "old_town",
+      "line": {
+        "speaker": "erik",
+        "simple": "Gamla stan är jättefin.",
+        "standard": "Gamla stan är jättefin. Det tar tio minuter att gå dit.",
+        "english": "The old town is lovely. It takes ten minutes to walk there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Gamla"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_hotel"
+    },
+    {
+      "id": "museum",
+      "line": {
+        "speaker": "erik",
+        "simple": "Vasamuseet är bäst! Ta båten.",
+        "standard": "Vasamuseet är bäst! Du kan ta båten dit.",
+        "english": "The Vasa Museum is the best! You can take the boat there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "båten"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_hotel"
+    },
+    {
+      "id": "ask_hotel",
+      "line": {
+        "speaker": "erik",
+        "simple": "Har du ett hotell?",
+        "standard": "Har du ett hotell för i natt?",
+        "english": "Do you have a hotel for tonight?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "hotel"
+          },
+          {
+            "type": "highlight",
+            "word": "hotell"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "ja / nej",
+          "accept": [
+            "ja",
+            "ja jag har ett hotell",
+            "ja på Drottninggatan"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "har"
+            ]
+          ],
+          "next": "hotel_there"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej",
+            "nej inte än",
+            "nej jag har inget hotell"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inget",
+              "inte"
+            ]
+          ],
+          "next": "hotel_there"
+        }
+      ]
+    },
+    {
+      "id": "hotel_there",
+      "line": {
+        "speaker": "erik",
+        "simple": "Hotellet är där. Fråga efter Ingrid.",
+        "standard": "Hotell Drottning är där borta. Fråga efter Ingrid i receptionen.",
+        "english": "Hotel Drottning is over there. Ask for Ingrid at reception.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Ingrid"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "tack för hjälpen"
+          ],
+          "requireAny": [
+            [
+              "tack"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "erik",
+        "simple": "Varsågod! Vi ses!",
+        "standard": "Varsågod! Vi ses, ha det så bra!",
+        "english": "You're welcome! See you, take care!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "erik",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, det är så mycket folk. En gång till?",
+        "english": "Sorry, there are so many people. Once more?"
+      }
+    },
+    {
+      "id": "fb_english",
+      "keywords": [
+        "english",
+        "engelska",
+        "sorry",
+        "förstår inte"
+      ],
+      "line": {
+        "speaker": "erik",
+        "simple": "Lugnt. Säg det på svenska.",
+        "standard": "Ingen fara. Försök säga det på svenska, långsamt.",
+        "english": "No worries. Try saying it in Swedish, slowly."
+      }
+    }
+  ]
+}

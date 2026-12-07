@@ -8,14 +8,36 @@ class TextNormalizer {
   const TextNormalizer._();
 
   /// Accents are folded rather than kept: STT is unreliable about them, and
-  /// no minimal pair we teach at A1 depends on one.
+  /// no minimal pair we teach at A1 depends on one. That includes Swedish
+  /// å, ä and ö: the Swedish content is written so that no answer hinges on
+  /// them (the glossary keys are folded the same way).
   static const Map<String, String> _foldings = {
-    'á': 'a', 'à': 'a', 'ä': 'a', 'â': 'a', 'ã': 'a', 'å': 'a',
-    'é': 'e', 'è': 'e', 'ë': 'e', 'ê': 'e',
-    'í': 'i', 'ì': 'i', 'ï': 'i', 'î': 'i',
-    'ó': 'o', 'ò': 'o', 'ö': 'o', 'ô': 'o', 'õ': 'o',
-    'ú': 'u', 'ù': 'u', 'ü': 'u', 'û': 'u',
-    'ñ': 'n', 'ç': 'c', 'ß': 'ss',
+    'á': 'a',
+    'à': 'a',
+    'ä': 'a',
+    'â': 'a',
+    'ã': 'a',
+    'å': 'a',
+    'é': 'e',
+    'è': 'e',
+    'ë': 'e',
+    'ê': 'e',
+    'í': 'i',
+    'ì': 'i',
+    'ï': 'i',
+    'î': 'i',
+    'ó': 'o',
+    'ò': 'o',
+    'ö': 'o',
+    'ô': 'o',
+    'õ': 'o',
+    'ú': 'u',
+    'ù': 'u',
+    'ü': 'u',
+    'û': 'u',
+    'ñ': 'n',
+    'ç': 'c',
+    'ß': 'ss',
   };
 
   /// Hesitation noise. Includes English fillers because learners code-switch
@@ -24,6 +46,8 @@ class TextNormalizer {
     // Spanish
     'eh', 'ehh', 'este', 'esto', 'pues', 'bueno', 'o', 'sea', 'mmm', 'mm',
     'vale', 'venga', 'a', 'ver',
+    // Swedish (å/ä/ö are folded before this check, so 'asså' is 'assa')
+    'oh', 'oeh', 'typ', 'liksom', 'alltsa', 'assa', 'aa',
     // German
     'ah', 'ahm', 'aeh', 'also', 'halt', 'naja', 'tja', 'hm',
     // English
@@ -36,7 +60,8 @@ class TextNormalizer {
     final buffer = StringBuffer();
     var lastWasSpace = true;
     for (final rune in lower.runes) {
-      final isAsciiWord = (rune >= 0x61 && rune <= 0x7A) || (rune >= 0x30 && rune <= 0x39);
+      final isAsciiWord =
+          (rune >= 0x61 && rune <= 0x7A) || (rune >= 0x30 && rune <= 0x39);
       final folded = isAsciiWord ? null : _foldings[String.fromCharCode(rune)];
       if (isAsciiWord) {
         buffer.writeCharCode(rune);
@@ -59,7 +84,9 @@ class TextNormalizer {
   /// Guard: if a phrase is *entirely* fillers (e.g. the expected answer is the
   /// single word "vale"), we keep the tokens rather than return nothing.
   static List<String> tokenize(String input, {bool dropFillers = true}) {
-    final tokens = normalize(input).split(' ').where((t) => t.isNotEmpty).toList();
+    final tokens = normalize(
+      input,
+    ).split(' ').where((t) => t.isNotEmpty).toList();
     if (!dropFillers) return tokens;
     final kept = tokens.where((t) => !fillers.contains(t)).toList();
     return kept.isEmpty ? tokens : kept;

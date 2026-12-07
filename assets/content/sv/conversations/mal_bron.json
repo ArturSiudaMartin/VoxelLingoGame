@@ -1,0 +1,239 @@
+{
+  "id": "mal_bron",
+  "title": "A boat trip by the bridge",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "mats",
+        "simple": "Hej! Båten går snart.",
+        "standard": "Hej! Båten till Öresundsbron går om tio minuter.",
+        "english": "Hi! The boat to the Öresund Bridge leaves in ten minutes.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Mats"
+          },
+          {
+            "type": "highlight",
+            "word": "Båten"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_ticket",
+          "teaches": "jag vill åka med",
+          "accept": [
+            "en biljett tack",
+            "jag vill åka med",
+            "en biljett"
+          ],
+          "requireAny": [
+            [
+              "biljett",
+              "åka",
+              "med"
+            ]
+          ],
+          "next": "price"
+        },
+        {
+          "id": "r_long",
+          "accept": [
+            "hur lång är turen",
+            "hur länge",
+            "hur lång tid tar det"
+          ],
+          "requireAny": [
+            [
+              "hur",
+              "länge",
+              "lång"
+            ]
+          ],
+          "next": "long"
+        }
+      ]
+    },
+    {
+      "id": "long",
+      "line": {
+        "speaker": "mats",
+        "simple": "En timme.",
+        "standard": "Turen tar ungefär en timme.",
+        "english": "The trip takes about an hour.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "timme"
+          }
+        ]
+      },
+      "autoAdvanceTo": "price"
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "mats",
+        "simple": "Det kostar tvåhundra kronor.",
+        "standard": "Det blir tvåhundra kronor, tack.",
+        "english": "That'll be two hundred kronor, please.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "ticket"
+          },
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_pay",
+          "accept": [
+            "här",
+            "varsågod",
+            "med kort"
+          ],
+          "requireAny": [
+            [
+              "här",
+              "varsågod",
+              "kort",
+              "swish"
+            ]
+          ],
+          "next": "ask_bridge"
+        }
+      ]
+    },
+    {
+      "id": "ask_bridge",
+      "line": {
+        "speaker": "mats",
+        "simple": "Har du sett bron?",
+        "standard": "Har du sett Öresundsbron förut?",
+        "english": "Have you seen the Öresund Bridge before?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "sett"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": [
+            "nej aldrig",
+            "nej",
+            "nej det är första gången"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "aldrig",
+              "första"
+            ]
+          ],
+          "next": "bridge"
+        },
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja från tåget",
+            "ja",
+            "ja på tv"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "tåget",
+              "tv"
+            ]
+          ],
+          "next": "bridge"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "line": {
+        "speaker": "mats",
+        "simple": "Den går till Danmark!",
+        "standard": "Den är sexton kilometer lång och går ända till Danmark!",
+        "english": "It's sixteen kilometres long and goes all the way to Denmark!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Danmark"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_wow",
+          "accept": [
+            "oj vad långt",
+            "häftigt",
+            "vad coolt"
+          ],
+          "requireAny": [
+            [
+              "oj",
+              "häftigt",
+              "coolt",
+              "långt"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "mats",
+        "simple": "Välkommen ombord!",
+        "standard": "Ja visst! Välkommen ombord, och håll i hatten!",
+        "english": "Right! Welcome aboard, and hold on to your hat!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "mats",
+        "simple": "Va? Motorn låter.",
+        "standard": "Förlåt, motorn låter så mycket. En gång till?",
+        "english": "Sorry, the engine is so loud. Once more?"
+      }
+    },
+    {
+      "id": "fb_cold",
+      "keywords": [
+        "kallt",
+        "fryser",
+        "kall"
+      ],
+      "line": {
+        "speaker": "mats",
+        "simple": "Det finns filtar.",
+        "standard": "Fryser du? Det finns filtar inne.",
+        "english": "Are you cold? There are blankets inside."
+      }
+    }
+  ]
+}

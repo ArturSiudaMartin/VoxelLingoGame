@@ -1,0 +1,266 @@
+{
+  "_comment": [
+    "The opening Swedish conversation: hej, name, age, hej då.",
+    "Same correction mechanic as the Spanish intro. 'jag är heter' (mixing",
+    "är into the name) and 'jag har trettio år' (the Spanish/French way of",
+    "giving an age) are both understood, and Linnea simply answers with the",
+    "right word stressed. Nobody is told they were wrong."
+  ],
+  "id": "sv_intro_basics",
+  "title": "First words",
+  "language": "sv",
+  "level": "a1",
+  "start": "welcome",
+  "nodes": [
+    {
+      "id": "welcome",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Hej! Jag heter Linnea.",
+        "standard": "Hej och välkommen! Jag heter Linnea.",
+        "english": "Hi and welcome! My name is Linnea.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Linnea"
+          },
+          {
+            "type": "highlight",
+            "word": "Linnea"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_name"
+    },
+    {
+      "id": "ask_name",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Vad heter du?",
+        "standard": "Och du, vad heter du?",
+        "english": "And you, what's your name?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "heter"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_name",
+          "teaches": "jag heter",
+          "accept": [
+            "jag heter",
+            "heter",
+            "mitt namn är",
+            "jag heter Artur"
+          ],
+          "requireAny": [
+            [
+              "heter",
+              "namn",
+              "jag"
+            ]
+          ],
+          "next": "nice_to_meet",
+          "slips": [
+            {
+              "id": "slip_ar_heter",
+              "triggers": [
+                "jag är heter",
+                "jag heta"
+              ],
+              "correctedNodeId": "correct_heter",
+              "targetWord": "heter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nice_to_meet",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Trevligt att träffas!",
+        "standard": "Vad roligt! Trevligt att träffas.",
+        "english": "How lovely! Nice to meet you."
+      },
+      "autoAdvanceTo": "ask_age"
+    },
+    {
+      "id": "correct_heter",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Trevligt! Jag heter Linnea.",
+        "standard": "Trevligt att träffas! Jag heter Linnea.",
+        "english": "Nice to meet you! My name is Linnea.",
+        "emphasize": "heter",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Linnea"
+          },
+          {
+            "type": "highlight",
+            "word": "heter"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_age"
+    },
+    {
+      "id": "ask_age",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Hur gammal är du?",
+        "standard": "Får jag fråga, hur gammal är du?",
+        "english": "May I ask, how old are you?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "gammal"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_age",
+          "teaches": "jag är ... år",
+          "accept": [
+            "jag är år",
+            "jag är tjugo år",
+            "jag är trettio år",
+            "jag är tjugofem år"
+          ],
+          "requireAny": [
+            [
+              "är",
+              "år",
+              "gammal",
+              "har"
+            ]
+          ],
+          "next": "age_reply",
+          "slips": [
+            {
+              "id": "slip_har_ar",
+              "triggers": [
+                "jag har"
+              ],
+              "correctedNodeId": "correct_ar",
+              "targetWord": "är"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "age_reply",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Vad bra!",
+        "standard": "Vad bra! Jag är trettio år.",
+        "english": "Great! I'm thirty years old.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "bra"
+          }
+        ]
+      },
+      "autoAdvanceTo": "teach_bye"
+    },
+    {
+      "id": "correct_ar",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Jaha! Jag är trettio år.",
+        "standard": "Jaha, vad bra! Jag är trettio år.",
+        "english": "Oh, great! I am thirty years old.",
+        "emphasize": "är",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "är"
+          }
+        ]
+      },
+      "autoAdvanceTo": "teach_bye"
+    },
+    {
+      "id": "teach_bye",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Nu måste jag gå. Hej då!",
+        "standard": "Nu måste jag gå. Vi ses, hej då!",
+        "english": "I have to go now. See you, bye!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "då"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_bye",
+          "teaches": "hej då / vi ses",
+          "accept": [
+            "hej då",
+            "vi ses",
+            "hej hej",
+            "ha det bra"
+          ],
+          "requireAny": [
+            [
+              "då",
+              "ses",
+              "hej",
+              "bra"
+            ]
+          ],
+          "next": "farewell"
+        }
+      ]
+    },
+    {
+      "id": "farewell",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Jättebra! Vi ses!",
+        "standard": "Perfekt! Vi ses snart, och trevlig resa!",
+        "english": "Perfect! See you soon, and have a nice trip!"
+      },
+      "end": true,
+      "awardsCosmeticId": "cos_name_badge"
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "linnea",
+        "simple": "Förlåt, en gång till, långsamt.",
+        "standard": "Förlåt, jag hörde inte. En gång till, långsamt.",
+        "english": "Sorry, I didn't hear you. Once more, slowly."
+      }
+    },
+    {
+      "id": "fb_english",
+      "keywords": [
+        "english",
+        "sorry",
+        "i dont know",
+        "jag vet inte",
+        "förstår inte"
+      ],
+      "line": {
+        "speaker": "linnea",
+        "simple": "Ingen fara. Lyssna och upprepa.",
+        "standard": "Ingen fara alls. Lyssna och säg det med mig.",
+        "english": "No problem at all. Listen and say it with me."
+      }
+    }
+  ]
+}

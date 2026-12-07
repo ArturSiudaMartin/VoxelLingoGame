@@ -20,11 +20,11 @@ class VoiceProfile {
   final bool stylised;
 
   factory VoiceProfile.fromJson(Map<String, dynamic> j) => VoiceProfile(
-        pitch: (j['pitch'] as num?)?.toDouble() ?? 1.0,
-        rate: (j['rate'] as num?)?.toDouble() ?? 0.45,
-        voiceName: j['voiceName'] as String?,
-        stylised: j['stylised'] as bool? ?? false,
-      );
+    pitch: (j['pitch'] as num?)?.toDouble() ?? 1.0,
+    rate: (j['rate'] as num?)?.toDouble() ?? 0.45,
+    voiceName: j['voiceName'] as String?,
+    stylised: j['stylised'] as bool? ?? false,
+  );
 
   static const player = VoiceProfile();
 }
@@ -55,15 +55,15 @@ class NpcDef {
   final String? accentHint;
 
   factory NpcDef.fromJson(Map<String, dynamic> j) => NpcDef(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        sprite: j['sprite'] as String? ?? 'civilian',
-        voice: VoiceProfile.fromJson(
-          (j['voice'] as Map?)?.cast<String, dynamic>() ?? const {},
-        ),
-        assetKey: j['assetKey'] as String?,
-        accentHint: j['accentHint'] as String?,
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    sprite: j['sprite'] as String? ?? 'civilian',
+    voice: VoiceProfile.fromJson(
+      (j['voice'] as Map?)?.cast<String, dynamic>() ?? const {},
+    ),
+    assetKey: j['assetKey'] as String?,
+    accentHint: j['accentHint'] as String?,
+  );
 }
 
 /// Which pavement of the street a stop stands on.
@@ -82,7 +82,11 @@ enum StreetSide {
 /// A famous building a stop stands in front of, drawn set back from the
 /// pavement with its name on a sign.
 class LandmarkDef {
-  const LandmarkDef({required this.sprite, required this.label, this.scale = 1.0});
+  const LandmarkDef({
+    required this.sprite,
+    required this.label,
+    this.scale = 1.0,
+  });
 
   /// Key into `voxelProps`.
   final String sprite;
@@ -95,10 +99,10 @@ class LandmarkDef {
   final double scale;
 
   factory LandmarkDef.fromJson(Map<String, dynamic> j) => LandmarkDef(
-        sprite: j['sprite'] as String,
-        label: j['label'] as String,
-        scale: (j['scale'] as num?)?.toDouble() ?? 1.0,
-      );
+    sprite: j['sprite'] as String,
+    label: j['label'] as String,
+    scale: (j['scale'] as num?)?.toDouble() ?? 1.0,
+  );
 }
 
 /// One NPC + one conversation: a stop along the city's street.
@@ -142,18 +146,18 @@ class StationDef {
   final String? requiresStationId;
 
   factory StationDef.fromJson(Map<String, dynamic> j) => StationDef(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        npcId: j['npc'] as String,
-        conversationId: j['conversation'] as String,
-        side: StreetSide.fromId(j['side'] as String?),
-        landmark: j['landmark'] == null
-            ? null
-            : LandmarkDef.fromJson((j['landmark'] as Map).cast<String, dynamic>()),
-        prop: j['prop'] as String?,
-        requiresBadgeId: j['requiresBadge'] as String?,
-        requiresStationId: j['requiresStation'] as String?,
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    npcId: j['npc'] as String,
+    conversationId: j['conversation'] as String,
+    side: StreetSide.fromId(j['side'] as String?),
+    landmark: j['landmark'] == null
+        ? null
+        : LandmarkDef.fromJson((j['landmark'] as Map).cast<String, dynamic>()),
+    prop: j['prop'] as String?,
+    requiresBadgeId: j['requiresBadge'] as String?,
+    requiresStationId: j['requiresStation'] as String?,
+  );
 }
 
 class CityDef {
@@ -194,19 +198,19 @@ class CityDef {
   final bool isHub;
 
   factory CityDef.fromJson(Map<String, dynamic> j) => CityDef(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        pathId: j['path'] as String? ?? 'travel',
-        mapX: (j['mapX'] as num?)?.toDouble() ?? 0.5,
-        mapY: (j['mapY'] as num?)?.toDouble() ?? 0.5,
-        stations: ((j['stations'] as List?) ?? [])
-            .map((e) => StationDef.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(),
-        streetName: j['street'] as String?,
-        theme: j['theme'] as String? ?? 'plaza',
-        requiresBadgeId: j['requiresBadge'] as String?,
-        isHub: j['hub'] as bool? ?? false,
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    pathId: j['path'] as String? ?? 'travel',
+    mapX: (j['mapX'] as num?)?.toDouble() ?? 0.5,
+    mapY: (j['mapY'] as num?)?.toDouble() ?? 0.5,
+    stations: ((j['stations'] as List?) ?? [])
+        .map((e) => StationDef.fromJson((e as Map).cast<String, dynamic>()))
+        .toList(),
+    streetName: j['street'] as String?,
+    theme: j['theme'] as String? ?? 'plaza',
+    requiresBadgeId: j['requiresBadge'] as String?,
+    isHub: j['hub'] as bool? ?? false,
+  );
 }
 
 class PathDef {
@@ -223,11 +227,11 @@ class PathDef {
   final String badgeId;
 
   factory PathDef.fromJson(Map<String, dynamic> j) => PathDef(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        icon: j['icon'] as String? ?? 'badge',
-        badgeId: j['badge'] as String? ?? '',
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    icon: j['icon'] as String? ?? 'badge',
+    badgeId: j['badge'] as String? ?? '',
+  );
 }
 
 /// The full world for one language.
@@ -240,6 +244,9 @@ class WorldDef {
     required this.npcs,
     required this.paths,
     required this.introConversationId,
+    this.greeterId = 'sol',
+    this.sampleLine =
+        '¡Hola! Así es como hablo. ¿Te parece bien esta velocidad?',
   });
 
   final String countryId;
@@ -252,6 +259,18 @@ class WorldDef {
   /// The "hello / goodbye / name / age" opening conversation, run through the
   /// same engine as everything else.
   final String introConversationId;
+
+  /// The friendly face of this country's onboarding: the person who offers
+  /// the placement check and leads the first conversation.
+  final String greeterId;
+
+  /// What the greeter says when the learner tries a speaking speed in
+  /// Settings.
+  final String sampleLine;
+
+  /// The greeter's sprite key, for screens that show them before any
+  /// conversation is open.
+  String get greeterSprite => npcs[greeterId]?.sprite ?? 'greeter_sol';
 
   CityDef? city(String id) {
     for (final c in cities) {
@@ -272,8 +291,9 @@ class WorldDef {
   }
 
   factory WorldDef.fromJson(Map<String, dynamic> j) {
-    final npcList = ((j['npcs'] as List?) ?? [])
-        .map((e) => NpcDef.fromJson((e as Map).cast<String, dynamic>()));
+    final npcList = ((j['npcs'] as List?) ?? []).map(
+      (e) => NpcDef.fromJson((e as Map).cast<String, dynamic>()),
+    );
     return WorldDef(
       countryId: j['countryId'] as String,
       countryName: j['countryName'] as String,
@@ -286,6 +306,10 @@ class WorldDef {
           .map((e) => PathDef.fromJson((e as Map).cast<String, dynamic>()))
           .toList(),
       introConversationId: j['introConversation'] as String? ?? 'intro_basics',
+      greeterId: j['greeter'] as String? ?? 'sol',
+      sampleLine:
+          j['sampleLine'] as String? ??
+          '¡Hola! Así es como hablo. ¿Te parece bien esta velocidad?',
     );
   }
 }

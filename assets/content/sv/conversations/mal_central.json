@@ -1,0 +1,266 @@
+{
+  "id": "mal_central",
+  "title": "Arriving at Malmö Central",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "lars",
+        "simple": "Välkommen till Malmö!",
+        "standard": "Hej och välkommen till Malmö! Jag heter Lars.",
+        "english": "Hi and welcome to Malmö! My name is Lars.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Lars"
+          },
+          {
+            "type": "icon",
+            "icon": "map"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_stay"
+    },
+    {
+      "id": "ask_stay",
+      "line": {
+        "speaker": "lars",
+        "simple": "Hur länge stannar du?",
+        "standard": "Hur länge stannar du i Malmö?",
+        "english": "How long are you staying in Malmö?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "stannar"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_days",
+          "teaches": "i två dagar",
+          "accept": [
+            "två dagar",
+            "några dagar",
+            "jag stannar i tre dagar"
+          ],
+          "requireAny": [
+            [
+              "dag",
+              "dagar"
+            ]
+          ],
+          "next": "nice"
+        },
+        {
+          "id": "r_week",
+          "accept": [
+            "en vecka",
+            "jag stannar en vecka",
+            "en hel vecka"
+          ],
+          "requireAny": [
+            [
+              "vecka"
+            ]
+          ],
+          "next": "nice"
+        }
+      ]
+    },
+    {
+      "id": "nice",
+      "line": {
+        "speaker": "lars",
+        "simple": "Bra! Malmö är litet och mysigt.",
+        "standard": "Vad bra! Malmö är litet, så du kan gå överallt.",
+        "english": "Great! Malmö is small, so you can walk everywhere.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Malmö"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_first"
+    },
+    {
+      "id": "ask_first",
+      "line": {
+        "speaker": "lars",
+        "simple": "Vad vill du se först?",
+        "standard": "Vad vill du se först?",
+        "english": "What do you want to see first?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "först"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_torso",
+          "teaches": "jag vill se ...",
+          "accept": [
+            "Turning Torso",
+            "jag vill se Turning Torso",
+            "det höga huset"
+          ],
+          "requireAny": [
+            [
+              "torso",
+              "höga",
+              "huset"
+            ]
+          ],
+          "next": "torso"
+        },
+        {
+          "id": "r_beach",
+          "accept": [
+            "stranden",
+            "jag vill bada",
+            "havet"
+          ],
+          "requireAny": [
+            [
+              "stranden",
+              "bada",
+              "havet"
+            ]
+          ],
+          "next": "beach"
+        }
+      ]
+    },
+    {
+      "id": "torso",
+      "line": {
+        "speaker": "lars",
+        "simple": "Gå mot havet. Du ser det.",
+        "standard": "Gå mot havet. Du ser Turning Torso överallt!",
+        "english": "Walk towards the sea. You can see the Turning Torso from everywhere!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "havet"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_map"
+    },
+    {
+      "id": "beach",
+      "line": {
+        "speaker": "lars",
+        "simple": "Ribersborg! Ta buss eller cykel.",
+        "standard": "Ribersborg är fint! Ta en buss eller en cykel dit.",
+        "english": "Ribersborg is lovely! Take a bus or a bike there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "cykel"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_map"
+    },
+    {
+      "id": "ask_map",
+      "line": {
+        "speaker": "lars",
+        "simple": "Vill du ha en karta?",
+        "standard": "Vill du ha en karta över staden?",
+        "english": "Would you like a map of the city?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "map"
+          },
+          {
+            "type": "highlight",
+            "word": "karta"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja tack",
+            "ja gärna",
+            "ja det vore bra"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna"
+            ]
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "jag har en i telefonen",
+            "nej"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "telefonen"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "lars",
+        "simple": "Ha det så bra i Malmö!",
+        "standard": "Varsågod, och ha det så bra i Malmö!",
+        "english": "You're welcome, and have a great time in Malmö!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "lars",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, tåget till Köpenhamn var så högt. En gång till?",
+        "english": "Sorry, the Copenhagen train was so loud. Once more?"
+      }
+    },
+    {
+      "id": "fb_copenhagen",
+      "keywords": [
+        "köpenhamn",
+        "danmark",
+        "tåg"
+      ],
+      "line": {
+        "speaker": "lars",
+        "simple": "Köpenhamn? Trettio minuter!",
+        "standard": "Till Köpenhamn tar tåget bara trettio minuter.",
+        "english": "The train to Copenhagen only takes thirty minutes.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

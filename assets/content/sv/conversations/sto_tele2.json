@@ -1,0 +1,228 @@
+{
+  "id": "sto_tele2",
+  "title": "A Hammarby fan",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "jonas",
+        "simple": "Hej! Ska du på matchen?",
+        "standard": "Tjena! Ska du också på matchen ikväll?",
+        "english": "Hey! Are you going to the match tonight too?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Jonas"
+          },
+          {
+            "type": "icon",
+            "icon": "football"
+          },
+          {
+            "type": "highlight",
+            "word": "matchen"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja det ska jag",
+            "ja jag ska på matchen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "ska"
+            ]
+          ],
+          "next": "ask_team"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej",
+            "nej jag tittar bara",
+            "nej jag är turist"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "tittar",
+              "turist"
+            ]
+          ],
+          "next": "ask_team"
+        }
+      ]
+    },
+    {
+      "id": "ask_team",
+      "line": {
+        "speaker": "jonas",
+        "simple": "Vilket lag hejar du på?",
+        "standard": "Vilket lag hejar du på?",
+        "english": "Which team do you support?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "lag"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_hammarby",
+          "teaches": "jag hejar på ...",
+          "accept": [
+            "Hammarby",
+            "jag hejar på Hammarby",
+            "Bajen"
+          ],
+          "requireAny": [
+            [
+              "hammarby",
+              "bajen"
+            ]
+          ],
+          "next": "hammarby"
+        },
+        {
+          "id": "r_other",
+          "accept": [
+            "inget lag",
+            "jag vet inte",
+            "jag gillar inte fotboll"
+          ],
+          "requireAny": [
+            [
+              "inget",
+              "vet",
+              "inte"
+            ]
+          ],
+          "next": "other"
+        }
+      ]
+    },
+    {
+      "id": "hammarby",
+      "line": {
+        "speaker": "jonas",
+        "simple": "Ja! Bajen är bäst!",
+        "standard": "Ja! Heja Bajen! Grönt och vitt!",
+        "english": "Yes! Come on Bajen! Green and white!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Bajen"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_sing"
+    },
+    {
+      "id": "other",
+      "line": {
+        "speaker": "jonas",
+        "simple": "Då blir du Bajen idag!",
+        "standard": "Då blir du ett Bajen-fan idag!",
+        "english": "Then you'll be a Bajen fan today!"
+      },
+      "autoAdvanceTo": "ask_sing"
+    },
+    {
+      "id": "ask_sing",
+      "line": {
+        "speaker": "jonas",
+        "simple": "Kan du sjunga med?",
+        "standard": "Kan du sjunga med oss?",
+        "english": "Can you sing along with us?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "sjunga"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_try",
+          "accept": [
+            "jag kan försöka",
+            "ja",
+            "kanske lite"
+          ],
+          "requireAny": [
+            [
+              "försöka",
+              "ja",
+              "kanske"
+            ]
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "r_no_sing",
+          "accept": [
+            "nej",
+            "nej jag kan inte sjunga",
+            "inte alls"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inte"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "jonas",
+        "simple": "Kom igen! Vi ses där!",
+        "standard": "Kom igen, det blir kul! Vi ses på arenan!",
+        "english": "Come on, it'll be fun! See you at the arena!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "jonas",
+        "simple": "Va? Alla sjunger!",
+        "standard": "Va? Alla sjunger så högt. En gång till!",
+        "english": "What? Everyone's singing so loudly. Once more!"
+      }
+    },
+    {
+      "id": "fb_ticket",
+      "keywords": [
+        "biljett",
+        "kostar"
+      ],
+      "line": {
+        "speaker": "jonas",
+        "simple": "Biljetter vid ingången.",
+        "standard": "Du köper biljetter vid ingången, där borta.",
+        "english": "You buy tickets at the entrance, over there.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "ticket"
+          }
+        ]
+      }
+    }
+  ]
+}

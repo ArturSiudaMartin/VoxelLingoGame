@@ -1,0 +1,269 @@
+{
+  "_comment": "Third of the three stops that earn the Travel badge.",
+  "id": "sto_taxi",
+  "title": "Taxi rank",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "olle",
+        "simple": "Hej! Vart ska du?",
+        "standard": "Hej! Hoppa in. Vart ska du?",
+        "english": "Hi! Hop in. Where are you going?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Olle"
+          },
+          {
+            "type": "icon",
+            "icon": "taxi"
+          },
+          {
+            "type": "highlight",
+            "word": "Vart"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_stadium",
+          "teaches": "till + place",
+          "accept": [
+            "till Strawberry Arena",
+            "till arenan",
+            "till fotbollen"
+          ],
+          "requireAny": [
+            [
+              "arena",
+              "arenan",
+              "fotboll",
+              "fotbollen",
+              "strawberry"
+            ]
+          ],
+          "next": "how_long"
+        },
+        {
+          "id": "r_station",
+          "accept": [
+            "till centralen",
+            "till stationen",
+            "till centralstationen"
+          ],
+          "requireAny": [
+            [
+              "central",
+              "centralen",
+              "stationen"
+            ]
+          ],
+          "next": "how_long"
+        }
+      ]
+    },
+    {
+      "id": "how_long",
+      "line": {
+        "speaker": "olle",
+        "simple": "Okej. Det tar tjugo minuter.",
+        "standard": "Inga problem. Det tar ungefär tjugo minuter.",
+        "english": "No problem. It takes about twenty minutes.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "minuter"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_hurry"
+    },
+    {
+      "id": "ask_hurry",
+      "line": {
+        "speaker": "olle",
+        "simple": "Har du bråttom?",
+        "standard": "Har du bråttom idag?",
+        "english": "Are you in a hurry today?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "bråttom"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja lite",
+            "ja jag har bråttom",
+            "ja matchen börjar snart"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "bråttom",
+              "snart"
+            ]
+          ],
+          "next": "hurry"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej",
+            "nej ingen brådska",
+            "nej jag har tid"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "tid",
+              "ingen"
+            ]
+          ],
+          "next": "calm"
+        }
+      ]
+    },
+    {
+      "id": "hurry",
+      "line": {
+        "speaker": "olle",
+        "simple": "Okej, jag tar en snabbare väg!",
+        "standard": "Okej, då tar jag en snabbare väg!",
+        "english": "Okay, then I'll take a faster way!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "snabbare"
+          }
+        ]
+      },
+      "autoAdvanceTo": "arrive"
+    },
+    {
+      "id": "calm",
+      "line": {
+        "speaker": "olle",
+        "simple": "Skönt. Titta på staden!",
+        "standard": "Skönt. Då kan du titta på staden.",
+        "english": "Nice. Then you can look at the city.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "staden"
+          }
+        ]
+      },
+      "autoAdvanceTo": "arrive"
+    },
+    {
+      "id": "arrive",
+      "line": {
+        "speaker": "olle",
+        "simple": "Vi är framme. Trehundra kronor.",
+        "standard": "Nu är vi framme. Det blir trehundra kronor.",
+        "english": "Now we're here. That's three hundred kronor.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "framme"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_pay",
+          "accept": [
+            "här",
+            "med kort tack",
+            "varsågod"
+          ],
+          "requireAny": [
+            [
+              "här",
+              "kort",
+              "varsågod",
+              "swish"
+            ]
+          ],
+          "next": "receipt"
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "line": {
+        "speaker": "olle",
+        "simple": "Tack! Vill du ha kvitto?",
+        "standard": "Tack så mycket! Vill du ha ett kvitto?",
+        "english": "Thanks a lot! Would you like a receipt?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kvitto"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes_r",
+          "accept": [
+            "ja tack",
+            "ja gärna",
+            "nej tack"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "nej",
+              "tack"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "olle",
+        "simple": "Ha det bra!",
+        "standard": "Varsågod. Ha det bra, och lycka till!",
+        "english": "Here you go. Take care, and good luck!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "olle",
+        "simple": "Va? Radion är på.",
+        "standard": "Förlåt, radion är på. Vad sa du?",
+        "english": "Sorry, the radio's on. What did you say?"
+      }
+    },
+    {
+      "id": "fb_price",
+      "keywords": [
+        "kostar",
+        "pris",
+        "hur mycket"
+      ],
+      "line": {
+        "speaker": "olle",
+        "simple": "Ungefär trehundra kronor.",
+        "standard": "Det kostar ungefär trehundra kronor.",
+        "english": "It costs about three hundred kronor."
+      }
+    }
+  ]
+}

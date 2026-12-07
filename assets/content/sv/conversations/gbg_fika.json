@@ -1,0 +1,292 @@
+{
+  "_comment": "Maja's café: the second of the two stops that earn the Food badge.",
+  "id": "gbg_fika",
+  "title": "Ordering fika",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "maja",
+        "simple": "Hej! Dags för fika?",
+        "standard": "Hej och välkommen! Är det dags för fika?",
+        "english": "Hi and welcome! Is it time for fika?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Maja"
+          },
+          {
+            "type": "icon",
+            "icon": "coffee"
+          },
+          {
+            "type": "highlight",
+            "word": "fika"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja gärna",
+            "ja absolut"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "absolut"
+            ]
+          ],
+          "next": "ask_drink"
+        },
+        {
+          "id": "r_what",
+          "teaches": "vad betyder ...?",
+          "accept": [
+            "vad är fika",
+            "fika",
+            "vad betyder fika"
+          ],
+          "requireAny": [
+            [
+              "vad",
+              "betyder"
+            ]
+          ],
+          "next": "explain"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "line": {
+        "speaker": "maja",
+        "simple": "Fika är kaffe och en bulle!",
+        "standard": "Fika är kaffe och något sött, med vänner. Det gör alla svenskar!",
+        "english": "Fika is coffee and something sweet, with friends. All Swedes do it!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Fika"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_drink"
+    },
+    {
+      "id": "ask_drink",
+      "line": {
+        "speaker": "maja",
+        "simple": "Vad vill du dricka?",
+        "standard": "Vad vill du dricka? Kaffe, te eller choklad?",
+        "english": "What would you like to drink? Coffee, tea or hot chocolate?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "dricka"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_coffee",
+          "accept": [
+            "en kaffe",
+            "kaffe tack",
+            "en kaffe tack"
+          ],
+          "requireAny": [
+            [
+              "kaffe"
+            ]
+          ],
+          "next": "ask_sweet",
+          "slips": [
+            {
+              "id": "slip_ett_kaffe",
+              "triggers": [
+                "ett kaffe"
+              ],
+              "correctedNodeId": "correct_en",
+              "targetWord": "en"
+            }
+          ]
+        },
+        {
+          "id": "r_other",
+          "accept": [
+            "te",
+            "choklad",
+            "en varm choklad tack"
+          ],
+          "requireAny": [
+            [
+              "te",
+              "choklad"
+            ]
+          ],
+          "next": "ask_sweet"
+        }
+      ]
+    },
+    {
+      "id": "correct_en",
+      "line": {
+        "speaker": "maja",
+        "simple": "En kaffe, perfekt.",
+        "standard": "En kaffe, perfekt. Och något sött?",
+        "english": "A coffee, perfect. And something sweet?",
+        "emphasize": "En",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "En"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_sweet"
+    },
+    {
+      "id": "ask_sweet",
+      "line": {
+        "speaker": "maja",
+        "simple": "Kanelbulle eller kaka?",
+        "standard": "Vill du ha en kanelbulle eller en chokladboll?",
+        "english": "Would you like a cinnamon bun or a chocolate ball?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "bun"
+          },
+          {
+            "type": "highlight",
+            "word": "kanelbulle"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_bun",
+          "teaches": "en kanelbulle",
+          "accept": [
+            "en kanelbulle",
+            "kanelbulle tack",
+            "en kanelbulle tack"
+          ],
+          "requireAny": [
+            [
+              "kanelbulle",
+              "bulle"
+            ]
+          ],
+          "next": "warm"
+        },
+        {
+          "id": "r_ball",
+          "accept": [
+            "en chokladboll",
+            "chokladboll tack",
+            "chokladboll"
+          ],
+          "requireAny": [
+            [
+              "chokladboll"
+            ]
+          ],
+          "next": "pay"
+        }
+      ]
+    },
+    {
+      "id": "warm",
+      "line": {
+        "speaker": "maja",
+        "simple": "Den är nygräddad!",
+        "standard": "Bra val! Den är alldeles nygräddad.",
+        "english": "Good choice! It's just out of the oven.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "nygräddad"
+          }
+        ]
+      },
+      "autoAdvanceTo": "pay"
+    },
+    {
+      "id": "pay",
+      "line": {
+        "speaker": "maja",
+        "simple": "Femtiofem kronor.",
+        "standard": "Då blir det femtiofem kronor, tack.",
+        "english": "Then it's fifty-five kronor, please.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_pay",
+          "accept": [
+            "här",
+            "varsågod",
+            "med kort tack"
+          ],
+          "requireAny": [
+            [
+              "här",
+              "varsågod",
+              "kort",
+              "swish"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "maja",
+        "simple": "Tack! Mysig fika!",
+        "standard": "Tack så mycket! Ha en mysig fika!",
+        "english": "Thanks a lot! Enjoy your fika!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "maja",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, det är fullt idag. Vad sa du?",
+        "english": "Sorry, it's packed today. What did you say?"
+      }
+    },
+    {
+      "id": "fb_milk",
+      "keywords": [
+        "mjölk",
+        "laktos",
+        "vegan"
+      ],
+      "line": {
+        "speaker": "maja",
+        "simple": "Vi har havremjölk.",
+        "standard": "Vi har havremjölk också, om du vill.",
+        "english": "We have oat milk too, if you like."
+      }
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "_comment": "The last Stockholm stop, after the taxi.",
+  "id": "sto_arena",
+  "title": "At Strawberry Arena",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "kalle",
+        "simple": "Hej! Jag heter Kalle.",
+        "standard": "Hej! Jag heter Kalle. Välkommen till Strawberry Arena!",
+        "english": "Hi! My name is Kalle. Welcome to Strawberry Arena!",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Kalle"
+          },
+          {
+            "type": "icon",
+            "icon": "football"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_like"
+    },
+    {
+      "id": "ask_like",
+      "line": {
+        "speaker": "kalle",
+        "simple": "Gillar du fotboll?",
+        "standard": "Gillar du fotboll?",
+        "english": "Do you like football?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "fotboll"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "jag gillar ...",
+          "accept": [
+            "ja",
+            "ja jag gillar fotboll",
+            "ja jättemycket"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gillar",
+              "älskar"
+            ]
+          ],
+          "next": "ask_play"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej",
+            "inte så mycket",
+            "nej inte så mycket"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inte"
+            ]
+          ],
+          "next": "no_like"
+        }
+      ]
+    },
+    {
+      "id": "no_like",
+      "line": {
+        "speaker": "kalle",
+        "simple": "Ingen fara! Det är kul ändå.",
+        "standard": "Ingen fara! Det är kul att titta ändå.",
+        "english": "No problem! It's still fun to watch."
+      },
+      "autoAdvanceTo": "ask_play"
+    },
+    {
+      "id": "ask_play",
+      "line": {
+        "speaker": "kalle",
+        "simple": "Spelar du själv?",
+        "standard": "Spelar du fotboll själv?",
+        "english": "Do you play football yourself?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Spelar"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_play",
+          "accept": [
+            "ja ibland",
+            "ja jag spelar",
+            "ja på helgen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "spelar",
+              "ibland"
+            ]
+          ],
+          "next": "great"
+        },
+        {
+          "id": "r_watch",
+          "accept": [
+            "nej jag tittar bara",
+            "nej",
+            "bara på tv"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "tittar",
+              "tv"
+            ]
+          ],
+          "next": "great"
+        }
+      ]
+    },
+    {
+      "id": "great",
+      "line": {
+        "speaker": "kalle",
+        "simple": "Kul! Landslaget spelar här.",
+        "standard": "Kul! Det svenska landslaget spelar här.",
+        "english": "Fun! The Swedish national team plays here.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "landslaget"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_seat"
+    },
+    {
+      "id": "ask_seat",
+      "line": {
+        "speaker": "kalle",
+        "simple": "Var sitter du?",
+        "standard": "Vilken plats har du? Var sitter du?",
+        "english": "Which seat do you have? Where are you sitting?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "ticket"
+          },
+          {
+            "type": "highlight",
+            "word": "sitter"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_seat",
+          "accept": [
+            "rad tio",
+            "jag sitter på rad tio",
+            "plats tolv"
+          ],
+          "requireAny": [
+            [
+              "rad",
+              "plats",
+              "sitter"
+            ]
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "r_dont_know",
+          "accept": [
+            "jag vet inte",
+            "vet inte",
+            "här är biljetten"
+          ],
+          "requireAny": [
+            [
+              "vet",
+              "biljetten"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "kalle",
+        "simple": "Där uppe! Ha det kul!",
+        "standard": "Det är där uppe, till höger. Ha en riktigt kul match!",
+        "english": "It's up there, on the right. Have a really fun match!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "kalle",
+        "simple": "Förlåt? Det är så mycket folk!",
+        "standard": "Förlåt, det är så mycket folk här. En gång till?",
+        "english": "Sorry, it's so crowded here. Once more?"
+      }
+    },
+    {
+      "id": "fb_food",
+      "keywords": [
+        "mat",
+        "korv",
+        "hungrig",
+        "äta"
+      ],
+      "line": {
+        "speaker": "kalle",
+        "simple": "Korv finns där borta.",
+        "standard": "Vill du ha en korv? Den finns där borta.",
+        "english": "Would you like a hot dog? They're over there."
+      }
+    }
+  ]
+}

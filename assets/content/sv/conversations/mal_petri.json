@@ -1,0 +1,222 @@
+{
+  "id": "mal_petri",
+  "title": "Do you speak Swedish?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "birgitta",
+        "simple": "Hej! Pratar du svenska?",
+        "standard": "Goddag! Pratar du svenska?",
+        "english": "Good day! Do you speak Swedish?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Birgitta"
+          },
+          {
+            "type": "highlight",
+            "word": "svenska"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_little",
+          "teaches": "jag pratar lite svenska",
+          "accept": [
+            "lite",
+            "ja lite",
+            "jag pratar lite svenska"
+          ],
+          "requireAny": [
+            [
+              "lite",
+              "ja"
+            ]
+          ],
+          "next": "skanska"
+        },
+        {
+          "id": "r_learning",
+          "accept": [
+            "jag lär mig",
+            "jag lär mig svenska",
+            "inte så bra"
+          ],
+          "requireAny": [
+            [
+              "lär",
+              "inte"
+            ]
+          ],
+          "next": "skanska"
+        }
+      ]
+    },
+    {
+      "id": "skanska",
+      "line": {
+        "speaker": "birgitta",
+        "simple": "Här pratar vi skånska!",
+        "standard": "Bra! Men här i Malmö pratar vi skånska. Det låter lite annorlunda.",
+        "english": "Good! But here in Malmö we speak Skåne dialect. It sounds a bit different.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "skånska"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_understand",
+          "accept": [
+            "jag förstår",
+            "jag förstår lite",
+            "okej"
+          ],
+          "requireAny": [
+            [
+              "förstår",
+              "okej"
+            ]
+          ],
+          "next": "ask_slow"
+        },
+        {
+          "id": "r_not",
+          "accept": [
+            "jag förstår inte",
+            "förlåt jag förstår inte",
+            "kan du prata långsamt"
+          ],
+          "requireAny": [
+            [
+              "inte",
+              "långsamt"
+            ]
+          ],
+          "next": "slow"
+        }
+      ]
+    },
+    {
+      "id": "slow",
+      "line": {
+        "speaker": "birgitta",
+        "simple": "Jag pratar långsamt.",
+        "standard": "Ingen fara, jag pratar långsamt för dig.",
+        "english": "No problem, I'll speak slowly for you.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "långsamt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_slow"
+    },
+    {
+      "id": "ask_slow",
+      "line": {
+        "speaker": "birgitta",
+        "simple": "Vill du se kyrkan?",
+        "standard": "Vill du se kyrkan inifrån?",
+        "english": "Would you like to see the church inside?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kyrkan"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja gärna",
+            "ja tack",
+            "ja är den öppen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna"
+            ]
+          ],
+          "next": "inside"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "inte nu",
+            "nej jag har inte tid"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inte"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "line": {
+        "speaker": "birgitta",
+        "simple": "Den är från tretton hundra!",
+        "standard": "Kom in! Kyrkan är från tretton hundra-talet.",
+        "english": "Come in! The church is from the thirteen hundreds.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "tretton"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "birgitta",
+        "simple": "Ha det gott!",
+        "standard": "Ha det gott, och lycka till med svenskan!",
+        "english": "Take care, and good luck with your Swedish!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "birgitta",
+        "simple": "Va? En gång till.",
+        "standard": "Va sa du? En gång till, tack.",
+        "english": "What did you say? Once more, please."
+      }
+    },
+    {
+      "id": "fb_english",
+      "keywords": [
+        "english",
+        "svårt",
+        "sorry"
+      ],
+      "line": {
+        "speaker": "birgitta",
+        "simple": "Svenska är svårt, va?",
+        "standard": "Svenska är svårt, va? Men du klarar det!",
+        "english": "Swedish is hard, isn't it? But you can do it!"
+      }
+    }
+  ]
+}

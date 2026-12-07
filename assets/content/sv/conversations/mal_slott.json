@@ -1,0 +1,195 @@
+{
+  "id": "mal_slott",
+  "title": "Is it beautiful?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "ebba",
+        "simple": "Hej! Är det inte vackert?",
+        "standard": "Hej! Visst är slottet vackert?",
+        "english": "Hi! Isn't the castle beautiful?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Ebba"
+          },
+          {
+            "type": "highlight",
+            "word": "vackert"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "det är vackert",
+          "accept": [
+            "ja det är vackert",
+            "ja jättevackert",
+            "ja mycket vackert"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "vackert",
+              "fint"
+            ]
+          ],
+          "next": "ask_old"
+        },
+        {
+          "id": "r_so",
+          "accept": [
+            "det är okej",
+            "lite",
+            "nej inte så"
+          ],
+          "requireAny": [
+            [
+              "okej",
+              "lite",
+              "inte"
+            ]
+          ],
+          "next": "ask_old"
+        }
+      ]
+    },
+    {
+      "id": "ask_old",
+      "line": {
+        "speaker": "ebba",
+        "simple": "Det är gammalt.",
+        "standard": "Malmöhus är nästan femhundra år gammalt.",
+        "english": "Malmöhus is almost five hundred years old.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "gammalt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_inside"
+    },
+    {
+      "id": "ask_inside",
+      "line": {
+        "speaker": "ebba",
+        "simple": "Vill du se ett museum?",
+        "standard": "Vill du gå in? Det finns ett museum inne.",
+        "english": "Do you want to go in? There's a museum inside.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "museum"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja gärna",
+            "ja",
+            "vad finns där"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "vad"
+            ]
+          ],
+          "next": "inside"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "jag vill gå i parken",
+            "nej"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "parken"
+            ]
+          ],
+          "next": "park"
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "line": {
+        "speaker": "ebba",
+        "simple": "Det finns ett akvarium!",
+        "standard": "Där finns konst, historia och ett akvarium!",
+        "english": "There's art, history and an aquarium!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "akvarium"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "park",
+      "line": {
+        "speaker": "ebba",
+        "simple": "Parken är fin också.",
+        "standard": "Parken är fin också, med en gammal väderkvarn.",
+        "english": "The park is lovely too, with an old windmill.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Parken"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "ebba",
+        "simple": "Ha en fin dag!",
+        "standard": "Ha en riktigt fin dag i Malmö!",
+        "english": "Have a really nice day in Malmö!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "ebba",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, vad sa du?",
+        "english": "Sorry, what did you say?"
+      }
+    },
+    {
+      "id": "fb_price",
+      "keywords": [
+        "kostar",
+        "pris",
+        "biljett",
+        "student"
+      ],
+      "line": {
+        "speaker": "ebba",
+        "simple": "Studenter går gratis.",
+        "standard": "Det kostar lite, men studenter går gratis.",
+        "english": "It costs a little, but students go free."
+      }
+    }
+  ]
+}

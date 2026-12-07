@@ -1,0 +1,280 @@
+{
+  "id": "mal_triangeln",
+  "title": "A train ticket to Gothenburg",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "lena",
+        "simple": "Hej! Vart vill du åka?",
+        "standard": "Hej! Vart vill du åka idag?",
+        "english": "Hi! Where would you like to go today?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Lena"
+          },
+          {
+            "type": "icon",
+            "icon": "ticket"
+          },
+          {
+            "type": "highlight",
+            "word": "åka"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_gbg",
+          "teaches": "jag vill åka till ...",
+          "accept": [
+            "till Göteborg",
+            "jag vill åka till Göteborg",
+            "en biljett till Göteborg"
+          ],
+          "requireAny": [
+            [
+              "göteborg"
+            ]
+          ],
+          "next": "ask_when"
+        },
+        {
+          "id": "r_sto",
+          "accept": [
+            "till Stockholm",
+            "jag vill åka till Stockholm",
+            "Stockholm"
+          ],
+          "requireAny": [
+            [
+              "stockholm"
+            ]
+          ],
+          "next": "ask_when"
+        }
+      ]
+    },
+    {
+      "id": "ask_when",
+      "line": {
+        "speaker": "lena",
+        "simple": "När vill du åka?",
+        "standard": "När vill du åka? Idag eller i morgon?",
+        "english": "When do you want to go? Today or tomorrow?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "När"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_today",
+          "accept": [
+            "idag",
+            "i eftermiddag",
+            "så snart som möjligt"
+          ],
+          "requireAny": [
+            [
+              "idag",
+              "eftermiddag",
+              "snart"
+            ]
+          ],
+          "next": "times"
+        },
+        {
+          "id": "r_tomorrow",
+          "accept": [
+            "i morgon",
+            "i morgon bitti",
+            "i morgon förmiddag"
+          ],
+          "requireAny": [
+            [
+              "morgon"
+            ]
+          ],
+          "next": "times"
+        }
+      ]
+    },
+    {
+      "id": "times",
+      "line": {
+        "speaker": "lena",
+        "simple": "Ett tåg går klockan två.",
+        "standard": "Det går ett tåg klockan två och ett klockan fyra.",
+        "english": "There's a train at two and one at four.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "tåg"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_two",
+          "accept": [
+            "klockan två",
+            "två",
+            "det första"
+          ],
+          "requireAny": [
+            [
+              "två",
+              "första"
+            ]
+          ],
+          "next": "ask_return"
+        },
+        {
+          "id": "r_four",
+          "accept": [
+            "klockan fyra",
+            "fyra",
+            "det sista"
+          ],
+          "requireAny": [
+            [
+              "fyra",
+              "sista",
+              "andra"
+            ]
+          ],
+          "next": "ask_return"
+        }
+      ]
+    },
+    {
+      "id": "ask_return",
+      "line": {
+        "speaker": "lena",
+        "simple": "Enkel eller tur och retur?",
+        "standard": "Vill du ha enkel biljett eller tur och retur?",
+        "english": "Do you want a single or a return ticket?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "retur"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_single",
+          "teaches": "enkel / tur och retur",
+          "accept": [
+            "enkel",
+            "en enkel",
+            "enkel tack"
+          ],
+          "requireAny": [
+            [
+              "enkel"
+            ]
+          ],
+          "next": "price"
+        },
+        {
+          "id": "r_return",
+          "accept": [
+            "tur och retur",
+            "retur",
+            "tur och retur tack"
+          ],
+          "requireAny": [
+            [
+              "retur"
+            ]
+          ],
+          "next": "price"
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "lena",
+        "simple": "Det blir fyrahundra kronor.",
+        "standard": "Det blir fyrahundra kronor. Plats sju, vagn tre.",
+        "english": "That's four hundred kronor. Seat seven, carriage three.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "tack för hjälpen"
+          ],
+          "requireAny": [
+            [
+              "tack"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "lena",
+        "simple": "Trevlig resa!",
+        "standard": "Varsågod, och trevlig resa!",
+        "english": "You're welcome, and have a nice journey!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "lena",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, högtalaren var så hög. En gång till?",
+        "english": "Sorry, the announcement was so loud. Once more?"
+      }
+    },
+    {
+      "id": "fb_late",
+      "keywords": [
+        "sent",
+        "försenat",
+        "i tid"
+      ],
+      "line": {
+        "speaker": "lena",
+        "simple": "Tåget är tio minuter sent.",
+        "standard": "Tyvärr, tåget är tio minuter sent idag.",
+        "english": "Unfortunately, the train is ten minutes late today.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

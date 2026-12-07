@@ -1,0 +1,215 @@
+{
+  "id": "sto_globen",
+  "title": "Finding the T-bana",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "johan",
+        "simple": "Hej! Behöver du hjälp?",
+        "standard": "Hej! Du ser lite vilsen ut. Behöver du hjälp?",
+        "english": "Hi! You look a bit lost. Do you need help?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Johan"
+          },
+          {
+            "type": "highlight",
+            "word": "hjälp"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_tbana",
+          "teaches": "var är ...?",
+          "accept": [
+            "var är tunnelbanan",
+            "var är t-banan",
+            "jag letar efter tunnelbanan"
+          ],
+          "requireAny": [
+            [
+              "tunnelbanan",
+              "banan",
+              "tunnelbana"
+            ]
+          ],
+          "next": "where"
+        },
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja tack",
+            "ja gärna",
+            "ja jag är vilse"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "vilse"
+            ]
+          ],
+          "next": "ask_where"
+        }
+      ]
+    },
+    {
+      "id": "ask_where",
+      "line": {
+        "speaker": "johan",
+        "simple": "Vart ska du?",
+        "standard": "Okej, vart ska du?",
+        "english": "Okay, where are you going?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Vart"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_center",
+          "accept": [
+            "till centrum",
+            "till stan",
+            "till tunnelbanan"
+          ],
+          "requireAny": [
+            [
+              "centrum",
+              "stan",
+              "tunnelbanan"
+            ]
+          ],
+          "next": "where"
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "line": {
+        "speaker": "johan",
+        "simple": "Gå till vänster. Sen rakt fram.",
+        "standard": "Gå till vänster här, och sen rakt fram. T-banan är där.",
+        "english": "Go left here, and then straight on. The metro is there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "vänster"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_ticket"
+    },
+    {
+      "id": "ask_ticket",
+      "line": {
+        "speaker": "johan",
+        "simple": "Har du ett kort?",
+        "standard": "Har du ett kort till tunnelbanan?",
+        "english": "Do you have a card for the metro?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "ticket"
+          },
+          {
+            "type": "highlight",
+            "word": "kort"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes_c",
+          "accept": [
+            "ja",
+            "ja jag har ett kort",
+            "jag betalar med telefonen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "har",
+              "telefonen"
+            ]
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "r_no_c",
+          "accept": [
+            "nej",
+            "nej var köper man",
+            "nej inget kort"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inget",
+              "köper"
+            ]
+          ],
+          "next": "buy"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "line": {
+        "speaker": "johan",
+        "simple": "Köp det i automaten.",
+        "standard": "Du kan köpa det i automaten, eller betala med kortet.",
+        "english": "You can buy it from the machine, or pay with your card.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "automaten"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "johan",
+        "simple": "Lycka till!",
+        "standard": "Lycka till! Och titta, där är Globen.",
+        "english": "Good luck! And look, there's Globen."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "johan",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, en gång till? Bussen var så högljudd.",
+        "english": "Sorry, once more? The bus was so loud."
+      }
+    },
+    {
+      "id": "fb_globen",
+      "keywords": [
+        "globen",
+        "vad är",
+        "arena"
+      ],
+      "line": {
+        "speaker": "johan",
+        "simple": "Det är en stor arena.",
+        "standard": "Globen är en stor, rund arena. Man har konserter där.",
+        "english": "Globen is a big round arena. They have concerts there."
+      }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "id": "mal_ribersborg",
+  "title": "Sunshine at Ribersborg",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "alva",
+        "simple": "Hej! Vilket väder!",
+        "standard": "Hej! Vilket fint väder idag!",
+        "english": "Hi! What lovely weather today!",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Alva"
+          },
+          {
+            "type": "icon",
+            "icon": "parasol"
+          },
+          {
+            "type": "highlight",
+            "word": "väder"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "det är varmt",
+          "accept": [
+            "ja jättefint",
+            "ja det är varmt",
+            "ja så skönt"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "fint",
+              "varmt",
+              "skönt"
+            ]
+          ],
+          "next": "ask_swim"
+        },
+        {
+          "id": "r_cold",
+          "accept": [
+            "det är kallt",
+            "lite kallt",
+            "nej det är kallt"
+          ],
+          "requireAny": [
+            [
+              "kallt",
+              "kall"
+            ]
+          ],
+          "next": "ask_swim"
+        }
+      ]
+    },
+    {
+      "id": "ask_swim",
+      "line": {
+        "speaker": "alva",
+        "simple": "Ska du bada?",
+        "standard": "Ska du bada i havet idag?",
+        "english": "Are you going to swim in the sea today?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "bada"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja",
+            "ja kanske",
+            "ja jag ska bada"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "kanske"
+            ]
+          ],
+          "next": "cold_water"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej det är för kallt",
+            "nej",
+            "nej tack"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "kallt"
+            ]
+          ],
+          "next": "sauna"
+        }
+      ]
+    },
+    {
+      "id": "cold_water",
+      "line": {
+        "speaker": "alva",
+        "simple": "Vattnet är kallt!",
+        "standard": "Modigt! Vattnet är bara femton grader.",
+        "english": "Brave! The water is only fifteen degrees.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Vattnet"
+          }
+        ]
+      },
+      "autoAdvanceTo": "sauna"
+    },
+    {
+      "id": "sauna",
+      "line": {
+        "speaker": "alva",
+        "simple": "Prova bastun!",
+        "standard": "Prova bastun vid kallbadhuset. Varmt, sen kallt!",
+        "english": "Try the sauna at the bath house. Warm, then cold!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "bastun"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_ok",
+          "accept": [
+            "okej",
+            "det låter kul",
+            "ja gärna"
+          ],
+          "requireAny": [
+            [
+              "okej",
+              "kul",
+              "gärna",
+              "ja"
+            ]
+          ],
+          "next": "fika"
+        },
+        {
+          "id": "r_no3",
+          "accept": [
+            "nej tack",
+            "för varmt",
+            "nej"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "varmt"
+            ]
+          ],
+          "next": "fika"
+        }
+      ]
+    },
+    {
+      "id": "fika",
+      "line": {
+        "speaker": "alva",
+        "simple": "Sen tar vi fika!",
+        "standard": "Och sen tar vi en fika i solen. Perfekt!",
+        "english": "And then we'll have a coffee break in the sun. Perfect!",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "coffee"
+          },
+          {
+            "type": "highlight",
+            "word": "fika"
+          }
+        ]
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "alva",
+        "simple": "Förlåt? Vinden!",
+        "standard": "Förlåt, vinden tar orden. En gång till?",
+        "english": "Sorry, the wind is taking the words. Once more?"
+      }
+    },
+    {
+      "id": "fb_sun",
+      "keywords": [
+        "sol",
+        "varmt",
+        "solkräm"
+      ],
+      "line": {
+        "speaker": "alva",
+        "simple": "Glöm inte solkräm!",
+        "standard": "Glöm inte solkräm, solen är stark idag.",
+        "english": "Don't forget sun cream, the sun is strong today."
+      }
+    }
+  ]
+}

@@ -43,12 +43,13 @@ class Session extends ChangeNotifier {
 
   /// Sprite keys of everything currently worn, in draw order.
   List<String> get equippedSprites => [
-        for (final id in _progress.equipped.values)
-          if (services.content.cosmetic(id) != null)
-            services.content.cosmetic(id)!.sprite,
-      ];
+    for (final id in _progress.equipped.values)
+      if (services.content.cosmetic(id) != null)
+        services.content.cosmetic(id)!.sprite,
+  ];
 
-  LearningLanguage get language => _profile?.language ?? LearningLanguage.spanish;
+  LearningLanguage get language =>
+      _profile?.language ?? LearningLanguage.spanish;
 
   ProficiencyLevel get level => _profile?.level ?? ProficiencyLevel.beginner;
 
@@ -117,6 +118,47 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Moves the learner to another language.
+  ///
+  /// Each language keeps its own level, beginner test and first conversation:
+  /// the current language's are parked in the progress document and the new
+  /// one's brought back. A language never studied before starts fresh, so the
+  /// router sends the learner through its placement check and intro.
+  Future<void> switchLanguage(LearningLanguage language) async {
+    final current = _profile;
+    if (current == null || current.language == language) return;
+    if (!language.isAvailable) {
+      throw StateError('${language.englishName} has no content yet.');
+    }
+    // Load first: if the content is missing, nothing has changed yet.
+    await services.content.loadLanguage(language);
+
+    _progress.languages[current.language.code] = LanguageState(
+      level: current.level,
+      placementTaken: current.placementTaken,
+      introCompleted: current.introCompleted,
+      placement: _progress.placement,
+    );
+    final saved = _progress.languages.remove(language.code);
+    _progress.placement = saved?.placement;
+    await services.progress.save(current.id, _progress);
+
+    await updateProfile(
+      (p) => p.copyWith(
+        language: language,
+        level: saved?.level ?? ProficiencyLevel.beginner,
+        placementTaken: saved?.placementTaken ?? false,
+        introCompleted: saved?.introCompleted ?? false,
+      ),
+    );
+  }
+
+  /// Badges earned in the language being studied now.
+  int get badgeCount => services.content
+      .badgesFor(language)
+      .where((b) => _progress.hasBadge(b.id))
+      .length;
+
   Future<void> updateSettings(AppSettings Function(AppSettings) change) {
     return updateProfile((p) => p.copyWith(settings: change(p.settings)));
   }
@@ -141,7 +183,9 @@ class Session extends ChangeNotifier {
       (p) => p.copyWith(
         level: outcome.level,
         placementTaken: true,
-        settings: p.settings.copyWith(speechPace: outcome.level.defaultSpeechPace),
+        settings: p.settings.copyWith(
+          speechPace: outcome.level.defaultSpeechPace,
+        ),
       ),
     );
   }

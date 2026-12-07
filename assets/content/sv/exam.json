@@ -1,0 +1,177 @@
+{
+  "_comment": [
+    "Swedish placement bank, the same shape as the Spanish one: ~10 mixed",
+    "questions (written, listening and spoken), weighted so harder items",
+    "count for more, each tagged with the CEFR band it tests. Bands match",
+    "the course: intro/Central/Sergels torg are A1, the rest of Travel and",
+    "Fika & Food A2, the cinnamon-bun station B1."
+  ],
+  "language": "sv",
+  "questions": [
+    {
+      "id": "q1_greeting",
+      "type": "multipleChoice",
+      "level": "a1",
+      "weight": 1.0,
+      "prompt": "Hur säger man \"good morning\"?",
+      "options": [
+        "God morgon",
+        "God natt",
+        "Hej då",
+        "Tack"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q2_listen_name",
+      "type": "listening",
+      "level": "a1",
+      "weight": 1.0,
+      "audioText": "Hej, jag heter Erik.",
+      "promptEnglish": "What did you just hear?",
+      "options": [
+        "He said his name",
+        "He asked for the bill",
+        "He said goodbye",
+        "He asked the time"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q3_speak_name",
+      "type": "spoken",
+      "level": "a1",
+      "weight": 1.5,
+      "prompt": "Vad heter du?",
+      "promptEnglish": "Answer out loud: say your name in Swedish.",
+      "icon": "person",
+      "accept": [
+        "jag heter",
+        "mitt namn är"
+      ],
+      "requireAny": [
+        [
+          "heter",
+          "namn"
+        ]
+      ]
+    },
+    {
+      "id": "q4_numbers",
+      "type": "listening",
+      "level": "a1",
+      "weight": 1.5,
+      "audioText": "Det blir tolv kronor och femtio öre.",
+      "promptEnglish": "How much is it?",
+      "options": [
+        "12.50",
+        "20.50",
+        "2.15",
+        "50.12"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q5_en_ett",
+      "type": "multipleChoice",
+      "level": "a1",
+      "weight": 1.5,
+      "prompt": "Jag vill ha ___ kaffe, tack.",
+      "promptEnglish": "Choose the correct word.",
+      "options": [
+        "en",
+        "ett",
+        "den",
+        "det"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q6_speak_order",
+      "type": "spoken",
+      "level": "a2",
+      "weight": 2.0,
+      "promptEnglish": "You are in a café. Order a coffee and a cinnamon bun, out loud.",
+      "icon": "coffee",
+      "accept": [
+        "en kaffe och en kanelbulle tack",
+        "jag vill ha en kaffe och en kanelbulle",
+        "en kaffe och en kanelbulle"
+      ],
+      "requireAny": [
+        [
+          "kaffe"
+        ],
+        [
+          "kanelbulle",
+          "bulle"
+        ]
+      ]
+    },
+    {
+      "id": "q7_listen_directions",
+      "type": "listening",
+      "level": "a2",
+      "weight": 2.0,
+      "audioText": "Museet ligger till vänster, efter torget.",
+      "promptEnglish": "Where is the museum?",
+      "options": [
+        "On the left, after the square",
+        "On the right, before the square",
+        "Straight on, next to the station",
+        "Behind the hotel"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q8_word_order",
+      "type": "multipleChoice",
+      "level": "a2",
+      "weight": 2.0,
+      "prompt": "Idag ___ till Göteborg.",
+      "promptEnglish": "Choose the correct words.",
+      "options": [
+        "åker jag",
+        "jag åker",
+        "åka jag",
+        "jag åka"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q9_speak_age",
+      "type": "spoken",
+      "level": "a1",
+      "weight": 1.5,
+      "prompt": "Hur gammal är du?",
+      "promptEnglish": "Answer out loud: how old are you?",
+      "icon": "clock",
+      "accept": [
+        "jag är år",
+        "jag är tjugo år",
+        "jag är trettio år"
+      ],
+      "requireAny": [
+        [
+          "är",
+          "år"
+        ]
+      ]
+    },
+    {
+      "id": "q10_past",
+      "type": "multipleChoice",
+      "level": "b1",
+      "weight": 2.0,
+      "prompt": "Igår ___ jag till Malmö med tåget.",
+      "promptEnglish": "Choose the correct word.",
+      "options": [
+        "åkte",
+        "åker",
+        "ska åka",
+        "åka"
+      ],
+      "correctIndex": 0
+    }
+  ]
+}

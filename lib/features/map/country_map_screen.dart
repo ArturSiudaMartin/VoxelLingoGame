@@ -39,7 +39,10 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
   CityDef _defaultCity(Session session) {
     final cities = session.world.cities;
     for (final city in cities) {
-      final unlocked = session.progression.isCityUnlocked(city, session.progress);
+      final unlocked = session.progression.isCityUnlocked(
+        city,
+        session.progress,
+      );
       if (unlocked && _met(session, city) < city.stations.length) return city;
     }
     return cities.first;
@@ -49,9 +52,9 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
       city.stations.where((s) => session.progress.hasCompleted(s.id)).length;
 
   void _enter(CityDef city) {
-    Navigator.of(context).push(
-      BuildingRoute<void>(builder: (_) => StreetScreen(cityId: city.id)),
-    );
+    Navigator.of(
+      context,
+    ).push(BuildingRoute<void>(builder: (_) => StreetScreen(cityId: city.id)));
   }
 
   @override
@@ -77,16 +80,21 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
     final map = LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
-        final box = MapProjection.spain.fitInto(size, margin: 0.07);
-        final outline = countryShape(world.countryId) ?? countryShapes['spain']!;
+        final geography = CountryGeography.of(world.countryId);
+        final box = geography.projection.fitInto(size, margin: 0.07);
+        final outline = countryShape(geography.id)!;
         final positions = {
           for (final city in world.cities)
-            city.id: MapProjection.spain.placeIn(
+            city.id: geography.projection.placeIn(
               box,
-              playableCityPositions[city.id] ?? _fallback(city),
+              geography.cities[city.id] ??
+                  _fallback(city, geography.projection),
             ),
         };
-        final pinSize = (math.min(size.width, size.height) * 0.13).clamp(44.0, 72.0);
+        final pinSize = (math.min(size.width, size.height) * 0.13).clamp(
+          44.0,
+          72.0,
+        );
 
         return Stack(
           clipBehavior: Clip.none,
@@ -113,7 +121,10 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
                 at: positions[city.id]!,
                 size: pinSize,
                 selected: city.id == selected.id,
-                unlocked: session.progression.isCityUnlocked(city, session.progress),
+                unlocked: session.progression.isCityUnlocked(
+                  city,
+                  session.progress,
+                ),
                 met: _met(session, city),
                 onTap: () => setState(() => _selectedId = city.id),
               ),
@@ -141,14 +152,21 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(layout.s(14), layout.s(8), layout.s(14), 0),
+              padding: EdgeInsets.fromLTRB(
+                layout.s(14),
+                layout.s(8),
+                layout.s(14),
+                0,
+              ),
               child: Row(
                 children: [
                   RoundIconButton(
                     icon: Icons.person_rounded,
                     tooltip: 'Profile and wardrobe',
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ProfileScreen(),
+                      ),
                     ),
                   ),
                   Expanded(
@@ -156,7 +174,10 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
                       children: [
                         Text(
                           world.countryName,
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                         Text(
                           'Where to next?',
@@ -173,7 +194,9 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
                     icon: Icons.tune_rounded,
                     tooltip: 'Settings',
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+                      MaterialPageRoute<void>(
+                        builder: (_) => const SettingsScreen(),
+                      ),
                     ),
                   ),
                 ],
@@ -186,12 +209,13 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
               alignment: WrapAlignment.center,
               children: [
                 SoftPill(
-                  label: '${session.progress.streakDays(DateTime.now())} day streak',
+                  label:
+                      '${session.progress.streakDays(DateTime.now())} day streak',
                   materialIcon: Icons.local_fire_department_rounded,
                   textColor: Palette.ink,
                 ),
                 SoftPill(label: '${session.progress.totalStars}', icon: 'star'),
-                SoftPill(label: '${session.progress.badges.length}', icon: 'badge'),
+                SoftPill(label: '${session.badgeCount}', icon: 'badge'),
               ],
             ),
             Expanded(
@@ -231,10 +255,9 @@ class _CountryMapScreenState extends State<CountryMapScreen> {
     );
   }
 
-  static LatLng _fallback(CityDef city) {
+  static LatLng _fallback(CityDef city, MapProjection p) {
     // Content-file fraction back to lat/long, for a city without real
     // coordinates yet.
-    const p = MapProjection.spain;
     return (
       lat: p.north - city.mapY * (p.north - p.south),
       lon: p.west + city.mapX * (p.east - p.west),
@@ -265,13 +288,18 @@ class _RoutePainter extends CustomPainter {
 
       final open = reached[i + 1];
       final paint = Paint()
-        ..color = open ? Palette.lemonShade : Palette.white.withValues(alpha: 0.9)
+        ..color = open
+            ? Palette.lemonShade
+            : Palette.white.withValues(alpha: 0.9)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
         ..strokeCap = StrokeCap.round;
       for (final metric in path.computeMetrics()) {
         for (var d = 0.0; d < metric.length; d += 14) {
-          canvas.drawPath(metric.extractPath(d, math.min(d + 7, metric.length)), paint);
+          canvas.drawPath(
+            metric.extractPath(d, math.min(d + 7, metric.length)),
+            paint,
+          );
         }
       }
     }
@@ -335,22 +363,34 @@ class _CityPin extends StatelessWidget {
                   width: size,
                   height: size,
                   child: CustomPaint(
-                    painter: _RingPainter(progress: progress, active: unlocked, selected: selected),
+                    painter: _RingPainter(
+                      progress: progress,
+                      active: unlocked,
+                      selected: selected,
+                    ),
                     child: Padding(
                       padding: EdgeInsets.all(size * 0.14),
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: unlocked ? Palette.white : Palette.lilac,
-                          boxShadow: AppTheme.softShadow(lift: selected ? 1.0 : 0.6),
+                          boxShadow: AppTheme.softShadow(
+                            lift: selected ? 1.0 : 0.6,
+                          ),
                         ),
                         child: Center(
                           child: unlocked
                               ? VoxelIcon(
-                                  iconKey: city.pathId == 'food' ? 'paella' : 'suitcase',
+                                  iconKey: city.pathId == 'food'
+                                      ? 'paella'
+                                      : 'suitcase',
                                   size: size * 0.4,
                                 )
-                              : Icon(Icons.lock_rounded, size: size * 0.32, color: Palette.inkSoft),
+                              : Icon(
+                                  Icons.lock_rounded,
+                                  size: size * 0.32,
+                                  color: Palette.inkSoft,
+                                ),
                         ),
                       ),
                     ),
@@ -358,7 +398,10 @@ class _CityPin extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: selected ? Palette.ink : Palette.white,
                     borderRadius: BorderRadius.circular(999),
@@ -383,7 +426,11 @@ class _CityPin extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.active, required this.selected});
+  _RingPainter({
+    required this.progress,
+    required this.active,
+    required this.selected,
+  });
 
   final double progress;
   final bool active;
@@ -397,7 +444,10 @@ class _RingPainter extends CustomPainter {
     canvas.drawCircle(
       rect.center,
       size.width / 2,
-      Paint()..color = (selected ? Palette.peach : Palette.white).withValues(alpha: selected ? 0.55 : 0.35),
+      Paint()
+        ..color = (selected ? Palette.peach : Palette.white).withValues(
+          alpha: selected ? 0.55 : 0.35,
+        ),
     );
     canvas.drawArc(
       ring,
@@ -416,7 +466,10 @@ class _RingPainter extends CustomPainter {
         math.pi * 2 * progress,
         false,
         Paint()
-          ..shader = ui.Gradient.sweep(ring.center, const [Palette.lemon, Palette.lemonShade])
+          ..shader = ui.Gradient.sweep(ring.center, const [
+            Palette.lemon,
+            Palette.lemonShade,
+          ])
           ..style = PaintingStyle.stroke
           ..strokeWidth = stroke
           ..strokeCap = StrokeCap.round,
@@ -426,7 +479,9 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress || old.active != active || old.selected != selected;
+      old.progress != progress ||
+      old.active != active ||
+      old.selected != selected;
 }
 
 /// About the selected city, with the way in.
@@ -456,7 +511,10 @@ class _CityCard extends StatelessWidget {
       transitionBuilder: (child, animation) => FadeTransition(
         opacity: animation,
         child: SlideTransition(
-          position: Tween(begin: const Offset(0, 0.08), end: Offset.zero).animate(animation),
+          position: Tween(
+            begin: const Offset(0, 0.08),
+            end: Offset.zero,
+          ).animate(animation),
           child: child,
         ),
       ),
@@ -476,19 +534,32 @@ class _CityCard extends StatelessWidget {
                     color: unlocked ? Palette.lemonLit : Palette.lilac,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: VoxelIcon(iconKey: city.pathId == 'food' ? 'paella' : 'suitcase', size: 30),
+                  child: VoxelIcon(
+                    iconKey: city.pathId == 'food' ? 'paella' : 'suitcase',
+                    size: 30,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(city.name, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+                      Text(
+                        city.name,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       Text(
                         [?pathName, ?city.streetName].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w600, fontSize: 13),
+                        style: const TextStyle(
+                          color: Palette.inkSoft,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -511,13 +582,19 @@ class _CityCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   Text(
                     '$met of $total met',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Palette.inkSoft),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: Palette.inkSoft,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
               VoxelButton(
-                label: met == 0 ? 'Walk into ${city.name}' : (met == total ? 'Visit again' : 'Keep exploring'),
+                label: met == 0
+                    ? 'Walk into ${city.name}'
+                    : (met == total ? 'Visit again' : 'Keep exploring'),
                 materialIcon: Icons.directions_walk_rounded,
                 onPressed: onEnter,
               ),

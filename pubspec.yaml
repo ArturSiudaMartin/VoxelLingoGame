@@ -31,6 +31,8 @@ flutter:
     - assets/content/common/
     - assets/content/es/
     - assets/content/es/conversations/
+    - assets/content/sv/
+    - assets/content/sv/conversations/
 
   # Nunito (SIL Open Font License, see assets/fonts/OFL.txt): rounded
   # letterforms that match the soft UI. Latin subset, which covers every

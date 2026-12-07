@@ -1,0 +1,242 @@
+{
+  "id": "mal_stortorget",
+  "title": "The king on the horse",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Hej! Ser du statyn?",
+        "standard": "Hej! Ser du statyn mitt på torget?",
+        "english": "Hi! Do you see the statue in the middle of the square?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Gunnar"
+          },
+          {
+            "type": "highlight",
+            "word": "statyn"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja vem är det",
+            "ja hästen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "vem",
+              "hästen"
+            ]
+          ],
+          "next": "king"
+        },
+        {
+          "id": "r_who",
+          "teaches": "vem är det?",
+          "accept": [
+            "vem är det",
+            "vem är han",
+            "vem är mannen"
+          ],
+          "requireAny": [
+            [
+              "vem"
+            ]
+          ],
+          "next": "king"
+        }
+      ]
+    },
+    {
+      "id": "king",
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Det är kungen, Karl Gustav.",
+        "standard": "Det är kung Karl den tionde Gustav, på sin häst.",
+        "english": "That's King Karl the tenth Gustav, on his horse.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "crown"
+          },
+          {
+            "type": "highlight",
+            "word": "Gustav"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_skane"
+    },
+    {
+      "id": "ask_skane",
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Skåne var danskt förr.",
+        "standard": "Visste du att Skåne var danskt förr? Han gjorde det svenskt.",
+        "english": "Did you know Skåne used to be Danish? He made it Swedish.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "danskt"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": [
+            "nej det visste jag inte",
+            "nej",
+            "verkligen"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "verkligen",
+              "visste"
+            ]
+          ],
+          "next": "story"
+        },
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja det visste jag",
+            "ja",
+            "ja jag har läst det"
+          ],
+          "requireAny": [
+            [
+              "ja"
+            ]
+          ],
+          "next": "story"
+        }
+      ]
+    },
+    {
+      "id": "story",
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Ja, för länge sedan.",
+        "standard": "Ja, det var för länge sedan, sexton hundra femtioåtta.",
+        "english": "Yes, it was a long time ago, sixteen fifty-eight.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "länge"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "ask_more",
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Vill du se mer?",
+        "standard": "Vill du se mer av Gamla Malmö?",
+        "english": "Would you like to see more of old Malmö?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "mer"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja gärna",
+            "ja tack",
+            "ja vart ska jag gå"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "vart"
+            ]
+          ],
+          "next": "lilla"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej tack",
+            "inte nu",
+            "nej"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inte"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "lilla",
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Gå till Lilla torg.",
+        "standard": "Gå till Lilla torg, där borta. Det är jättemysigt.",
+        "english": "Go to Lilla torg, over there. It's really cosy.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Lilla"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Hej då!",
+        "standard": "Ha det bra, hej då!",
+        "english": "Take care, bye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Va?",
+        "standard": "Va? Förlåt, en gång till.",
+        "english": "What? Sorry, once more."
+      }
+    },
+    {
+      "id": "fb_photo",
+      "keywords": [
+        "foto",
+        "bild"
+      ],
+      "line": {
+        "speaker": "gunnar",
+        "simple": "Ta ett foto härifrån!",
+        "standard": "Ta ett foto härifrån, då ser du både kungen och huset.",
+        "english": "Take a photo from here, then you get both the king and the building."
+      }
+    }
+  ]
+}

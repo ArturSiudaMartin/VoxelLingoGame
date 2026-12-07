@@ -49,26 +49,28 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   Future<void> _chooseLanguage(LearningLanguage language) async {
-    await context.read<Session>().updateProfile((p) => p.copyWith(language: language));
+    await context.read<Session>().updateProfile(
+      (p) => p.copyWith(language: language),
+    );
     if (mounted) setState(() => _step = _Step.avatar);
   }
 
   Future<void> _chooseAvatar(AvatarConfig config) async {
     await context.read<Session>().updateProfile(
-          (p) => p.copyWith(avatar: config, avatarChosen: true),
-        );
+      (p) => p.copyWith(avatar: config, avatarChosen: true),
+    );
     if (mounted) setState(() => _step = _Step.examOffer);
   }
 
   Future<void> _skipExam() async {
     const level = ProficiencyLevel.beginner;
     await context.read<Session>().updateProfile(
-          (p) => p.copyWith(
-            level: level,
-            placementTaken: true,
-            settings: p.settings.copyWith(speechPace: level.defaultSpeechPace),
-          ),
-        );
+      (p) => p.copyWith(
+        level: level,
+        placementTaken: true,
+        settings: p.settings.copyWith(speechPace: level.defaultSpeechPace),
+      ),
+    );
     if (mounted) setState(() => _step = _Step.intro);
   }
 
@@ -95,7 +97,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   Future<void> _completeIntro() async {
-    await context.read<Session>().updateProfile((p) => p.copyWith(introCompleted: true));
+    await context.read<Session>().updateProfile(
+      (p) => p.copyWith(introCompleted: true),
+    );
   }
 
   @override
@@ -105,25 +109,36 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final Widget page = switch (_step) {
       // Before a language is picked there's no country to show, so the globe
       // stands in — and it doubles as the menu of what's available.
-      _Step.language => GlobeBackground(child: _LanguageStep(onChoose: _chooseLanguage)),
+      _Step.language => GlobeBackground(
+        child: _LanguageStep(onChoose: _chooseLanguage),
+      ),
       // From here on the chosen country is the backdrop.
       _Step.avatar => CountryBackdrop(
-          child: AvatarCreatorScreen(
-            initial: session.avatar,
-            playerName: session.requireProfile.displayName,
-            onDone: _chooseAvatar,
-          ),
+        countryId: session.language.countryId,
+
+        child: AvatarCreatorScreen(
+          initial: session.avatar,
+          playerName: session.requireProfile.displayName,
+          onDone: _chooseAvatar,
         ),
+      ),
       _Step.examOffer => CountryBackdrop(
-          child: _ExamOfferStep(
-            onTake: () => setState(() => _step = _Step.exam),
-            onSkip: _skipExam,
-          ),
+        countryId: session.language.countryId,
+
+        child: _ExamOfferStep(
+          onTake: () => setState(() => _step = _Step.exam),
+          onSkip: _skipExam,
         ),
-      _Step.exam => CountryBackdrop(child: PlacementExamScreen(onFinished: _onExamFinished)),
+      ),
+      _Step.exam => CountryBackdrop(
+        countryId: session.language.countryId,
+        child: PlacementExamScreen(onFinished: _onExamFinished),
+      ),
       _Step.result => CountryBackdrop(
-          child: _ResultStep(result: _examResult!, onContinue: _afterResult),
-        ),
+        countryId: session.language.countryId,
+
+        child: _ResultStep(result: _examResult!, onContinue: _afterResult),
+      ),
       _Step.intro => _IntroStep(onCompleted: _completeIntro),
     };
 
@@ -155,25 +170,43 @@ class _LanguageStep extends StatelessWidget {
                 const Text(
                   'What are you here to speak?',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15),
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 const Text(
                   'You can add another language later.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: Palette.inkSoft,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 22),
                 for (final language in LearningLanguage.values)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
-                    child: VoxelPanel(
-                      onTap: () => onChoose(language),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      child: LanguageFlagRow(
-                        countryId: language.countryId,
-                        languageName: language.englishName,
-                        countryName: language.countryName,
+                    child: Opacity(
+                      opacity: language.isAvailable ? 1 : 0.55,
+                      child: VoxelPanel(
+                        onTap: language.isAvailable
+                            ? () => onChoose(language)
+                            : null,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: LanguageFlagRow(
+                          countryId: language.countryId,
+                          languageName: language.englishName,
+                          countryName: language.isAvailable
+                              ? language.countryName
+                              : '${language.countryName} · Coming soon',
+                          enabled: language.isAvailable,
+                        ),
                       ),
                     ),
                   ),
@@ -196,59 +229,86 @@ class _ExamOfferStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final session = context.watch<Session>();
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: ReadableWidth(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, c) => Center(
-                      child: VoxelSprite(
-                        spriteKey: 'greeter_sol',
-                        height: (c.maxHeight * 0.85).clamp(100.0, 260.0),
+          child: LayoutBuilder(
+            // On short phones the greeter shrinks and the page scrolls, so
+            // both buttons always stay reachable.
+            builder: (context, outer) {
+              final panel = VoxelPanel(
+                radius: 26,
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    const Text(
+                      'Where should we start?',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'A quick 5-minute check (listening, choosing and speaking) '
+                      'finds the right pace for you. Or start from the very beginning.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Palette.inkSoft, height: 1.45),
+                    ),
+                    const SizedBox(height: 18),
+                    VoxelButton(
+                      label: 'Take the quick check',
+                      materialIcon: Icons.timer_outlined,
+                      onPressed: onTake,
+                    ),
+                    const SizedBox(height: 10),
+                    VoxelButton(
+                      label: "I'm a complete beginner",
+                      color: Palette.grayLit,
+                      onPressed: onSkip,
+                    ),
+                  ],
                 ),
-                VoxelPanel(
-                  radius: 26,
+              );
+              final sprite = session.world.greeterSprite;
+              if (outer.maxHeight < 600) {
+                return SingleChildScrollView(
                   padding: const EdgeInsets.all(20),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'Where should we start?',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                      Center(
+                        child: VoxelSprite(spriteKey: sprite, height: 110),
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'A quick 5-minute check (listening, choosing and speaking) '
-                        'finds the right pace for you. Or start from the very beginning.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Palette.inkSoft, height: 1.45),
-                      ),
-                      const SizedBox(height: 18),
-                      VoxelButton(
-                        label: 'Take the quick check',
-                        materialIcon: Icons.timer_outlined,
-                        onPressed: onTake,
-                      ),
-                      const SizedBox(height: 10),
-                      VoxelButton(
-                        label: "I'm a complete beginner",
-                        color: Palette.grayLit,
-                        onPressed: onSkip,
-                      ),
+                      const SizedBox(height: 12),
+                      panel,
                     ],
                   ),
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, c) => Center(
+                          child: VoxelSprite(
+                            spriteKey: sprite,
+                            height: (c.maxHeight * 0.85).clamp(100.0, 260.0),
+                          ),
+                        ),
+                      ),
+                    ),
+                    panel,
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
@@ -280,16 +340,25 @@ class _ResultStep extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: const BoxDecoration(color: Palette.lemonLit, shape: BoxShape.circle),
+                      decoration: const BoxDecoration(
+                        color: Palette.lemonLit,
+                        shape: BoxShape.circle,
+                      ),
                       child: const VoxelIcon(iconKey: 'star', size: 48),
                     ),
                     const SizedBox(height: 12),
                     const SectionLabel('Your starting level'),
                     Text(
                       result.level.label,
-                      style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                    Text(result.level.cefrHint, style: const TextStyle(color: Palette.inkSoft)),
+                    Text(
+                      result.level.cefrHint,
+                      style: const TextStyle(color: Palette.inkSoft),
+                    ),
                     if (bands.isNotEmpty) ...[
                       const SizedBox(height: 14),
                       // One chip per band the check covered: the level above
@@ -300,7 +369,10 @@ class _ResultStep extends StatelessWidget {
                         alignment: WrapAlignment.center,
                         children: [
                           for (final band in bands)
-                            _BandChip(label: band.label, passed: result.passed(band)),
+                            _BandChip(
+                              label: band.label,
+                              passed: result.passed(band),
+                            ),
                         ],
                       ),
                     ],
@@ -308,14 +380,16 @@ class _ResultStep extends StatelessWidget {
                     Text(
                       beginnerPaced
                           ? "We'll start with the basics: hello, your name, your age. "
-                              'No reading needed.'
+                                'No reading needed.'
                           : "You've got the basics. Conversations will move at a natural pace.",
                       textAlign: TextAlign.center,
                       style: const TextStyle(height: 1.45),
                     ),
                     const SizedBox(height: 20),
                     VoxelButton(
-                      label: beginnerPaced ? 'Meet your first person' : 'Go to the map',
+                      label: beginnerPaced
+                          ? 'Meet your first person'
+                          : 'Go to the map',
                       onPressed: onContinue,
                     ),
                   ],
@@ -351,12 +425,17 @@ class _BandChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              passed ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              passed
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
               size: 16,
               color: passed ? Palette.lemonShade : Palette.inkSoft,
             ),
             const SizedBox(width: 5),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+            ),
           ],
         ),
       ),

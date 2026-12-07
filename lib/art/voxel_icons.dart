@@ -95,7 +95,7 @@ const Map<String, List<String>> voxelIcons = {
     'KWWWWWWK',
     '.KWWWWK.',
     '..KKKK..',
-    ],
+  ],
   'badge': [
     '..KKKK..',
     '.KYYYYK.',
@@ -175,6 +175,38 @@ const Map<String, List<String>> voxelIcons = {
     'KYYYYYYK',
     'KKKKKKKK',
     '.K.KK.K.',
+    '........',
+  ],
+  // Sweden: the royal palace in Stockholm, Gothenburg's cinnamon buns and
+  // fish market, and the fika that happens everywhere.
+  'crown': [
+    '........',
+    'K..K..K.',
+    'KK.KK.KK',
+    'KYKYYKYK',
+    'KYYYYYYK',
+    'KYYyyYYK',
+    'KKKKKKKK',
+    '........',
+  ],
+  'bun': [
+    '........',
+    '..KKKK..',
+    '.KYyyYK.',
+    'KYyKKyYK',
+    'KYyYKyYK',
+    'KYYyyYYK',
+    '.KKKKKK.',
+    '........',
+  ],
+  'fish': [
+    '........',
+    '.....K..',
+    '.KKKKKK.',
+    'KWWWWKWK',
+    'KWKWWWKK',
+    'KWWWWKWK',
+    '.KKKKKK.',
     '........',
   ],
 };

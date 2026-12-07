@@ -3,50 +3,144 @@
     "Badges are the unlock currency. A badge is granted automatically once",
     "every station in 'awardedFor' is complete, and it can open cities and",
     "stations. Keeping the rules here means adding a path is a content edit,",
-    "not a code change."
+    "not a code change.",
+    "",
+    "'language' says which course a badge belongs to. Spain and Sweden each",
+    "have their own Travel and Food badges, so progress in one never opens a",
+    "city in the other, and the profile shows only the current course's."
   ],
   "badges": [
     {
       "id": "badge_first_words",
+      "language": "es",
       "name": "First Words",
       "description": "Said hello, your name and your age out loud.",
       "icon": "person",
       "grantsCosmeticId": "cos_name_badge",
-      "awardedFor": ["intro_basics"]
+      "awardedFor": [
+        "intro_basics"
+      ]
     },
     {
       "id": "badge_travel",
+      "language": "es",
       "name": "Travel Badge",
       "description": "Handled a guide, a hotel and a taxi in Madrid.",
       "icon": "suitcase",
       "grantsCosmeticId": "cos_travel_cap",
-      "awardedFor": ["madrid_guide", "madrid_hotel", "madrid_taxi"],
-      "unlocksCities": ["barcelona", "valencia"]
+      "awardedFor": [
+        "madrid_guide",
+        "madrid_hotel",
+        "madrid_taxi"
+      ],
+      "unlocksCities": [
+        "barcelona",
+        "valencia"
+      ]
     },
     {
       "id": "badge_explorer",
+      "language": "es",
       "name": "Explorer Badge",
       "description": "Found your way around Barcelona.",
       "icon": "map",
       "grantsCosmeticId": "cos_suitcase",
-      "awardedFor": ["bcn_directions", "bcn_hotel"]
+      "awardedFor": [
+        "bcn_directions",
+        "bcn_hotel"
+      ]
     },
     {
       "id": "badge_food",
+      "language": "es",
       "name": "Food Badge",
       "description": "Shopped and ordered in Valencia.",
       "icon": "bread",
       "grantsCosmeticId": "cos_chef_hat",
-      "awardedFor": ["valencia_market", "valencia_order"],
-      "unlocksStations": ["valencia_paella"]
+      "awardedFor": [
+        "valencia_market",
+        "valencia_order"
+      ],
+      "unlocksStations": [
+        "valencia_paella"
+      ]
     },
     {
       "id": "badge_paella",
+      "language": "es",
       "name": "Paella Badge",
       "description": "Cooked a paella with Rosa, in Spanish.",
       "icon": "paella",
       "grantsCosmeticId": "cos_paella_pan",
-      "awardedFor": ["valencia_paella"]
+      "awardedFor": [
+        "valencia_paella"
+      ]
+    },
+    {
+      "id": "badge_sv_first_words",
+      "language": "sv",
+      "name": "First Words",
+      "description": "Said hej, your name and your age out loud.",
+      "icon": "person",
+      "grantsCosmeticId": "cos_name_badge",
+      "awardedFor": [
+        "sv_intro_basics"
+      ]
+    },
+    {
+      "id": "badge_sv_travel",
+      "language": "sv",
+      "name": "Travel Badge",
+      "description": "Handled a guide, a hotel and a taxi in Stockholm.",
+      "icon": "suitcase",
+      "grantsCosmeticId": "cos_travel_cap",
+      "awardedFor": [
+        "sto_sergels",
+        "sto_hotel",
+        "sto_taxi"
+      ],
+      "unlocksCities": [
+        "goteborg",
+        "malmo"
+      ]
+    },
+    {
+      "id": "badge_sv_explorer",
+      "language": "sv",
+      "name": "Explorer Badge",
+      "description": "Found your way around Malmö.",
+      "icon": "map",
+      "grantsCosmeticId": "cos_suitcase",
+      "awardedFor": [
+        "mal_directions",
+        "mal_hotel"
+      ]
+    },
+    {
+      "id": "badge_sv_food",
+      "language": "sv",
+      "name": "Fika Badge",
+      "description": "Bought fish and ordered fika in Göteborg.",
+      "icon": "coffee",
+      "grantsCosmeticId": "cos_wool_hat",
+      "awardedFor": [
+        "gbg_fish",
+        "gbg_fika"
+      ],
+      "unlocksStations": [
+        "gbg_kanelbulle"
+      ]
+    },
+    {
+      "id": "badge_sv_bun",
+      "language": "sv",
+      "name": "Kanelbulle Badge",
+      "description": "Baked cinnamon buns with Karin, in Swedish.",
+      "icon": "bun",
+      "grantsCosmeticId": "cos_bun_tray",
+      "awardedFor": [
+        "gbg_kanelbulle"
+      ]
     }
   ]
 }

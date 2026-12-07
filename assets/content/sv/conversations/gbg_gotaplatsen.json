@@ -1,0 +1,223 @@
+{
+  "id": "gbg_gotaplatsen",
+  "title": "Who is Poseidon?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "klara",
+        "simple": "Hej! Ser du statyn?",
+        "standard": "Hej! Ser du den stora statyn där?",
+        "english": "Hi! Do you see the big statue there?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Klara"
+          },
+          {
+            "type": "highlight",
+            "word": "statyn"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_who",
+          "teaches": "vem är det?",
+          "accept": [
+            "vem är det",
+            "ja vem är det",
+            "vem är han"
+          ],
+          "requireAny": [
+            [
+              "vem"
+            ]
+          ],
+          "next": "poseidon"
+        },
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja den är stor",
+            "ja jättestor"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "stor"
+            ]
+          ],
+          "next": "poseidon"
+        }
+      ]
+    },
+    {
+      "id": "poseidon",
+      "line": {
+        "speaker": "klara",
+        "simple": "Det är Poseidon.",
+        "standard": "Det är Poseidon, havets gud. Han är Göteborgs symbol.",
+        "english": "That's Poseidon, the god of the sea. He's the symbol of Gothenburg.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Poseidon"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_why"
+    },
+    {
+      "id": "ask_why",
+      "line": {
+        "speaker": "klara",
+        "simple": "Vet du varför havet är viktigt?",
+        "standard": "Vet du varför havet är så viktigt här?",
+        "english": "Do you know why the sea is so important here?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "havet"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_harbour",
+          "accept": [
+            "hamnen",
+            "för hamnen",
+            "båtar"
+          ],
+          "requireAny": [
+            [
+              "hamnen",
+              "båtar",
+              "fisk"
+            ]
+          ],
+          "next": "right"
+        },
+        {
+          "id": "r_dont",
+          "accept": [
+            "nej",
+            "nej varför",
+            "jag vet inte"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "vet",
+              "varför"
+            ]
+          ],
+          "next": "right"
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "line": {
+        "speaker": "klara",
+        "simple": "Göteborg har en stor hamn!",
+        "standard": "Göteborg har den största hamnen i Norden!",
+        "english": "Gothenburg has the biggest port in the Nordic countries!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Göteborg"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_museum"
+    },
+    {
+      "id": "ask_museum",
+      "line": {
+        "speaker": "klara",
+        "simple": "Gillar du museer?",
+        "standard": "Konstmuseet är här bakom. Gillar du museer?",
+        "english": "The art museum is right behind here. Do you like museums?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "museer"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja",
+            "ja mycket",
+            "ja jag gillar museer"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gillar"
+            ]
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "inte så mycket",
+            "nej",
+            "nej inte så mycket"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inte"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "klara",
+        "simple": "Okej! Ha en fin dag!",
+        "standard": "Okej! Ha en riktigt fin dag i Göteborg!",
+        "english": "Okay! Have a really nice day in Gothenburg!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "klara",
+        "simple": "Förlåt? Fontänen!",
+        "standard": "Förlåt, fontänen låter så mycket. En gång till?",
+        "english": "Sorry, the fountain is so loud. Once more?"
+      }
+    },
+    {
+      "id": "fb_avenue",
+      "keywords": [
+        "avenyn",
+        "gatan",
+        "affärer"
+      ],
+      "line": {
+        "speaker": "klara",
+        "simple": "Avenyn går härifrån.",
+        "standard": "Avenyn, den stora gatan, börjar härifrån.",
+        "english": "Avenyn, the big street, starts from here."
+      }
+    }
+  ]
+}
