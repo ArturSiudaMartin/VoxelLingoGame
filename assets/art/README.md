@@ -1,5 +1,17 @@
 # Generated art drop-in folder
 
+**Every character now has detailed art.** The first eight came from an image
+model (below); the rest - the whole Swedish cast and all the street locals -
+are drawn by `tool/draw_characters.py` in the same blocky, shaded, outlined
+style, from a short description of each person (skin, hair, hat, clothes,
+what they hold). To change one, edit its entry in `CAST` and run
+
+```bash
+python tool/draw_characters.py assets/art <key>
+```
+
+(needs Pillow). A new character only needs a new `CAST` entry.
+
 Seven of the eight characters here were **generated through the Higgsfield MCP
 server** and cleaned up with `tool/process_sprites.py`:
 
