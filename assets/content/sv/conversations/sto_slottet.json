@@ -1,0 +1,220 @@
+{
+  "id": "sto_slottet",
+  "title": "Opening hours at the Palace",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "anders",
+        "simple": "God morgon. Det här är slottet.",
+        "standard": "God morgon. Det här är Kungliga slottet.",
+        "english": "Good morning. This is the Royal Palace.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Anders"
+          },
+          {
+            "type": "icon",
+            "icon": "crown"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_help"
+    },
+    {
+      "id": "ask_help",
+      "line": {
+        "speaker": "anders",
+        "simple": "Kan jag hjälpa dig?",
+        "standard": "Kan jag hjälpa dig med något?",
+        "english": "Can I help you with anything?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "hjälpa"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_open",
+          "teaches": "när öppnar ...?",
+          "accept": [
+            "när öppnar slottet",
+            "när öppnar ni",
+            "är det öppet"
+          ],
+          "requireAny": [
+            [
+              "öppnar",
+              "öppet",
+              "när"
+            ]
+          ],
+          "next": "hours"
+        },
+        {
+          "id": "r_guard",
+          "accept": [
+            "när är vaktavlösningen",
+            "vaktavlösningen",
+            "när byter ni vakt"
+          ],
+          "requireAny": [
+            [
+              "vakt",
+              "vaktavlösningen",
+              "byter"
+            ]
+          ],
+          "next": "guard"
+        }
+      ]
+    },
+    {
+      "id": "hours",
+      "line": {
+        "speaker": "anders",
+        "simple": "Det öppnar klockan tio.",
+        "standard": "Slottet öppnar klockan tio och stänger klockan fem.",
+        "english": "The palace opens at ten and closes at five.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "öppnar"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "guard",
+      "line": {
+        "speaker": "anders",
+        "simple": "Klockan tolv, här på gården.",
+        "standard": "Vaktavlösningen är klockan tolv, här på gården.",
+        "english": "The changing of the guard is at twelve, here in the courtyard.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "tolv"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "ask_more",
+      "line": {
+        "speaker": "anders",
+        "simple": "Något annat?",
+        "standard": "Var det något annat?",
+        "english": "Was there anything else?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "annat"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_photo",
+          "teaches": "får jag ...?",
+          "accept": [
+            "får jag ta ett foto",
+            "kan jag fotografera",
+            "ett foto"
+          ],
+          "requireAny": [
+            [
+              "foto",
+              "fotografera",
+              "bild"
+            ]
+          ],
+          "next": "photo"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "nej det var allt",
+            "tack"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "tack",
+              "allt"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "line": {
+        "speaker": "anders",
+        "simple": "Ja, men inte för nära.",
+        "standard": "Ja, det får du. Men inte för nära vakten.",
+        "english": "Yes, you may. But not too close to the guard.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "nära"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "anders",
+        "simple": "Välkommen in!",
+        "standard": "Varsågod, och välkommen in på slottet!",
+        "english": "You're welcome, and welcome into the palace!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "anders",
+        "simple": "Ursäkta, en gång till?",
+        "standard": "Ursäkta, jag hörde inte. En gång till, tack.",
+        "english": "Excuse me, I didn't hear. Once more, please."
+      }
+    },
+    {
+      "id": "fb_king",
+      "keywords": [
+        "kung",
+        "kungen",
+        "bor"
+      ],
+      "line": {
+        "speaker": "anders",
+        "simple": "Kungen bor inte här.",
+        "standard": "Kungen jobbar här, men han bor på Drottningholm.",
+        "english": "The king works here, but he lives at Drottningholm."
+      }
+    }
+  ]
+}

@@ -28,7 +28,8 @@ class SpinningGlobe extends StatefulWidget {
   State<SpinningGlobe> createState() => _SpinningGlobeState();
 }
 
-class _SpinningGlobeState extends State<SpinningGlobe> with SingleTickerProviderStateMixin {
+class _SpinningGlobeState extends State<SpinningGlobe>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _spin = AnimationController(
     vsync: this,
     duration: widget.rotationPeriod,
@@ -134,7 +135,8 @@ class _LandMask {
   static const double step = 6.0;
 
   /// Rows of (latitude, longitude step, land flags per column).
-  static final List<({double lat, double lonStep, List<bool> land})> rows = _build();
+  static final List<({double lat, double lonStep, List<bool> land})> rows =
+      _build();
 
   static List<({double lat, double lonStep, List<bool> land})> _build() {
     final out = <({double lat, double lonStep, List<bool> land})>[];
@@ -156,7 +158,9 @@ class _LandMask {
       if (_inside(lat, lon, landmass)) return true;
     }
     // The taught countries are traced in more detail than their continent.
-    return _inside(lat, lon, spainOutline) || _inside(lat, lon, germanyOutline);
+    return _inside(lat, lon, spainOutline) ||
+        _inside(lat, lon, swedenOutline) ||
+        _inside(lat, lon, germanyOutline);
   }
 
   /// Ray casting in lat/long space.
@@ -165,7 +169,8 @@ class _LandMask {
     for (var i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
       final a = polygon[i];
       final b = polygon[j];
-      final crosses = (a.lat > lat) != (b.lat > lat) &&
+      final crosses =
+          (a.lat > lat) != (b.lat > lat) &&
           lon < (b.lon - a.lon) * (lat - a.lat) / (b.lat - a.lat) + a.lon;
       if (crosses) inside = !inside;
     }
@@ -183,6 +188,7 @@ class _GlobePainter extends CustomPainter {
   /// fraction of the radius. Staggered so close neighbours don't collide.
   static const Map<String, ({LatLng at, double poleScale})> _taught = {
     'spain': (at: (lat: 40.0, lon: -3.7), poleScale: 0.10),
+    'sweden': (at: (lat: 61.5, lon: 15.0), poleScale: 0.15),
     'germany': (at: (lat: 51.0, lon: 10.4), poleScale: 0.19),
   };
 
@@ -199,7 +205,10 @@ class _GlobePainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           centre,
           radius * 1.1,
-          [Palette.oceanLit.withValues(alpha: 0.6), Palette.oceanLit.withValues(alpha: 0)],
+          [
+            Palette.oceanLit.withValues(alpha: 0.6),
+            Palette.oceanLit.withValues(alpha: 0),
+          ],
           [0.85, 1.0],
         ),
     );
@@ -220,7 +229,9 @@ class _GlobePainter extends CustomPainter {
     final spin = turns * 360.0;
     final paint = Paint()..isAntiAlias = false;
     canvas.save();
-    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: centre, radius: radius)));
+    canvas.clipPath(
+      Path()..addOval(Rect.fromCircle(center: centre, radius: radius)),
+    );
 
     final tile = radius * (_LandMask.step * math.pi / 180.0) * 1.25;
     for (final row in _LandMask.rows) {
@@ -259,7 +270,15 @@ class _GlobePainter extends CustomPainter {
     );
 
     for (final entry in _taught.entries) {
-      _plantedFlag(canvas, centre, radius, spin, entry.key, entry.value.at, entry.value.poleScale);
+      _plantedFlag(
+        canvas,
+        centre,
+        radius,
+        spin,
+        entry.key,
+        entry.value.at,
+        entry.value.poleScale,
+      );
     }
   }
 
@@ -285,7 +304,9 @@ class _GlobePainter extends CustomPainter {
     final alpha = 0.4 + 0.6 * presence;
     final poleHeight = radius * poleScale * (0.6 + 0.4 * presence);
     final outward = foot - centre;
-    final direction = outward.distance < 1 ? const Offset(0, -1) : outward / outward.distance;
+    final direction = outward.distance < 1
+        ? const Offset(0, -1)
+        : outward / outward.distance;
     final top = foot + direction * poleHeight;
 
     final pole = Paint()
@@ -305,8 +326,8 @@ class _GlobePainter extends CustomPainter {
     );
   }
 
-  /// Each colour band is its own wavy strip, so the bands follow the ripple
-  /// like real cloth.
+  /// Each colour patch is its own wavy piece, so the bands and crosses
+  /// follow the ripple like real cloth.
   void _wavingFlag(
     Canvas canvas, {
     required Offset top,
@@ -315,33 +336,33 @@ class _GlobePainter extends CustomPainter {
     required String country,
     required double alpha,
   }) {
-    final bands = FlagColours.bandsFor(country);
-    final weights = country == 'spain'
-        ? const [0.25, 0.5, 0.25]
-        : List<double>.filled(bands.length, 1 / bands.length);
     final phase = turns * math.pi * 10;
     final amplitude = height * 0.2;
-    double waveAt(double t) => math.sin(phase + t * math.pi * 2.2) * amplitude * t;
+    double waveAt(double t) =>
+        math.sin(phase + t * math.pi * 2.2) * amplitude * t;
 
-    Path strip(double from, double to) {
+    // One patch of cloth: its top and bottom edges follow the ripple.
+    Path patch(double x0, double x1, double from, double to) {
       final path = Path();
       for (var s = 0; s <= 12; s++) {
-        final t = s / 12;
+        final t = x0 + (x1 - x0) * s / 12;
         final p = Offset(top.dx + width * t, top.dy + from + waveAt(t));
         s == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
       for (var s = 12; s >= 0; s--) {
-        final t = s / 12;
+        final t = x0 + (x1 - x0) * s / 12;
         path.lineTo(top.dx + width * t, top.dy + to + waveAt(t));
       }
       return path..close();
     }
 
-    var bandTop = 0.0;
-    for (var i = 0; i < bands.length; i++) {
-      final h = height * weights[i];
-      canvas.drawPath(strip(bandTop, bandTop + h), Paint()..color = bands[i].withValues(alpha: alpha));
-      bandTop += h;
+    Path strip(double from, double to) => patch(0, 1, from, to);
+
+    for (final p in FlagColours.patchesFor(country)) {
+      canvas.drawPath(
+        patch(p.left, p.right, height * p.top, height * p.bottom),
+        Paint()..color = p.color.withValues(alpha: alpha),
+      );
     }
     canvas.drawPath(
       strip(0, height),

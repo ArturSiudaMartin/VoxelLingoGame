@@ -3,7 +3,7 @@ description: "Voxel-style speaking & listening language learning app."
 publish_to: 'none'
 
 # Recovered from the debug build on the phone (Flutter stable, Dart 3.12.2).
-version: 1.0.0+1
+version: 1.1.1+3
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -31,6 +31,8 @@ flutter:
     - assets/content/common/
     - assets/content/es/
     - assets/content/es/conversations/
+    - assets/content/sv/
+    - assets/content/sv/conversations/
 
   # Nunito (SIL Open Font License, see assets/fonts/OFL.txt): rounded
   # letterforms that match the soft UI. Latin subset, which covers every

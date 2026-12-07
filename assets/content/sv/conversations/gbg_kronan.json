@@ -1,0 +1,206 @@
+{
+  "id": "gbg_kronan",
+  "title": "The way up to Skansen Kronan",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "tobias",
+        "simple": "Hej! Ska du upp?",
+        "standard": "Hej! Ska du upp till Skansen Kronan?",
+        "english": "Hi! Are you going up to Skansen Kronan?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Tobias"
+          },
+          {
+            "type": "highlight",
+            "word": "upp"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "hur går jag?",
+          "accept": [
+            "ja",
+            "ja hur går jag",
+            "ja var är vägen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "hur",
+              "vägen"
+            ]
+          ],
+          "next": "way"
+        },
+        {
+          "id": "r_what",
+          "accept": [
+            "vad är det",
+            "vad är Skansen Kronan",
+            "vad finns där"
+          ],
+          "requireAny": [
+            [
+              "vad"
+            ]
+          ],
+          "next": "what"
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "line": {
+        "speaker": "tobias",
+        "simple": "Ett gammalt torn.",
+        "standard": "Det är ett gammalt försvarstorn, på en kulle.",
+        "english": "It's an old defence tower, on a hill.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "gammalt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "way"
+    },
+    {
+      "id": "way",
+      "line": {
+        "speaker": "tobias",
+        "simple": "Gå uppför trapporna.",
+        "standard": "Gå uppför trapporna där. Det är lite brant!",
+        "english": "Go up the steps there. It's a bit steep!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "trapporna"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_fit"
+    },
+    {
+      "id": "ask_fit",
+      "line": {
+        "speaker": "tobias",
+        "simple": "Orkar du?",
+        "standard": "Orkar du gå uppför?",
+        "english": "Are you up for walking up?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Orkar"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja",
+            "ja inga problem",
+            "ja det klarar jag"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "problem",
+              "klarar"
+            ]
+          ],
+          "next": "view"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej",
+            "det är för brant",
+            "kanske inte"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "brant",
+              "inte"
+            ]
+          ],
+          "next": "slow"
+        }
+      ]
+    },
+    {
+      "id": "slow",
+      "line": {
+        "speaker": "tobias",
+        "simple": "Ta det lugnt.",
+        "standard": "Ta det lugnt, det finns bänkar på vägen.",
+        "english": "Take it easy, there are benches on the way.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "lugnt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "view"
+    },
+    {
+      "id": "view",
+      "line": {
+        "speaker": "tobias",
+        "simple": "Utsikten är fantastisk!",
+        "standard": "Uppe är utsikten över Haga fantastisk!",
+        "english": "At the top the view over Haga is fantastic!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Utsikten"
+          }
+        ]
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "tobias",
+        "simple": "Va?",
+        "standard": "Va? Förlåt, en gång till.",
+        "english": "What? Sorry, once more."
+      }
+    },
+    {
+      "id": "fb_long",
+      "keywords": [
+        "lång",
+        "länge",
+        "minuter",
+        "tid"
+      ],
+      "line": {
+        "speaker": "tobias",
+        "simple": "Fem minuter.",
+        "standard": "Det tar fem minuter att gå upp.",
+        "english": "It takes five minutes to walk up.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

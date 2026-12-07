@@ -1,0 +1,242 @@
+{
+  "id": "mal_kungsparken",
+  "title": "Hiring a bike",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "viktor",
+        "simple": "Hej! Behöver du en cykel?",
+        "standard": "Hej! Behöver du en cykel? Malmö är cykelstaden!",
+        "english": "Hi! Do you need a bike? Malmö is the cycling city!",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Viktor"
+          },
+          {
+            "type": "highlight",
+            "word": "cykel"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "jag vill hyra ...",
+          "accept": [
+            "ja gärna",
+            "ja tack",
+            "ja jag vill hyra en cykel"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "hyra"
+            ]
+          ],
+          "next": "ask_long"
+        },
+        {
+          "id": "r_how",
+          "accept": [
+            "hur fungerar det",
+            "hur gör man",
+            "vad kostar det"
+          ],
+          "requireAny": [
+            [
+              "hur",
+              "kostar",
+              "fungerar"
+            ]
+          ],
+          "next": "how"
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "line": {
+        "speaker": "viktor",
+        "simple": "Du betalar i appen.",
+        "standard": "Det är enkelt. Du betalar i appen och tar en cykel.",
+        "english": "It's easy. You pay in the app and take a bike.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "appen"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_long"
+    },
+    {
+      "id": "ask_long",
+      "line": {
+        "speaker": "viktor",
+        "simple": "För en dag?",
+        "standard": "Vill du ha den för en dag eller tre dagar?",
+        "english": "Do you want it for one day or three days?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "dag"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_day",
+          "accept": [
+            "en dag",
+            "för en dag",
+            "bara en dag"
+          ],
+          "requireAny": [
+            [
+              "en",
+              "dag"
+            ]
+          ],
+          "next": "helmet"
+        },
+        {
+          "id": "r_three",
+          "accept": [
+            "tre dagar",
+            "för tre dagar",
+            "tre"
+          ],
+          "requireAny": [
+            [
+              "tre"
+            ]
+          ],
+          "next": "helmet"
+        }
+      ]
+    },
+    {
+      "id": "helmet",
+      "line": {
+        "speaker": "viktor",
+        "simple": "Vill du ha en hjälm?",
+        "standard": "Vill du ha en hjälm också?",
+        "english": "Would you like a helmet too?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "hjälm"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes_h",
+          "accept": [
+            "ja tack",
+            "ja gärna",
+            "ja säkert"
+          ],
+          "requireAny": [
+            [
+              "ja"
+            ]
+          ],
+          "next": "route"
+        },
+        {
+          "id": "r_no_h",
+          "accept": [
+            "nej tack",
+            "nej det behövs inte",
+            "nej"
+          ],
+          "requireAny": [
+            [
+              "nej"
+            ]
+          ],
+          "next": "route"
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "line": {
+        "speaker": "viktor",
+        "simple": "Cykla längs kanalen!",
+        "standard": "Cykla längs kanalen, sen till havet. Det är jättefint!",
+        "english": "Ride along the canal, then to the sea. It's lovely!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kanalen"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "tack för hjälpen"
+          ],
+          "requireAny": [
+            [
+              "tack"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "viktor",
+        "simple": "Ha en fin tur!",
+        "standard": "Varsågod! Ha en riktigt fin tur!",
+        "english": "You're welcome! Have a really nice ride!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "viktor",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, jag hörde inte. En gång till?",
+        "english": "Sorry, I didn't hear. Once more?"
+      }
+    },
+    {
+      "id": "fb_lock",
+      "keywords": [
+        "lås",
+        "nyckel",
+        "kod"
+      ],
+      "line": {
+        "speaker": "viktor",
+        "simple": "Låset är på cykeln.",
+        "standard": "Låset sitter på cykeln, med koden i appen.",
+        "english": "The lock is on the bike, with the code in the app.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "key"
+          }
+        ]
+      }
+    }
+  ]
+}

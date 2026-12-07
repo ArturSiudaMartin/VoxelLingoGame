@@ -1,0 +1,962 @@
+{
+  "_comment": [
+    "The Swedish world, built the same way as the Spanish one: three cities,",
+    "each one straight street walked forward, a person and a conversation at",
+    "every stop. Stockholm is the hub; the Travel badge opens Göteborg (the",
+    "Fika & Food path) and Malmö (more Travel).",
+    "",
+    "The cast is Swedish too: their sprites are in lib/art/voxel_characters.dart",
+    "under 'Sweden'. Badges are separate from Spain's (badge_sv_*), so earning",
+    "one in Madrid never opens a city here."
+  ],
+  "countryId": "sweden",
+  "countryName": "Sweden",
+  "language": "sv",
+  "introConversation": "sv_intro_basics",
+  "greeter": "linnea",
+  "sampleLine": "Hej! Så här låter jag. Passar den här farten?",
+  "paths": [
+    {
+      "id": "travel",
+      "name": "Travel",
+      "icon": "suitcase",
+      "badge": "badge_sv_travel"
+    },
+    {
+      "id": "food",
+      "name": "Fika & Food",
+      "icon": "bun",
+      "badge": "badge_sv_food"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "linnea",
+      "name": "Linnea",
+      "sprite": "greeter_linnea",
+      "accentHint": "Neutral",
+      "voice": {
+        "pitch": 1.15,
+        "rate": 0.38
+      }
+    },
+    {
+      "id": "gustav",
+      "name": "Gustav",
+      "sprite": "train_gustav",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.86,
+        "rate": 0.42
+      }
+    },
+    {
+      "id": "erik",
+      "name": "Erik",
+      "sprite": "guide_erik",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.92,
+        "rate": 0.45
+      }
+    },
+    {
+      "id": "ingrid",
+      "name": "Ingrid",
+      "sprite": "hotel_ingrid",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 1.22,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "olle",
+      "name": "Olle",
+      "sprite": "taxi_olle",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.82,
+        "rate": 0.5
+      }
+    },
+    {
+      "id": "maja",
+      "name": "Maja",
+      "sprite": "barista_maja",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 1.1,
+        "rate": 0.42
+      }
+    },
+    {
+      "id": "lasse",
+      "name": "Lasse",
+      "sprite": "fish_lasse",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 0.88,
+        "rate": 0.48
+      }
+    },
+    {
+      "id": "karin",
+      "name": "Karin",
+      "sprite": "baker_karin",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 1.08,
+        "rate": 0.4
+      }
+    },
+    {
+      "id": "astrid",
+      "name": "Astrid",
+      "sprite": "local_blonde_bun",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 1.18,
+        "rate": 0.43
+      }
+    },
+    {
+      "id": "nils",
+      "name": "Nils",
+      "sprite": "local_beanie",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.9,
+        "rate": 0.46
+      }
+    },
+    {
+      "id": "sara",
+      "name": "Sara",
+      "sprite": "local_blonde",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 1.24,
+        "rate": 0.45
+      }
+    },
+    {
+      "id": "per",
+      "name": "Per",
+      "sprite": "local_parka",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.95,
+        "rate": 0.47
+      }
+    },
+    {
+      "id": "emma",
+      "name": "Emma",
+      "sprite": "local_scarf",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 1.14,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "bengt",
+      "name": "Bengt",
+      "sprite": "local_beanie",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.8,
+        "rate": 0.48
+      }
+    },
+    {
+      "id": "elsa",
+      "name": "Elsa",
+      "sprite": "local_blonde_bun",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 1.2,
+        "rate": 0.42
+      }
+    },
+    {
+      "id": "anders",
+      "name": "Anders",
+      "sprite": "local_royal_guard",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.84,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "johan",
+      "name": "Johan",
+      "sprite": "local_parka",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.88,
+        "rate": 0.45
+      }
+    },
+    {
+      "id": "jonas",
+      "name": "Jonas",
+      "sprite": "local_scarf",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 1.0,
+        "rate": 0.5
+      }
+    },
+    {
+      "id": "kalle",
+      "name": "Kalle",
+      "sprite": "local_blonde",
+      "accentHint": "Stockholm",
+      "voice": {
+        "pitch": 0.96,
+        "rate": 0.5
+      }
+    },
+    {
+      "id": "lars",
+      "name": "Lars",
+      "sprite": "train_gustav",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 0.9,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "oscar",
+      "name": "Oscar",
+      "sprite": "local_scarf",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 0.98,
+        "rate": 0.48
+      }
+    },
+    {
+      "id": "hanna",
+      "name": "Hanna",
+      "sprite": "local_blonde",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 1.2,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "mats",
+      "name": "Mats",
+      "sprite": "local_sailor",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 0.82,
+        "rate": 0.43
+      }
+    },
+    {
+      "id": "lena",
+      "name": "Lena",
+      "sprite": "local_blonde_bun",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 1.16,
+        "rate": 0.45
+      }
+    },
+    {
+      "id": "viktor",
+      "name": "Viktor",
+      "sprite": "local_beanie",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 0.94,
+        "rate": 0.49
+      }
+    },
+    {
+      "id": "frida",
+      "name": "Frida",
+      "sprite": "local_blonde",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 1.22,
+        "rate": 0.42
+      }
+    },
+    {
+      "id": "birgitta",
+      "name": "Birgitta",
+      "sprite": "local_parka",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 1.1,
+        "rate": 0.4
+      }
+    },
+    {
+      "id": "ali",
+      "name": "Ali",
+      "sprite": "local_beanie",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 0.86,
+        "rate": 0.47
+      }
+    },
+    {
+      "id": "gunnar",
+      "name": "Gunnar",
+      "sprite": "local_parka",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 0.8,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "ebba",
+      "name": "Ebba",
+      "sprite": "local_blonde_bun",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 1.18,
+        "rate": 0.45
+      }
+    },
+    {
+      "id": "axel",
+      "name": "Axel",
+      "sprite": "local_scarf",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 0.96,
+        "rate": 0.46
+      }
+    },
+    {
+      "id": "alva",
+      "name": "Alva",
+      "sprite": "local_blonde",
+      "accentHint": "Malmö",
+      "voice": {
+        "pitch": 1.25,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "bertil",
+      "name": "Bertil",
+      "sprite": "train_gustav",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 0.84,
+        "rate": 0.43
+      }
+    },
+    {
+      "id": "sofia",
+      "name": "Sofia",
+      "sprite": "local_blonde_bun",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 1.12,
+        "rate": 0.42
+      }
+    },
+    {
+      "id": "pelle",
+      "name": "Pelle",
+      "sprite": "local_beanie",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 0.92,
+        "rate": 0.47
+      }
+    },
+    {
+      "id": "klara",
+      "name": "Klara",
+      "sprite": "local_scarf",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 1.22,
+        "rate": 0.46
+      }
+    },
+    {
+      "id": "mikael",
+      "name": "Mikael",
+      "sprite": "local_parka",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 0.88,
+        "rate": 0.44
+      }
+    },
+    {
+      "id": "greta",
+      "name": "Greta",
+      "sprite": "local_blonde",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 1.08,
+        "rate": 0.41
+      }
+    },
+    {
+      "id": "tobias",
+      "name": "Tobias",
+      "sprite": "local_beanie",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 0.9,
+        "rate": 0.45
+      }
+    },
+    {
+      "id": "ida",
+      "name": "Ida",
+      "sprite": "local_blonde_bun",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 1.2,
+        "rate": 0.46
+      }
+    },
+    {
+      "id": "nora",
+      "name": "Nora",
+      "sprite": "local_scarf",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 1.16,
+        "rate": 0.43
+      }
+    },
+    {
+      "id": "filip",
+      "name": "Filip",
+      "sprite": "local_parka",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 0.96,
+        "rate": 0.48
+      }
+    },
+    {
+      "id": "stina",
+      "name": "Stina",
+      "sprite": "local_sailor",
+      "accentHint": "Göteborg",
+      "voice": {
+        "pitch": 1.24,
+        "rate": 0.45
+      }
+    }
+  ],
+  "cities": [
+    {
+      "id": "stockholm",
+      "name": "Stockholm",
+      "path": "travel",
+      "hub": true,
+      "theme": "nordic",
+      "street": "Drottninggatan",
+      "mapX": 0.8,
+      "mapY": 0.26,
+      "stations": [
+        {
+          "id": "sto_central",
+          "name": "Arriving at Stockholm Central",
+          "npc": "gustav",
+          "conversation": "sto_central",
+          "landmark": {
+            "sprite": "train_station",
+            "label": "Stockholms centralstation",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "sto_vasa",
+          "name": "Tickets at the Vasa Museum",
+          "npc": "astrid",
+          "conversation": "sto_vasa",
+          "landmark": {
+            "sprite": "museum",
+            "label": "Vasamuseet",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "sto_djurgarden",
+          "name": "A bike on Djurgården",
+          "npc": "nils",
+          "conversation": "sto_djurgarden",
+          "landmark": {
+            "sprite": "tree",
+            "label": "Djurgården",
+            "scale": 1.3
+          }
+        },
+        {
+          "id": "sto_stadshuset",
+          "name": "A photo at the City Hall",
+          "npc": "sara",
+          "conversation": "sto_stadshuset",
+          "landmark": {
+            "sprite": "landmark_tower",
+            "label": "Stadshuset",
+            "scale": 1.4
+          }
+        },
+        {
+          "id": "sto_skansen",
+          "name": "What is Skansen?",
+          "npc": "per",
+          "conversation": "sto_skansen",
+          "landmark": {
+            "sprite": "monument",
+            "label": "Skansen",
+            "scale": 1.1
+          }
+        },
+        {
+          "id": "sto_sergels",
+          "name": "Sergels torg",
+          "npc": "erik",
+          "conversation": "sto_sergels",
+          "landmark": {
+            "sprite": "kiosk",
+            "label": "Sergels torg"
+          },
+          "requiresStation": "sto_central"
+        },
+        {
+          "id": "sto_hotel",
+          "name": "Hotel on Drottninggatan",
+          "npc": "ingrid",
+          "conversation": "sto_hotel",
+          "landmark": {
+            "sprite": "hotel",
+            "label": "Hotell Drottning"
+          },
+          "requiresStation": "sto_sergels"
+        },
+        {
+          "id": "sto_stortorget",
+          "name": "Lunch at Stortorget",
+          "npc": "emma",
+          "conversation": "sto_stortorget",
+          "landmark": {
+            "sprite": "fountain",
+            "label": "Stortorget"
+          }
+        },
+        {
+          "id": "sto_hotorget",
+          "name": "Bargains at Hötorget",
+          "npc": "bengt",
+          "conversation": "sto_hotorget",
+          "landmark": {
+            "sprite": "stall",
+            "label": "Hötorget"
+          }
+        },
+        {
+          "id": "sto_storkyrkan",
+          "name": "Where are you from?",
+          "npc": "elsa",
+          "conversation": "sto_storkyrkan",
+          "landmark": {
+            "sprite": "cathedral",
+            "label": "Storkyrkan",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "sto_slottet",
+          "name": "Opening hours at the Palace",
+          "npc": "anders",
+          "conversation": "sto_slottet",
+          "landmark": {
+            "sprite": "palace",
+            "label": "Kungliga slottet",
+            "scale": 1.3
+          }
+        },
+        {
+          "id": "sto_taxi",
+          "name": "Taxi rank",
+          "npc": "olle",
+          "conversation": "sto_taxi",
+          "prop": "taxi",
+          "requiresStation": "sto_hotel"
+        },
+        {
+          "id": "sto_globen",
+          "name": "Finding the T-bana",
+          "npc": "johan",
+          "conversation": "sto_globen",
+          "landmark": {
+            "sprite": "bullring",
+            "label": "Globen",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "sto_tele2",
+          "name": "A Hammarby fan",
+          "npc": "jonas",
+          "conversation": "sto_tele2",
+          "landmark": {
+            "sprite": "stadium_atletico",
+            "label": "Johanneshov",
+            "scale": 1.3
+          }
+        },
+        {
+          "id": "sto_arena",
+          "name": "At Strawberry Arena",
+          "npc": "kalle",
+          "conversation": "sto_arena",
+          "landmark": {
+            "sprite": "stadium",
+            "label": "Strawberry Arena",
+            "scale": 1.4
+          },
+          "requiresStation": "sto_taxi"
+        }
+      ]
+    },
+    {
+      "id": "goteborg",
+      "name": "Göteborg",
+      "path": "food",
+      "theme": "nordic",
+      "street": "Kungsportsavenyn",
+      "requiresBadge": "badge_sv_travel",
+      "mapX": 0.17,
+      "mapY": 0.51,
+      "stations": [
+        {
+          "id": "gbg_central",
+          "name": "Arriving at Gothenburg Central",
+          "npc": "bertil",
+          "conversation": "gbg_central",
+          "landmark": {
+            "sprite": "train_station",
+            "label": "Göteborgs centralstation",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "gbg_liseberg",
+          "name": "What time is it?",
+          "npc": "sofia",
+          "conversation": "gbg_liseberg",
+          "landmark": {
+            "sprite": "monument",
+            "label": "Liseberg",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "gbg_saluhallen",
+          "name": "Coffee at Saluhallen",
+          "npc": "pelle",
+          "conversation": "gbg_saluhallen",
+          "landmark": {
+            "sprite": "market",
+            "label": "Stora Saluhallen"
+          }
+        },
+        {
+          "id": "gbg_gotaplatsen",
+          "name": "Who is Poseidon?",
+          "npc": "klara",
+          "conversation": "gbg_gotaplatsen",
+          "landmark": {
+            "sprite": "fountain",
+            "label": "Götaplatsen",
+            "scale": 1.1
+          }
+        },
+        {
+          "id": "gbg_fish",
+          "name": "Fish counter",
+          "npc": "lasse",
+          "conversation": "gbg_fish",
+          "landmark": {
+            "sprite": "market",
+            "label": "Feskekôrka",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "gbg_kronhuset",
+          "name": "Visiting Kronhuset",
+          "npc": "mikael",
+          "conversation": "gbg_kronhuset",
+          "landmark": {
+            "sprite": "landmark_tower",
+            "label": "Kronhuset"
+          }
+        },
+        {
+          "id": "gbg_fika",
+          "name": "Ordering fika",
+          "npc": "maja",
+          "conversation": "gbg_fika",
+          "prop": "table"
+        },
+        {
+          "id": "gbg_domkyrkan",
+          "name": "Opening times at the cathedral",
+          "npc": "greta",
+          "conversation": "gbg_domkyrkan",
+          "landmark": {
+            "sprite": "cathedral",
+            "label": "Domkyrkan",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "gbg_kronan",
+          "name": "The way up to Skansen Kronan",
+          "npc": "tobias",
+          "conversation": "gbg_kronan",
+          "landmark": {
+            "sprite": "landmark_tower",
+            "label": "Skansen Kronan"
+          }
+        },
+        {
+          "id": "gbg_haga",
+          "name": "Do you have brothers and sisters?",
+          "npc": "ida",
+          "conversation": "gbg_haga",
+          "landmark": {
+            "sprite": "stall",
+            "label": "Haga Nygata"
+          }
+        },
+        {
+          "id": "gbg_konstmuseum",
+          "name": "Looking for the toilets",
+          "npc": "nora",
+          "conversation": "gbg_konstmuseum",
+          "landmark": {
+            "sprite": "museum",
+            "label": "Göteborgs konstmuseum"
+          }
+        },
+        {
+          "id": "gbg_universeum",
+          "name": "What do you want to see?",
+          "npc": "filip",
+          "conversation": "gbg_universeum",
+          "landmark": {
+            "sprite": "monument",
+            "label": "Universeum",
+            "scale": 1.3
+          }
+        },
+        {
+          "id": "gbg_hamn",
+          "name": "Is the archipelago near?",
+          "npc": "stina",
+          "conversation": "gbg_hamn",
+          "landmark": {
+            "sprite": "boat",
+            "label": "Göteborgs hamn",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "gbg_kanelbulle",
+          "name": "Baking cinnamon buns",
+          "npc": "karin",
+          "conversation": "gbg_kanelbulle",
+          "prop": "table",
+          "requiresBadge": "badge_sv_food"
+        }
+      ]
+    },
+    {
+      "id": "malmo",
+      "name": "Malmö",
+      "path": "travel",
+      "theme": "seafront",
+      "street": "Södergatan",
+      "requiresBadge": "badge_sv_travel",
+      "mapX": 0.29,
+      "mapY": 0.78,
+      "stations": [
+        {
+          "id": "mal_central",
+          "name": "Arriving at Malmö Central",
+          "npc": "lars",
+          "conversation": "mal_central",
+          "landmark": {
+            "sprite": "train_station",
+            "label": "Malmö centralstation",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "mal_stadion",
+          "name": "Tickets for Malmö FF",
+          "npc": "oscar",
+          "conversation": "mal_stadion",
+          "landmark": {
+            "sprite": "stadium",
+            "label": "Eleda Stadion",
+            "scale": 1.4
+          }
+        },
+        {
+          "id": "mal_torso",
+          "name": "Up the Turning Torso",
+          "npc": "hanna",
+          "conversation": "mal_torso",
+          "landmark": {
+            "sprite": "landmark_tower",
+            "label": "Turning Torso",
+            "scale": 1.6
+          }
+        },
+        {
+          "id": "mal_bron",
+          "name": "A boat trip by the bridge",
+          "npc": "mats",
+          "conversation": "mal_bron",
+          "landmark": {
+            "sprite": "boat",
+            "label": "Öresundsbron",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "mal_triangeln",
+          "name": "A train ticket to Gothenburg",
+          "npc": "lena",
+          "conversation": "mal_triangeln",
+          "landmark": {
+            "sprite": "train_station",
+            "label": "Malmö Triangeln"
+          }
+        },
+        {
+          "id": "mal_kungsparken",
+          "name": "Hiring a bike",
+          "npc": "viktor",
+          "conversation": "mal_kungsparken",
+          "landmark": {
+            "sprite": "tree",
+            "label": "Kungsparken",
+            "scale": 1.3
+          }
+        },
+        {
+          "id": "mal_moderna",
+          "name": "Do you like art?",
+          "npc": "frida",
+          "conversation": "mal_moderna",
+          "landmark": {
+            "sprite": "museum",
+            "label": "Moderna Museet Malmö"
+          }
+        },
+        {
+          "id": "mal_petri",
+          "name": "Do you speak Swedish?",
+          "npc": "birgitta",
+          "conversation": "mal_petri",
+          "landmark": {
+            "sprite": "cathedral",
+            "label": "S:t Petri kyrka",
+            "scale": 1.2
+          }
+        },
+        {
+          "id": "mal_saluhall",
+          "name": "A juice at the food hall",
+          "npc": "ali",
+          "conversation": "mal_saluhall",
+          "landmark": {
+            "sprite": "market",
+            "label": "Malmö Saluhall"
+          }
+        },
+        {
+          "id": "mal_stortorget",
+          "name": "The king on the horse",
+          "npc": "gunnar",
+          "conversation": "mal_stortorget",
+          "landmark": {
+            "sprite": "monument",
+            "label": "Stortorget"
+          }
+        },
+        {
+          "id": "mal_directions",
+          "name": "Asking directions",
+          "npc": "erik",
+          "conversation": "mal_directions",
+          "landmark": {
+            "sprite": "kiosk",
+            "label": "Gustav Adolfs torg"
+          }
+        },
+        {
+          "id": "mal_hotel",
+          "name": "Hotel breakfast",
+          "npc": "ingrid",
+          "conversation": "mal_hotel",
+          "landmark": {
+            "sprite": "hotel",
+            "label": "Hotell Malmö"
+          }
+        },
+        {
+          "id": "mal_slott",
+          "name": "Is it beautiful?",
+          "npc": "ebba",
+          "conversation": "mal_slott",
+          "landmark": {
+            "sprite": "palace",
+            "label": "Malmöhus slott",
+            "scale": 1.3
+          }
+        },
+        {
+          "id": "mal_radhus",
+          "name": "How old is the Town Hall?",
+          "npc": "axel",
+          "conversation": "mal_radhus",
+          "landmark": {
+            "sprite": "landmark_tower",
+            "label": "Rådhuset"
+          }
+        },
+        {
+          "id": "mal_ribersborg",
+          "name": "Sunshine at Ribersborg",
+          "npc": "alva",
+          "conversation": "mal_ribersborg",
+          "landmark": {
+            "sprite": "kiosk",
+            "label": "Ribersborgs kallbadhus"
+          }
+        }
+      ]
+    }
+  ]
+}

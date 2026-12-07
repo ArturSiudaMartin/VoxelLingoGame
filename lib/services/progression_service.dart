@@ -49,7 +49,8 @@ class ProgressionService {
 
     // A conversation can hand over an item directly (the name badge from the
     // very first chat works this way).
-    if (awardedCosmeticId != null && progress.cosmetics.add(awardedCosmeticId)) {
+    if (awardedCosmeticId != null &&
+        progress.cosmetics.add(awardedCosmeticId)) {
       final item = _content.cosmetic(awardedCosmeticId);
       if (item != null) {
         newCosmetics.add(item);
@@ -60,6 +61,7 @@ class ProgressionService {
     // Grant any badge whose station list is now fully complete.
     for (final badge in _content.badges) {
       if (badge.awardedFor.isEmpty) continue;
+      if (!badge.belongsTo(world.languageCode)) continue;
       if (progress.hasBadge(badge.id)) continue;
       final earned = badge.awardedFor.every(progress.hasCompleted);
       if (!earned) continue;
@@ -102,16 +104,16 @@ class ProgressionService {
     final badge = station.requiresBadgeId;
     if (badge != null && !progress.hasBadge(badge)) return false;
     final prerequisite = station.requiresStationId;
-    if (prerequisite != null && !progress.hasCompleted(prerequisite)) return false;
+    if (prerequisite != null && !progress.hasCompleted(prerequisite)) {
+      return false;
+    }
     return true;
   }
 
   /// Human-readable reason a locked thing is locked, for the UI hint.
   String lockReasonForCity(CityDef city) {
     final badge = _content.badge(city.requiresBadgeId ?? '');
-    return badge == null
-        ? 'Locked'
-        : 'Earn the ${badge.name} to travel here';
+    return badge == null ? 'Locked' : 'Earn the ${badge.name} to travel here';
   }
 
   String lockReasonForStation(StationDef station, WorldDef world) {

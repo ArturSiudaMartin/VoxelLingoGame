@@ -1,0 +1,233 @@
+{
+  "id": "sto_djurgarden",
+  "title": "A bike on Djurgården",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "nils",
+        "simple": "Hej! Vill du hyra en cykel?",
+        "standard": "Hej hej! Vill du hyra en cykel på Djurgården?",
+        "english": "Hi there! Do you want to rent a bike on Djurgården?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Nils"
+          },
+          {
+            "type": "highlight",
+            "word": "cykel"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "ja gärna",
+          "accept": [
+            "ja gärna",
+            "ja tack",
+            "ja jag vill hyra en cykel"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna"
+            ]
+          ],
+          "next": "ask_time"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "nej jag vill gå",
+            "inte idag"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inte"
+            ]
+          ],
+          "next": "walk"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "line": {
+        "speaker": "nils",
+        "simple": "Okej! Gå längs vattnet.",
+        "standard": "Okej! Då kan du gå längs vattnet, det är jättefint.",
+        "english": "Okay! Then you can walk along the water, it's lovely."
+      },
+      "autoAdvanceTo": "ask_weather"
+    },
+    {
+      "id": "ask_time",
+      "line": {
+        "speaker": "nils",
+        "simple": "Hur länge vill du ha den?",
+        "standard": "Toppen. Hur länge vill du ha cykeln?",
+        "english": "Great. How long do you want the bike for?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "länge"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_hour",
+          "teaches": "en timme",
+          "accept": [
+            "en timme",
+            "en timme tack",
+            "jag vill ha den en timme"
+          ],
+          "requireAny": [
+            [
+              "timme"
+            ]
+          ],
+          "next": "price"
+        },
+        {
+          "id": "r_day",
+          "accept": [
+            "hela dagen",
+            "en dag",
+            "jag vill ha den hela dagen"
+          ],
+          "requireAny": [
+            [
+              "dag",
+              "dagen"
+            ]
+          ],
+          "next": "price"
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "nils",
+        "simple": "Det kostar hundra kronor.",
+        "standard": "Det kostar hundra kronor. Hjälmen ingår.",
+        "english": "It costs a hundred kronor. The helmet is included.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kostar"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_weather"
+    },
+    {
+      "id": "ask_weather",
+      "line": {
+        "speaker": "nils",
+        "simple": "Visst är det fint väder?",
+        "standard": "Visst är det fint väder idag?",
+        "english": "Isn't the weather nice today?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "väder"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_nice",
+          "accept": [
+            "ja det är fint",
+            "ja jättefint",
+            "ja det är fint väder"
+          ],
+          "requireAny": [
+            [
+              "fint",
+              "ja",
+              "skönt"
+            ]
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "r_cold",
+          "accept": [
+            "det är kallt",
+            "nej det är kallt",
+            "lite kallt"
+          ],
+          "requireAny": [
+            [
+              "kallt",
+              "kall"
+            ]
+          ],
+          "next": "cold"
+        }
+      ]
+    },
+    {
+      "id": "cold",
+      "line": {
+        "speaker": "nils",
+        "simple": "Ja, lite kallt! Ta en mössa.",
+        "standard": "Ja, det är lite kallt. Ta på dig en mössa!",
+        "english": "Yes, it's a bit cold. Put on a hat!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kallt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "nils",
+        "simple": "Ha det så kul!",
+        "standard": "Ha det så kul på Djurgården! Hej då!",
+        "english": "Have fun on Djurgården! Bye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "nils",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, jag hörde inte. En gång till?",
+        "english": "Sorry, I didn't hear. Once more?"
+      }
+    },
+    {
+      "id": "fb_boat",
+      "keywords": [
+        "båt",
+        "färja",
+        "vatten"
+      ],
+      "line": {
+        "speaker": "nils",
+        "simple": "Båten går därifrån.",
+        "standard": "Vill du ta båten? Den går därifrån, varje kvart.",
+        "english": "Do you want to take the boat? It leaves from there, every quarter of an hour."
+      }
+    }
+  ]
+}

@@ -1,0 +1,482 @@
+{
+  "_comment": [
+    "The B1 station behind the Food badge, Sweden's answer to the paella in",
+    "Valencia. Uses the perfect ('har du bakat?') and the past ('vad gjorde",
+    "du igår?'), and quietly corrects a present tense used for yesterday."
+  ],
+  "id": "gbg_kanelbulle",
+  "title": "Baking cinnamon buns",
+  "language": "sv",
+  "level": "b1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "karin",
+        "simple": "Hej! Ska vi baka?",
+        "standard": "Hej! Jag heter Karin. Ska vi baka kanelbullar tillsammans?",
+        "english": "Hi! My name is Karin. Shall we bake cinnamon buns together?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Karin"
+          },
+          {
+            "type": "icon",
+            "icon": "bun"
+          },
+          {
+            "type": "highlight",
+            "word": "baka"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja gärna",
+            "ja det låter kul",
+            "ja absolut"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "kul"
+            ]
+          ],
+          "next": "ask_before"
+        }
+      ]
+    },
+    {
+      "id": "ask_before",
+      "line": {
+        "speaker": "karin",
+        "simple": "Har du bakat förut?",
+        "standard": "Har du bakat bullar förut?",
+        "english": "Have you baked buns before?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "bakat"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "teaches": "jag har bakat",
+          "accept": [
+            "ja jag har bakat förut",
+            "ja en gång",
+            "ja med min mamma"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "bakat",
+              "gång"
+            ]
+          ],
+          "next": "great"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej aldrig",
+            "nej jag har aldrig bakat",
+            "nej det är första gången"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "aldrig",
+              "första"
+            ]
+          ],
+          "next": "first"
+        }
+      ]
+    },
+    {
+      "id": "great",
+      "line": {
+        "speaker": "karin",
+        "simple": "Toppen! Du kan hjälpa mig.",
+        "standard": "Toppen! Då vet du hur man gör.",
+        "english": "Great! Then you know how it's done.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Toppen"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ingredients"
+    },
+    {
+      "id": "first",
+      "line": {
+        "speaker": "karin",
+        "simple": "Ingen fara, jag visar!",
+        "standard": "Ingen fara, jag visar dig hur man gör. Det är enkelt.",
+        "english": "No problem, I'll show you how it's done. It's easy.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "visar"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ingredients"
+    },
+    {
+      "id": "ingredients",
+      "line": {
+        "speaker": "karin",
+        "simple": "Vi behöver smör och kanel.",
+        "standard": "Först behöver vi mjöl, mjölk, smör, socker och kanel.",
+        "english": "First we need flour, milk, butter, sugar and cinnamon.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kanel"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_have",
+          "accept": [
+            "vi har allt",
+            "här är kanelen",
+            "jag har smöret"
+          ],
+          "requireAny": [
+            [
+              "allt",
+              "kanel",
+              "kanelen",
+              "smör",
+              "smöret"
+            ]
+          ],
+          "next": "knead"
+        },
+        {
+          "id": "r_cardamom",
+          "accept": [
+            "och kardemumma",
+            "kardemumma",
+            "behöver vi kardemumma"
+          ],
+          "requireAny": [
+            [
+              "kardemumma"
+            ]
+          ],
+          "next": "cardamom"
+        }
+      ]
+    },
+    {
+      "id": "cardamom",
+      "line": {
+        "speaker": "karin",
+        "simple": "Ja! Kardemumma i degen.",
+        "standard": "Precis! Kardemumma i degen gör den svensk.",
+        "english": "Exactly! Cardamom in the dough makes it Swedish.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Kardemumma"
+          }
+        ]
+      },
+      "autoAdvanceTo": "knead"
+    },
+    {
+      "id": "knead",
+      "line": {
+        "speaker": "karin",
+        "simple": "Nu knådar vi degen.",
+        "standard": "Nu knådar du degen i tio minuter. Sen får den vila.",
+        "english": "Now you knead the dough for ten minutes. Then it gets to rest.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "degen"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_done",
+          "accept": [
+            "nu är jag klar",
+            "klar",
+            "så här"
+          ],
+          "requireAny": [
+            [
+              "klar",
+              "så"
+            ]
+          ],
+          "next": "roll"
+        },
+        {
+          "id": "r_tired",
+          "accept": [
+            "det är jobbigt",
+            "mina armar är trötta",
+            "hur länge till"
+          ],
+          "requireAny": [
+            [
+              "jobbigt",
+              "trötta",
+              "länge"
+            ]
+          ],
+          "next": "tired"
+        }
+      ]
+    },
+    {
+      "id": "tired",
+      "line": {
+        "speaker": "karin",
+        "simple": "Haha, bra jobbat!",
+        "standard": "Haha, ja det är jobbigt. Men du har gjort ett bra jobb!",
+        "english": "Haha, yes it's hard work. But you've done a good job!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "bra"
+          }
+        ]
+      },
+      "autoAdvanceTo": "roll"
+    },
+    {
+      "id": "roll",
+      "line": {
+        "speaker": "karin",
+        "simple": "Kavla ut och rulla.",
+        "standard": "Kavla ut degen, bred på smör och kanel, och rulla ihop den.",
+        "english": "Roll out the dough, spread butter and cinnamon on it, and roll it up.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "rulla"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_rolled",
+          "accept": [
+            "så här",
+            "nu har jag rullat",
+            "är det bra så"
+          ],
+          "requireAny": [
+            [
+              "så",
+              "rullat",
+              "bra"
+            ]
+          ],
+          "next": "oven"
+        }
+      ]
+    },
+    {
+      "id": "oven",
+      "line": {
+        "speaker": "karin",
+        "simple": "In i ugnen! Tio minuter.",
+        "standard": "Perfekt! In i ugnen, i tio minuter. Vad gjorde du igår, förresten?",
+        "english": "Perfect! Into the oven, for ten minutes. What did you do yesterday, by the way?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "ugnen"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_past",
+          "teaches": "igår + past tense (åt, var, gick)",
+          "accept": [
+            "jag åt fisk",
+            "jag var på Liseberg",
+            "jag gick i Haga"
+          ],
+          "requireAny": [
+            [
+              "åt",
+              "var",
+              "gick",
+              "såg",
+              "drack"
+            ]
+          ],
+          "next": "past",
+          "slips": [
+            {
+              "id": "slip_jag_gar",
+              "triggers": [
+                "jag går i",
+                "jag går på",
+                "jag går till"
+              ],
+              "correctedNodeId": "correct_gick",
+              "targetWord": "gick"
+            },
+            {
+              "id": "slip_jag_ater",
+              "triggers": [
+                "jag äter"
+              ],
+              "correctedNodeId": "correct_at",
+              "targetWord": "åt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correct_gick",
+      "line": {
+        "speaker": "karin",
+        "simple": "Igår gick du, idag bakar du!",
+        "standard": "Ah, igår gick du runt, och idag bakar du. Vilken bra resa!",
+        "english": "Ah, yesterday you walked around, and today you're baking. What a good trip!",
+        "emphasize": "gick",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "gick"
+          }
+        ]
+      },
+      "autoAdvanceTo": "done"
+    },
+    {
+      "id": "correct_at",
+      "line": {
+        "speaker": "karin",
+        "simple": "Igår åt du gott, idag bakar du!",
+        "standard": "Ah, igår åt du gott, och idag bakar du. Vilken bra resa!",
+        "english": "Ah, yesterday you ate well, and today you're baking. What a good trip!",
+        "emphasize": "åt",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "åt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "done"
+    },
+    {
+      "id": "past",
+      "line": {
+        "speaker": "karin",
+        "simple": "Vad kul! Nu är de klara!",
+        "standard": "Vad kul! Och titta, nu är bullarna klara.",
+        "english": "How fun! And look, now the buns are ready.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "klara"
+          }
+        ]
+      },
+      "autoAdvanceTo": "done"
+    },
+    {
+      "id": "done",
+      "line": {
+        "speaker": "karin",
+        "simple": "Ta en bulle. Smaklig måltid!",
+        "standard": "Varsågod, ta en varm bulle. Du har bakat som en svensk!",
+        "english": "Here you go, have a warm bun. You've baked like a Swede!",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "bun"
+          },
+          {
+            "type": "highlight",
+            "word": "bulle"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yum",
+          "accept": [
+            "mums",
+            "den är god",
+            "tack den är jättegod"
+          ],
+          "requireAny": [
+            [
+              "mums",
+              "god",
+              "jättegod",
+              "tack"
+            ]
+          ],
+          "next": "end"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "line": {
+        "speaker": "karin",
+        "simple": "Grattis! Du är en bagare!",
+        "standard": "Grattis! Nu är du en riktig bagare. Ta med några hem!",
+        "english": "Congratulations! Now you're a real baker. Take some home with you!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "karin",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, ugnen piper. Vad sa du?",
+        "english": "Sorry, the oven is beeping. What did you say?"
+      }
+    },
+    {
+      "id": "fb_day",
+      "keywords": [
+        "dag",
+        "när",
+        "fest"
+      ],
+      "line": {
+        "speaker": "karin",
+        "simple": "Fjärde oktober är bullens dag!",
+        "standard": "Visste du att den fjärde oktober är kanelbullens dag?",
+        "english": "Did you know that the fourth of October is cinnamon bun day?"
+      }
+    }
+  ]
+}

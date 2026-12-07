@@ -1,0 +1,213 @@
+{
+  "id": "gbg_central",
+  "title": "Arriving at Gothenburg Central",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "bertil",
+        "simple": "Välkommen till Göteborg!",
+        "standard": "Välkommen till Göteborg! Jag heter Bertil.",
+        "english": "Welcome to Gothenburg! My name is Bertil.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Bertil"
+          },
+          {
+            "type": "icon",
+            "icon": "map"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_why"
+    },
+    {
+      "id": "ask_why",
+      "line": {
+        "speaker": "bertil",
+        "simple": "Varför är du i Göteborg?",
+        "standard": "Vad gör du i Göteborg? Semester?",
+        "english": "What are you doing in Gothenburg? Holiday?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Göteborg"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_holiday",
+          "teaches": "jag är på semester",
+          "accept": [
+            "semester",
+            "jag är på semester",
+            "ja semester"
+          ],
+          "requireAny": [
+            [
+              "semester",
+              "ja"
+            ]
+          ],
+          "next": "food"
+        },
+        {
+          "id": "r_food",
+          "accept": [
+            "jag vill äta",
+            "för maten",
+            "jag älskar fisk"
+          ],
+          "requireAny": [
+            [
+              "äta",
+              "maten",
+              "fisk",
+              "mat"
+            ]
+          ],
+          "next": "food"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "line": {
+        "speaker": "bertil",
+        "simple": "Göteborg har bra mat!",
+        "standard": "Då kom du rätt! Göteborg har den bästa maten och fisken.",
+        "english": "Then you came to the right place! Gothenburg has the best food and fish.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "fish"
+          },
+          {
+            "type": "highlight",
+            "word": "Göteborg"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_tram"
+    },
+    {
+      "id": "ask_tram",
+      "line": {
+        "speaker": "bertil",
+        "simple": "Ska du ta spårvagnen?",
+        "standard": "Ska du ta spårvagnen in till stan?",
+        "english": "Are you taking the tram into town?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "spårvagnen"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja var går den",
+            "ja gärna"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "var"
+            ]
+          ],
+          "next": "tram"
+        },
+        {
+          "id": "r_walk",
+          "accept": [
+            "nej jag går",
+            "jag går",
+            "nej"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "går"
+            ]
+          ],
+          "next": "walk"
+        }
+      ]
+    },
+    {
+      "id": "tram",
+      "line": {
+        "speaker": "bertil",
+        "simple": "Den går därifrån.",
+        "standard": "Spårvagnen går därifrån, varje femte minut.",
+        "english": "The tram leaves from there, every five minutes.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "därifrån"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "walk",
+      "line": {
+        "speaker": "bertil",
+        "simple": "Bra, det är nära.",
+        "standard": "Bra, det är nära. Gå över kanalen.",
+        "english": "Good, it's close. Walk over the canal.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "nära"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "bertil",
+        "simple": "Ha det så gott!",
+        "standard": "Ha det så gott i Göteborg!",
+        "english": "Have a lovely time in Gothenburg!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "bertil",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, det är så mycket folk. En gång till?",
+        "english": "Sorry, there are so many people. Once more?"
+      }
+    },
+    {
+      "id": "fb_rain",
+      "keywords": [
+        "regn",
+        "regnar",
+        "väder"
+      ],
+      "line": {
+        "speaker": "bertil",
+        "simple": "Ja, det regnar ofta här.",
+        "standard": "Ja, det regnar ofta i Göteborg. Ta med ett paraply!",
+        "english": "Yes, it often rains in Gothenburg. Bring an umbrella!"
+      }
+    }
+  ]
+}

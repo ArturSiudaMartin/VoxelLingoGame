@@ -1,0 +1,254 @@
+{
+  "_comment": "The second of the two stops that earn the Explorer badge.",
+  "id": "mal_hotel",
+  "title": "Hotel breakfast",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "God morgon! Sov du gott?",
+        "standard": "God morgon! Det är jag, Ingrid, igen. Sov du gott?",
+        "english": "Good morning! It's me, Ingrid, again. Did you sleep well?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Ingrid"
+          },
+          {
+            "type": "highlight",
+            "word": "gott"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "jag sov gott",
+          "accept": [
+            "ja tack",
+            "ja jättebra",
+            "ja jag sov gott"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "bra",
+              "gott"
+            ]
+          ],
+          "next": "ask_breakfast"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej inte så bra",
+            "nej",
+            "lite dåligt"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "dåligt",
+              "inte"
+            ]
+          ],
+          "next": "sorry"
+        }
+      ]
+    },
+    {
+      "id": "sorry",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Åh nej! Kaffe hjälper.",
+        "standard": "Åh nej, vad tråkigt. Kanske hjälper lite kaffe?",
+        "english": "Oh no, that's a shame. Maybe some coffee will help?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "coffee"
+          },
+          {
+            "type": "highlight",
+            "word": "kaffe"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_breakfast"
+    },
+    {
+      "id": "ask_breakfast",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Vill du äta frukost?",
+        "standard": "Vill du äta frukost nu?",
+        "english": "Would you like to have breakfast now?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "frukost"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja gärna",
+            "ja tack",
+            "ja jag är hungrig"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "hungrig"
+            ]
+          ],
+          "next": "buffet"
+        }
+      ]
+    },
+    {
+      "id": "buffet",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Det är buffé. Ta vad du vill.",
+        "standard": "Frukosten är en buffé. Ta vad du vill!",
+        "english": "Breakfast is a buffet. Take whatever you like!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "buffé"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_drink"
+    },
+    {
+      "id": "ask_drink",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Kaffe eller te?",
+        "standard": "Vill du ha kaffe eller te?",
+        "english": "Would you like coffee or tea?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "te"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_coffee",
+          "teaches": "kaffe tack",
+          "accept": [
+            "kaffe",
+            "kaffe tack",
+            "en kaffe tack"
+          ],
+          "requireAny": [
+            [
+              "kaffe"
+            ]
+          ],
+          "next": "fil"
+        },
+        {
+          "id": "r_tea",
+          "accept": [
+            "te",
+            "te tack",
+            "ett te tack"
+          ],
+          "requireAny": [
+            [
+              "te"
+            ]
+          ],
+          "next": "fil"
+        }
+      ]
+    },
+    {
+      "id": "fil",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Prova filmjölken!",
+        "standard": "Och prova filmjölken med müsli. Det är väldigt svenskt!",
+        "english": "And try the soured milk with muesli. It's very Swedish!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "filmjölken"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_ok",
+          "accept": [
+            "okej jag provar",
+            "gärna",
+            "vad är det"
+          ],
+          "requireAny": [
+            [
+              "okej",
+              "gärna",
+              "provar",
+              "vad"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Smaklig måltid!",
+        "standard": "Det är som yoghurt. Smaklig måltid!",
+        "english": "It's like yoghurt. Enjoy your meal!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, jag hörde inte. En gång till?",
+        "english": "Sorry, I didn't hear. Once more?"
+      }
+    },
+    {
+      "id": "fb_checkout",
+      "keywords": [
+        "checka ut",
+        "utcheckning",
+        "lämna"
+      ],
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Utcheckning är klockan elva.",
+        "standard": "Utcheckning är klockan elva.",
+        "english": "Check-out is at eleven o'clock.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -4,9 +4,16 @@ import 'avatar.dart';
 /// value here plus a content folder under `assets/content/<code>/`.
 enum LearningLanguage {
   spanish('es', 'Spanish', 'es-ES', 'Spain'),
-  german('de', 'German', 'de-DE', 'Germany');
+  swedish('sv', 'Swedish', 'sv-SE', 'Sweden'),
+  german('de', 'German', 'de-DE', 'Germany', isAvailable: false);
 
-  const LearningLanguage(this.code, this.englishName, this.bcp47, this.countryName);
+  const LearningLanguage(
+    this.code,
+    this.englishName,
+    this.bcp47,
+    this.countryName, {
+    this.isAvailable = true,
+  });
 
   /// Short code used for content folder names: `assets/content/es/...`
   final String code;
@@ -16,11 +23,18 @@ enum LearningLanguage {
   final String bcp47;
   final String countryName;
 
+  /// False until the language's content folder is authored. Shown in the
+  /// pickers as "Coming soon" rather than hidden, so learners can see what's
+  /// on the way.
+  final bool isAvailable;
+
   /// Key used by the flag and map code, e.g. 'spain'.
   String get countryId => countryName.toLowerCase();
 
-  static LearningLanguage fromCode(String code) =>
-      values.firstWhere((l) => l.code == code, orElse: () => LearningLanguage.spanish);
+  static LearningLanguage fromCode(String code) => values.firstWhere(
+    (l) => l.code == code,
+    orElse: () => LearningLanguage.spanish,
+  );
 }
 
 /// The learner's level, set by the placement exam and used to pace
@@ -55,17 +69,19 @@ enum ProficiencyLevel {
   /// vowels and lose their intonation, which is worse for listening than a
   /// natural pace with a replay button. The learner can still move it.
   double get defaultSpeechPace => switch (this) {
-        beginner => 0.84,
-        a1 => 0.88,
-        a2 => 0.93,
-        b1 => 0.97,
-        b2 => 1.0,
-        c1 => 1.04,
-        c2 => 1.08,
-      };
+    beginner => 0.84,
+    a1 => 0.88,
+    a2 => 0.93,
+    b1 => 0.97,
+    b2 => 1.0,
+    c1 => 1.04,
+    c2 => 1.08,
+  };
 
-  static ProficiencyLevel fromId(String? id) =>
-      values.firstWhere((l) => l.id == id, orElse: () => ProficiencyLevel.beginner);
+  static ProficiencyLevel fromId(String? id) => values.firstWhere(
+    (l) => l.id == id,
+    orElse: () => ProficiencyLevel.beginner,
+  );
 }
 
 /// Everything the learner can toggle. Text is off by default — the brief wants
@@ -102,25 +118,26 @@ class AppSettings {
   }) {
     return AppSettings(
       showSubtitles: showSubtitles ?? this.showSubtitles,
-      showMotherTongueClues: showMotherTongueClues ?? this.showMotherTongueClues,
+      showMotherTongueClues:
+          showMotherTongueClues ?? this.showMotherTongueClues,
       speechPace: speechPace ?? this.speechPace,
       autoListen: autoListen ?? this.autoListen,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'showSubtitles': showSubtitles,
-        'showMotherTongueClues': showMotherTongueClues,
-        'speechPace': speechPace,
-        'autoListen': autoListen,
-      };
+    'showSubtitles': showSubtitles,
+    'showMotherTongueClues': showMotherTongueClues,
+    'speechPace': speechPace,
+    'autoListen': autoListen,
+  };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
-        showSubtitles: j['showSubtitles'] as bool? ?? false,
-        showMotherTongueClues: j['showMotherTongueClues'] as bool? ?? false,
-        speechPace: _readPace(j),
-        autoListen: j['autoListen'] as bool? ?? true,
-      );
+    showSubtitles: j['showSubtitles'] as bool? ?? false,
+    showMotherTongueClues: j['showMotherTongueClues'] as bool? ?? false,
+    speechPace: _readPace(j),
+    autoListen: j['autoListen'] as bool? ?? true,
+  );
 
   /// Reads the pace, migrating the old setting. Before 1.1 the slider stored
   /// the raw engine rate (0.25..0.7, with 0.45 meant as "natural"), which is
@@ -204,39 +221,40 @@ class UserProfile {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'email': email,
-        'displayName': displayName,
-        'provider': provider.name,
-        'language': language.code,
-        'level': level.id,
-        'createdAt': createdAt.toIso8601String(),
-        'settings': settings.toJson(),
-        'avatar': avatar.toJson(),
-        'placementTaken': placementTaken,
-        'introCompleted': introCompleted,
-        'avatarChosen': avatarChosen,
-      };
+    'id': id,
+    'email': email,
+    'displayName': displayName,
+    'provider': provider.name,
+    'language': language.code,
+    'level': level.id,
+    'createdAt': createdAt.toIso8601String(),
+    'settings': settings.toJson(),
+    'avatar': avatar.toJson(),
+    'placementTaken': placementTaken,
+    'introCompleted': introCompleted,
+    'avatarChosen': avatarChosen,
+  };
 
   factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
-        id: j['id'] as String,
-        email: j['email'] as String,
-        displayName: j['displayName'] as String? ?? '',
-        provider: AuthProvider.values.firstWhere(
-          (p) => p.name == j['provider'],
-          orElse: () => AuthProvider.email,
-        ),
-        language: LearningLanguage.fromCode(j['language'] as String? ?? 'es'),
-        level: ProficiencyLevel.fromId(j['level'] as String?),
-        createdAt: DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
-        settings: AppSettings.fromJson(
-          (j['settings'] as Map?)?.cast<String, dynamic>() ?? const {},
-        ),
-        avatar: AvatarConfig.fromJson(
-          (j['avatar'] as Map?)?.cast<String, dynamic>() ?? const {},
-        ),
-        placementTaken: j['placementTaken'] as bool? ?? false,
-        introCompleted: j['introCompleted'] as bool? ?? false,
-        avatarChosen: j['avatarChosen'] as bool? ?? false,
-      );
+    id: j['id'] as String,
+    email: j['email'] as String,
+    displayName: j['displayName'] as String? ?? '',
+    provider: AuthProvider.values.firstWhere(
+      (p) => p.name == j['provider'],
+      orElse: () => AuthProvider.email,
+    ),
+    language: LearningLanguage.fromCode(j['language'] as String? ?? 'es'),
+    level: ProficiencyLevel.fromId(j['level'] as String?),
+    createdAt:
+        DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
+    settings: AppSettings.fromJson(
+      (j['settings'] as Map?)?.cast<String, dynamic>() ?? const {},
+    ),
+    avatar: AvatarConfig.fromJson(
+      (j['avatar'] as Map?)?.cast<String, dynamic>() ?? const {},
+    ),
+    placementTaken: j['placementTaken'] as bool? ?? false,
+    introCompleted: j['introCompleted'] as bool? ?? false,
+    avatarChosen: j['avatarChosen'] as bool? ?? false,
+  );
 }

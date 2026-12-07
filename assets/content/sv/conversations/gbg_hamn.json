@@ -1,0 +1,218 @@
+{
+  "id": "gbg_hamn",
+  "title": "Is the archipelago near?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "stina",
+        "simple": "Hej! Ska du ut i skärgården?",
+        "standard": "Hej! Ska du ut i skärgården idag?",
+        "english": "Hi! Are you going out to the archipelago today?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Stina"
+          },
+          {
+            "type": "highlight",
+            "word": "skärgården"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_far",
+          "teaches": "är det långt?",
+          "accept": [
+            "är det långt",
+            "hur långt är det",
+            "är det nära"
+          ],
+          "requireAny": [
+            [
+              "långt",
+              "nära"
+            ]
+          ],
+          "next": "near"
+        },
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja gärna",
+            "ja med båten"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "båten"
+            ]
+          ],
+          "next": "near"
+        }
+      ]
+    },
+    {
+      "id": "near",
+      "line": {
+        "speaker": "stina",
+        "simple": "Nej, det är nära!",
+        "standard": "Nej, det är nära! Båten tar trettio minuter.",
+        "english": "No, it's close! The boat takes thirty minutes.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "nära"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_ticket"
+    },
+    {
+      "id": "ask_ticket",
+      "line": {
+        "speaker": "stina",
+        "simple": "Har du ett kort?",
+        "standard": "Har du ett kort till båten? Det är samma som spårvagnen.",
+        "english": "Do you have a card for the boat? It's the same as the tram.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kort"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja",
+            "ja jag har ett kort",
+            "jag har appen"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "har",
+              "appen"
+            ]
+          ],
+          "next": "island"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej",
+            "nej var köper jag",
+            "inte än"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "köper",
+              "inte"
+            ]
+          ],
+          "next": "buy"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "line": {
+        "speaker": "stina",
+        "simple": "Köp i appen.",
+        "standard": "Du kan köpa biljett i appen, det är enkelt.",
+        "english": "You can buy a ticket in the app, it's easy.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "appen"
+          }
+        ]
+      },
+      "autoAdvanceTo": "island"
+    },
+    {
+      "id": "island",
+      "line": {
+        "speaker": "stina",
+        "simple": "Åk till Styrsö. Det är fint!",
+        "standard": "Åk till Styrsö, där kan du bada och gå. Det är jättefint!",
+        "english": "Go to Styrsö, you can swim and walk there. It's really lovely!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Styrsö"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "tack för hjälpen"
+          ],
+          "requireAny": [
+            [
+              "tack"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "stina",
+        "simple": "Trevlig tur!",
+        "standard": "Varsågod! Trevlig tur ut i skärgården!",
+        "english": "You're welcome! Have a nice trip out to the archipelago!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "stina",
+        "simple": "Va? Måsarna!",
+        "standard": "Va? Förlåt, måsarna skriker så. En gång till?",
+        "english": "What? Sorry, the seagulls are so loud. Once more?"
+      }
+    },
+    {
+      "id": "fb_back",
+      "keywords": [
+        "tillbaka",
+        "sista",
+        "hem"
+      ],
+      "line": {
+        "speaker": "stina",
+        "simple": "Sista båten går sju.",
+        "standard": "Sista båten tillbaka går klockan sju.",
+        "english": "The last boat back leaves at seven.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

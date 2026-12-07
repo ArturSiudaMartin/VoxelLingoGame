@@ -1,0 +1,257 @@
+{
+  "id": "sto_vasa",
+  "title": "Tickets at the Vasa Museum",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "astrid",
+        "simple": "Hej! Välkommen till Vasamuseet.",
+        "standard": "Hej och välkommen till Vasamuseet!",
+        "english": "Hi and welcome to the Vasa Museum!",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Astrid"
+          },
+          {
+            "type": "icon",
+            "icon": "ticket"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_tickets"
+    },
+    {
+      "id": "ask_tickets",
+      "line": {
+        "speaker": "astrid",
+        "simple": "Hur många biljetter vill du ha?",
+        "standard": "Hur många biljetter vill du ha idag?",
+        "english": "How many tickets would you like today?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "biljetter"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_one",
+          "teaches": "en biljett",
+          "accept": [
+            "en biljett",
+            "en biljett tack",
+            "jag vill ha en biljett"
+          ],
+          "requireAny": [
+            [
+              "en",
+              "ett"
+            ],
+            [
+              "biljett"
+            ]
+          ],
+          "next": "price_one",
+          "slips": [
+            {
+              "id": "slip_ett_biljett",
+              "triggers": [
+                "ett biljett"
+              ],
+              "correctedNodeId": "correct_en",
+              "targetWord": "en"
+            }
+          ]
+        },
+        {
+          "id": "r_two",
+          "accept": [
+            "två biljetter",
+            "två biljetter tack",
+            "jag vill ha två biljetter"
+          ],
+          "requireAny": [
+            [
+              "två"
+            ],
+            [
+              "biljett",
+              "biljetter"
+            ]
+          ],
+          "next": "price_two"
+        }
+      ]
+    },
+    {
+      "id": "correct_en",
+      "line": {
+        "speaker": "astrid",
+        "simple": "En biljett, javisst.",
+        "standard": "En biljett, javisst. Det blir tvåhundra kronor.",
+        "english": "One ticket, of course. That's two hundred kronor.",
+        "emphasize": "En",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "En"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_card"
+    },
+    {
+      "id": "price_one",
+      "line": {
+        "speaker": "astrid",
+        "simple": "Det blir tvåhundra kronor.",
+        "standard": "Toppen. Det blir tvåhundra kronor.",
+        "english": "Great. That will be two hundred kronor.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_card"
+    },
+    {
+      "id": "price_two",
+      "line": {
+        "speaker": "astrid",
+        "simple": "Det blir fyrahundra kronor.",
+        "standard": "Toppen. Två biljetter blir fyrahundra kronor.",
+        "english": "Great. Two tickets will be four hundred kronor.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_card"
+    },
+    {
+      "id": "ask_card",
+      "line": {
+        "speaker": "astrid",
+        "simple": "Betalar du med kort?",
+        "standard": "Betalar du med kort eller med telefonen?",
+        "english": "Are you paying by card or with your phone?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kort"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_card",
+          "accept": [
+            "med kort",
+            "kort",
+            "jag betalar med kort"
+          ],
+          "requireAny": [
+            [
+              "kort"
+            ]
+          ],
+          "next": "paid"
+        },
+        {
+          "id": "r_phone",
+          "accept": [
+            "med telefonen",
+            "med swish",
+            "jag betalar med telefonen"
+          ],
+          "requireAny": [
+            [
+              "telefon",
+              "telefonen",
+              "swish",
+              "mobilen"
+            ]
+          ],
+          "next": "paid"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "line": {
+        "speaker": "astrid",
+        "simple": "Tack! Skeppet är där inne.",
+        "standard": "Tack så mycket! Skeppet är rakt fram, där inne.",
+        "english": "Thank you! The ship is straight ahead, in there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Skeppet"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "vad bra tack"
+          ],
+          "requireAny": [
+            [
+              "tack",
+              "bra"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "astrid",
+        "simple": "Ha det så bra!",
+        "standard": "Varsågod, ha det så bra! Skeppet är fyrahundra år gammalt.",
+        "english": "You're welcome, have a great time! The ship is four hundred years old."
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "astrid",
+        "simple": "Förlåt, vad sa du?",
+        "standard": "Förlåt, det är mycket folk här. Vad sa du?",
+        "english": "Sorry, it's very busy here. What did you say?"
+      }
+    },
+    {
+      "id": "fb_student",
+      "keywords": [
+        "student",
+        "rabatt",
+        "billig"
+      ],
+      "line": {
+        "speaker": "astrid",
+        "simple": "Studenter betalar mindre.",
+        "standard": "Är du student? Då betalar du mindre.",
+        "english": "Are you a student? Then you pay less."
+      }
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "_comment": "Arrival point. Gustav also runs departures, so this is where you come back to change city.",
+  "id": "sto_central",
+  "title": "Arriving at Stockholm Central",
+  "language": "sv",
+  "level": "a1",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Välkommen till Stockholm! Jag heter Gustav.",
+        "standard": "Välkommen till Stockholm! Jag heter Gustav och jobbar här på stationen.",
+        "english": "Welcome to Stockholm! My name is Gustav and I work here at the station.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Gustav"
+          },
+          {
+            "type": "icon",
+            "icon": "map"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_first"
+    },
+    {
+      "id": "ask_first",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Är det första gången här?",
+        "standard": "Är det din första gång i Stockholm?",
+        "english": "Is this your first time in Stockholm?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "första"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "ja / första gången",
+          "accept": [
+            "ja",
+            "ja första gången",
+            "ja det är första gången"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "första"
+            ]
+          ],
+          "next": "first_time"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej",
+            "nej jag har varit här",
+            "nej inte första gången"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "varit",
+              "inte"
+            ]
+          ],
+          "next": "welcome_back"
+        }
+      ]
+    },
+    {
+      "id": "first_time",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Vad kul! Stockholm är jättefint.",
+        "standard": "Vad kul! Du kommer att gilla Stockholm.",
+        "english": "How fun! You're going to like Stockholm."
+      },
+      "autoAdvanceTo": "ask_where"
+    },
+    {
+      "id": "welcome_back",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Välkommen tillbaka!",
+        "standard": "Jaha, då känner du redan staden. Välkommen tillbaka!",
+        "english": "Oh, so you already know the city. Welcome back!"
+      },
+      "autoAdvanceTo": "ask_where"
+    },
+    {
+      "id": "ask_where",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Vart ska du nu?",
+        "standard": "Och vart ska du nu?",
+        "english": "And where are you going now?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Vart"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_hotel",
+          "teaches": "ska till + place",
+          "accept": [
+            "till hotellet",
+            "jag ska till hotellet",
+            "jag ska till ett hotell"
+          ],
+          "requireAny": [
+            [
+              "hotell",
+              "hotellet"
+            ]
+          ],
+          "next": "directions",
+          "slips": [
+            {
+              "id": "slip_ska_hotellet",
+              "triggers": [
+                "ska hotellet",
+                "går hotellet"
+              ],
+              "correctedNodeId": "correct_till",
+              "targetWord": "till"
+            }
+          ]
+        },
+        {
+          "id": "r_city",
+          "accept": [
+            "till stan",
+            "jag ska se staden",
+            "jag vet inte"
+          ],
+          "requireAny": [
+            [
+              "stan",
+              "staden",
+              "se",
+              "vet"
+            ]
+          ],
+          "next": "directions"
+        }
+      ]
+    },
+    {
+      "id": "correct_till",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Till hotellet, okej.",
+        "standard": "Till hotellet, perfekt. Det ligger nära härifrån.",
+        "english": "To the hotel, perfect. It's close to here.",
+        "emphasize": "Till",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Till"
+          }
+        ]
+      },
+      "autoAdvanceTo": "directions"
+    },
+    {
+      "id": "directions",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Gå rakt fram. Erik står där.",
+        "standard": "Gå rakt fram mot Sergels torg. Guiden Erik står där.",
+        "english": "Go straight ahead towards Sergels torg. Erik the guide is there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "rakt"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "okej tack"
+          ],
+          "requireAny": [
+            [
+              "tack",
+              "okej"
+            ]
+          ],
+          "next": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "goodbye",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Varsågod! Trevlig resa!",
+        "standard": "Varsågod. Vill du byta stad, kom tillbaka hit. Trevlig resa!",
+        "english": "You're welcome. If you want to change city, come back here. Have a nice trip!",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "ticket"
+          }
+        ]
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "gustav",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, tågen låter så mycket. En gång till?",
+        "english": "Sorry, the trains are so loud. Once more?"
+      }
+    },
+    {
+      "id": "fb_train",
+      "keywords": [
+        "tåg",
+        "biljett",
+        "tid"
+      ],
+      "line": {
+        "speaker": "gustav",
+        "simple": "Tågen går varje timme.",
+        "standard": "Tågen går varje timme, från det här spåret.",
+        "english": "The trains leave every hour, from this platform.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

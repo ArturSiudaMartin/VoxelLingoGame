@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 
 import '../data/content_repository.dart';
@@ -14,6 +16,8 @@ import 'judging/fuzzy_answer_judge.dart';
 import 'speech/device_stt_provider.dart';
 import 'speech/device_tts_provider.dart';
 import 'speech/speech_provider.dart';
+import 'update/app_updater.dart';
+import 'update/update_config.dart';
 
 /// Every swappable piece of the app is constructed here, once.
 ///
@@ -35,6 +39,7 @@ class Services {
     required this.judge,
     this.database,
     this.history,
+    this.updater,
   });
 
   final AuthService auth;
@@ -50,6 +55,10 @@ class Services {
   /// Saved conversation transcripts. Null on web for the same reason.
   final ConversationHistoryRepository? history;
 
+  /// In-app updates. Android only: the web reloads itself, and iOS installs
+  /// only through the App Store.
+  final AppUpdater? updater;
+
   /// Builds a bundle from explicitly supplied parts.
   ///
   /// Used by tests to run the real screens against fake speech and a
@@ -62,8 +71,10 @@ class Services {
     required SpeechToTextProvider stt,
     required AnswerJudge judge,
     AppDatabase? database,
+    AppUpdater? updater,
   }) {
     return Services._(
+      updater: updater,
       history: database == null ? null : ConversationHistoryRepository(database),
       auth: auth,
       content: content,
@@ -116,6 +127,12 @@ class Services {
       judge: const FuzzyAnswerJudge(),
       database: database,
       history: history,
+      updater: !kIsWeb && Platform.isAndroid
+          ? AppUpdater(
+              feed: GithubReleaseFeed(releasesRepository),
+              platform: AndroidUpdatePlatform(),
+            )
+          : null,
     );
   }
 }

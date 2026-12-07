@@ -1,0 +1,259 @@
+{
+  "id": "gbg_universeum",
+  "title": "What do you want to see?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "filip",
+        "simple": "Hej! Första gången här?",
+        "standard": "Hej! Är det första gången på Universeum?",
+        "english": "Hi! Is it your first time at Universeum?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Filip"
+          },
+          {
+            "type": "highlight",
+            "word": "första"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja första gången",
+            "ja vad finns här"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "första",
+              "vad"
+            ]
+          ],
+          "next": "ask_want"
+        }
+      ]
+    },
+    {
+      "id": "ask_want",
+      "line": {
+        "speaker": "filip",
+        "simple": "Vad vill du se?",
+        "standard": "Vad vill du se först?",
+        "english": "What do you want to see first?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "se"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_rainforest",
+          "teaches": "jag vill se ...",
+          "accept": [
+            "regnskogen",
+            "jag vill se regnskogen",
+            "djuren"
+          ],
+          "requireAny": [
+            [
+              "regnskog",
+              "regnskogen",
+              "djur",
+              "djuren"
+            ]
+          ],
+          "next": "rainforest"
+        },
+        {
+          "id": "r_sea",
+          "accept": [
+            "havet",
+            "fiskarna",
+            "hajarna"
+          ],
+          "requireAny": [
+            [
+              "havet",
+              "fisk",
+              "fiskarna",
+              "hajar",
+              "hajarna"
+            ]
+          ],
+          "next": "sea"
+        }
+      ]
+    },
+    {
+      "id": "rainforest",
+      "line": {
+        "speaker": "filip",
+        "simple": "Regnskogen är högst upp.",
+        "standard": "Regnskogen är högst upp. Det är varmt där!",
+        "english": "The rainforest is at the very top. It's warm there!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Regnskogen"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_kids"
+    },
+    {
+      "id": "sea",
+      "line": {
+        "speaker": "filip",
+        "simple": "Hajarna är där nere.",
+        "standard": "Hajarna och fiskarna är där nere, i havet.",
+        "english": "The sharks and the fish are down there, in the sea.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "fish"
+          },
+          {
+            "type": "highlight",
+            "word": "Hajarna"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_kids"
+    },
+    {
+      "id": "ask_kids",
+      "line": {
+        "speaker": "filip",
+        "simple": "Har du barn med dig?",
+        "standard": "Har du barn med dig idag?",
+        "english": "Do you have children with you today?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "barn"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja två barn",
+            "ja",
+            "ja min dotter"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "barn",
+              "dotter",
+              "son"
+            ]
+          ],
+          "next": "kids"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej",
+            "nej bara jag",
+            "nej jag är själv"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "bara",
+              "själv"
+            ]
+          ],
+          "next": "adult"
+        }
+      ]
+    },
+    {
+      "id": "kids",
+      "line": {
+        "speaker": "filip",
+        "simple": "Barn älskar det här!",
+        "standard": "Barn älskar experimenten. Prova dem!",
+        "english": "Children love the experiments. Try them!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Barn"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "adult",
+      "line": {
+        "speaker": "filip",
+        "simple": "Vuxna gillar det också!",
+        "standard": "Vuxna tycker också att det är kul!",
+        "english": "Adults think it's fun too!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Vuxna"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "filip",
+        "simple": "Ha det kul!",
+        "standard": "Ha det jättekul på Universeum!",
+        "english": "Have a great time at Universeum!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "filip",
+        "simple": "Förlåt? Barnen skriker!",
+        "standard": "Förlåt, barnen skriker så. En gång till?",
+        "english": "Sorry, the children are so loud. Once more?"
+      }
+    },
+    {
+      "id": "fb_food",
+      "keywords": [
+        "mat",
+        "äta",
+        "hungrig",
+        "restaurang"
+      ],
+      "line": {
+        "speaker": "filip",
+        "simple": "Restaurangen är där.",
+        "standard": "Restaurangen är på bottenplan.",
+        "english": "The restaurant is on the ground floor.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "bread"
+          }
+        ]
+      }
+    }
+  ]
+}

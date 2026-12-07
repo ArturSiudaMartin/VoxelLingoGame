@@ -1,0 +1,236 @@
+{
+  "id": "mal_torso",
+  "title": "Up the Turning Torso",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "hanna",
+        "simple": "Hej! Titta, vad högt!",
+        "standard": "Hej! Titta upp, visst är det högt?",
+        "english": "Hi! Look up, isn't it tall?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Hanna"
+          },
+          {
+            "type": "highlight",
+            "word": "högt"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_wow",
+          "accept": [
+            "ja jättehögt",
+            "oj vad högt",
+            "ja det är högt"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "högt",
+              "oj"
+            ]
+          ],
+          "next": "ask_height"
+        },
+        {
+          "id": "r_how",
+          "accept": [
+            "hur högt är det",
+            "hur hög är den",
+            "hur många meter"
+          ],
+          "requireAny": [
+            [
+              "hur",
+              "meter"
+            ]
+          ],
+          "next": "height"
+        }
+      ]
+    },
+    {
+      "id": "ask_height",
+      "line": {
+        "speaker": "hanna",
+        "simple": "Vet du hur högt det är?",
+        "standard": "Vet du hur högt det är?",
+        "english": "Do you know how tall it is?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "högt"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": [
+            "nej",
+            "nej det vet jag inte",
+            "ingen aning"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "vet",
+              "aning"
+            ]
+          ],
+          "next": "height"
+        },
+        {
+          "id": "r_guess",
+          "accept": [
+            "hundra meter",
+            "tvåhundra meter",
+            "kanske tvåhundra meter"
+          ],
+          "requireAny": [
+            [
+              "meter",
+              "hundra"
+            ]
+          ],
+          "next": "height"
+        }
+      ]
+    },
+    {
+      "id": "height",
+      "line": {
+        "speaker": "hanna",
+        "simple": "Hundranittio meter!",
+        "standard": "Det är hundranittio meter högt. Det högsta i Sverige!",
+        "english": "It's a hundred and ninety metres tall. The tallest in Sweden!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "meter"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_up"
+    },
+    {
+      "id": "ask_up",
+      "line": {
+        "speaker": "hanna",
+        "simple": "Vill du gå upp?",
+        "standard": "Vill du gå upp och titta?",
+        "english": "Do you want to go up and look?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "upp"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "kan man ...?",
+          "accept": [
+            "ja gärna",
+            "ja",
+            "kan man gå upp"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "kan"
+            ]
+          ],
+          "next": "up"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej jag är rädd",
+            "nej tack",
+            "nej det är för högt"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "rädd",
+              "för"
+            ]
+          ],
+          "next": "afraid"
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "line": {
+        "speaker": "hanna",
+        "simple": "Man måste boka först.",
+        "standard": "Man måste boka först, på nätet. Utsikten är fantastisk!",
+        "english": "You have to book first, online. The view is fantastic!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "boka"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "afraid",
+      "line": {
+        "speaker": "hanna",
+        "simple": "Jag med! Vi stannar här.",
+        "standard": "Jag med, haha! Det är fint härifrån också.",
+        "english": "Me too, haha! It's nice from down here too."
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "hanna",
+        "simple": "Hej då!",
+        "standard": "Ha en fin dag, hej då!",
+        "english": "Have a nice day, bye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "hanna",
+        "simple": "Förlåt? Det blåser.",
+        "standard": "Förlåt, det blåser så mycket här vid havet.",
+        "english": "Sorry, it's so windy here by the sea."
+      }
+    },
+    {
+      "id": "fb_twist",
+      "keywords": [
+        "varför",
+        "vrider",
+        "form"
+      ],
+      "line": {
+        "speaker": "hanna",
+        "simple": "Det vrider sig, som en kropp.",
+        "standard": "Huset vrider sig, som en människa som vänder sig.",
+        "english": "The building twists, like a person turning round."
+      }
+    }
+  ]
+}

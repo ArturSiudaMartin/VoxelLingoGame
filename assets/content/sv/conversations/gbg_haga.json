@@ -1,0 +1,264 @@
+{
+  "id": "gbg_haga",
+  "title": "Do you have brothers and sisters?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "ida",
+        "simple": "Hej! Får jag sitta här?",
+        "standard": "Hej! Är det ledigt här? Får jag sitta?",
+        "english": "Hi! Is this seat free? May I sit?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Ida"
+          },
+          {
+            "type": "highlight",
+            "word": "sitta"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja visst",
+            "ja varsågod",
+            "ja sätt dig"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "visst",
+              "varsågod"
+            ]
+          ],
+          "next": "chat"
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "line": {
+        "speaker": "ida",
+        "simple": "Tack! Är du här med familjen?",
+        "standard": "Tack! Är du här med familjen?",
+        "english": "Thanks! Are you here with your family?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "familjen"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_alone",
+          "accept": [
+            "nej jag är ensam",
+            "nej",
+            "jag reser ensam"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "ensam"
+            ]
+          ],
+          "next": "ask_siblings"
+        },
+        {
+          "id": "r_family",
+          "accept": [
+            "ja med min familj",
+            "ja",
+            "ja med min bror"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "familj",
+              "bror",
+              "syster"
+            ]
+          ],
+          "next": "ask_siblings"
+        }
+      ]
+    },
+    {
+      "id": "ask_siblings",
+      "line": {
+        "speaker": "ida",
+        "simple": "Har du syskon?",
+        "standard": "Har du några syskon?",
+        "english": "Do you have any brothers or sisters?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "syskon"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_have",
+          "teaches": "jag har en bror / syster",
+          "accept": [
+            "ja en bror",
+            "jag har en syster",
+            "jag har två bröder"
+          ],
+          "requireAny": [
+            [
+              "bror",
+              "syster",
+              "bröder",
+              "systrar"
+            ]
+          ],
+          "next": "me_too"
+        },
+        {
+          "id": "r_none",
+          "accept": [
+            "nej",
+            "nej inga syskon",
+            "jag har inga syskon"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inga"
+            ]
+          ],
+          "next": "only"
+        }
+      ]
+    },
+    {
+      "id": "me_too",
+      "line": {
+        "speaker": "ida",
+        "simple": "Jag har en syster.",
+        "standard": "Kul! Jag har en lillasyster. Hon bor i Stockholm.",
+        "english": "Nice! I have a little sister. She lives in Stockholm.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Jag"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bun"
+    },
+    {
+      "id": "only",
+      "line": {
+        "speaker": "ida",
+        "simple": "Jag har inga heller!",
+        "standard": "Inte jag heller! Jag är enda barnet.",
+        "english": "Me neither! I'm an only child.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "heller"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bun"
+    },
+    {
+      "id": "bun",
+      "line": {
+        "speaker": "ida",
+        "simple": "Har du sett bullarna här?",
+        "standard": "Har du sett bullarna här? De är jättestora!",
+        "english": "Have you seen the buns here? They're huge!",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "bun"
+          },
+          {
+            "type": "highlight",
+            "word": "bullarna"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja",
+            "ja de är stora",
+            "oj vad stora"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "stora",
+              "oj"
+            ]
+          ],
+          "next": "bye"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej",
+            "nej var",
+            "inte än"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "var"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "ida",
+        "simple": "Prova en! Hej då!",
+        "standard": "Du måste prova en! Hej då, ha det bra!",
+        "english": "You have to try one! Bye, take care!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "ida",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, vad sa du?",
+        "english": "Sorry, what did you say?"
+      }
+    },
+    {
+      "id": "fb_haga",
+      "keywords": [
+        "haga",
+        "gamla",
+        "hus"
+      ],
+      "line": {
+        "speaker": "ida",
+        "simple": "Haga är gammalt och mysigt.",
+        "standard": "Haga är det äldsta området i stan, med trähus.",
+        "english": "Haga is the oldest part of town, with wooden houses."
+      }
+    }
+  ]
+}

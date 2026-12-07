@@ -1,0 +1,289 @@
+{
+  "id": "mal_saluhall",
+  "title": "A juice at the food hall",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "ali",
+        "simple": "Hej! Vad vill du ha?",
+        "standard": "Hej! Välkommen till Saluhallen. Vad vill du ha?",
+        "english": "Hi! Welcome to the food hall. What would you like?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Ali"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_juice",
+          "teaches": "jag vill ha ...",
+          "accept": [
+            "en juice",
+            "en juice tack",
+            "jag vill ha en juice"
+          ],
+          "requireAny": [
+            [
+              "juice",
+              "jos"
+            ]
+          ],
+          "next": "kind",
+          "slips": [
+            {
+              "id": "slip_ett_juice",
+              "triggers": [
+                "ett juice"
+              ],
+              "correctedNodeId": "correct_en",
+              "targetWord": "en"
+            }
+          ]
+        },
+        {
+          "id": "r_coffee",
+          "accept": [
+            "en kaffe",
+            "en kaffe tack",
+            "kaffe"
+          ],
+          "requireAny": [
+            [
+              "kaffe"
+            ]
+          ],
+          "next": "coffee"
+        }
+      ]
+    },
+    {
+      "id": "correct_en",
+      "line": {
+        "speaker": "ali",
+        "simple": "En juice, okej!",
+        "standard": "En juice, okej! Vilken sort?",
+        "english": "A juice, okay! Which kind?",
+        "emphasize": "En",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "En"
+          }
+        ]
+      },
+      "autoAdvanceTo": "kind"
+    },
+    {
+      "id": "kind",
+      "line": {
+        "speaker": "ali",
+        "simple": "Apelsin eller äpple?",
+        "standard": "Vi har apelsin, äpple och jordgubb.",
+        "english": "We have orange, apple and strawberry.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "äpple"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_orange",
+          "accept": [
+            "apelsin",
+            "apelsin tack",
+            "en apelsinjuice"
+          ],
+          "requireAny": [
+            [
+              "apelsin",
+              "apelsinjuice"
+            ]
+          ],
+          "next": "size"
+        },
+        {
+          "id": "r_apple",
+          "accept": [
+            "äpple",
+            "äpple tack",
+            "jordgubb"
+          ],
+          "requireAny": [
+            [
+              "äpple",
+              "jordgubb"
+            ]
+          ],
+          "next": "size"
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "line": {
+        "speaker": "ali",
+        "simple": "Kaffe, okej. Med mjölk?",
+        "standard": "En kaffe, okej. Vill du ha mjölk?",
+        "english": "A coffee, okay. Would you like milk?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "coffee"
+          },
+          {
+            "type": "highlight",
+            "word": "mjölk"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_milk",
+          "accept": [
+            "ja tack",
+            "lite mjölk",
+            "nej tack svart"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "nej",
+              "mjölk",
+              "svart"
+            ]
+          ],
+          "next": "pay"
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "line": {
+        "speaker": "ali",
+        "simple": "Liten eller stor?",
+        "standard": "Vill du ha en liten eller en stor?",
+        "english": "Would you like a small or a large one?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "stor"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_small",
+          "accept": [
+            "liten",
+            "en liten",
+            "liten tack"
+          ],
+          "requireAny": [
+            [
+              "liten"
+            ]
+          ],
+          "next": "pay"
+        },
+        {
+          "id": "r_big",
+          "accept": [
+            "stor",
+            "en stor",
+            "stor tack"
+          ],
+          "requireAny": [
+            [
+              "stor"
+            ]
+          ],
+          "next": "pay"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "line": {
+        "speaker": "ali",
+        "simple": "Femtio kronor, tack.",
+        "standard": "Det blir femtio kronor, tack.",
+        "english": "That's fifty kronor, please.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_pay",
+          "accept": [
+            "här",
+            "varsågod",
+            "med kort"
+          ],
+          "requireAny": [
+            [
+              "här",
+              "varsågod",
+              "kort",
+              "swish"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "ali",
+        "simple": "Tack! Smaklig!",
+        "standard": "Tack så mycket! Ha en härlig dag!",
+        "english": "Thanks a lot! Have a lovely day!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "ali",
+        "simple": "Förlåt? Det är fullt här.",
+        "standard": "Förlåt, det är så fullt här idag. Vad sa du?",
+        "english": "Sorry, it's so packed in here today. What did you say?"
+      }
+    },
+    {
+      "id": "fb_food",
+      "keywords": [
+        "mat",
+        "hungrig",
+        "äta",
+        "smörgås"
+      ],
+      "line": {
+        "speaker": "ali",
+        "simple": "Vi har mat också!",
+        "standard": "Vi har falafel och smörgåsar också.",
+        "english": "We have falafel and sandwiches too.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "bread"
+          }
+        ]
+      }
+    }
+  ]
+}

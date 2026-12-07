@@ -1,0 +1,257 @@
+{
+  "id": "sto_stortorget",
+  "title": "Lunch at Stortorget",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "emma",
+        "simple": "Hej! Vill du äta lunch?",
+        "standard": "Hej! Vill du äta lunch hos oss?",
+        "english": "Hi! Would you like lunch with us?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Emma"
+          },
+          {
+            "type": "highlight",
+            "word": "lunch"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "ja gärna",
+          "accept": [
+            "ja gärna",
+            "ja tack",
+            "ja ett bord för en"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "bord"
+            ]
+          ],
+          "next": "menu"
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "line": {
+        "speaker": "emma",
+        "simple": "Dagens lunch är köttbullar.",
+        "standard": "Dagens lunch är köttbullar eller fisk.",
+        "english": "Today's lunch is meatballs or fish.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "lunch"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_meat",
+          "teaches": "jag tar ...",
+          "accept": [
+            "köttbullar",
+            "köttbullar tack",
+            "jag tar köttbullar"
+          ],
+          "requireAny": [
+            [
+              "köttbullar"
+            ]
+          ],
+          "next": "drink"
+        },
+        {
+          "id": "r_fish",
+          "accept": [
+            "fisk",
+            "fisk tack",
+            "jag tar fisk"
+          ],
+          "requireAny": [
+            [
+              "fisk"
+            ]
+          ],
+          "next": "drink"
+        }
+      ]
+    },
+    {
+      "id": "drink",
+      "line": {
+        "speaker": "emma",
+        "simple": "Och att dricka?",
+        "standard": "Bra val. Och vad vill du dricka?",
+        "english": "Good choice. And what would you like to drink?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "dricka"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_water",
+          "accept": [
+            "vatten",
+            "vatten tack",
+            "ett glas vatten"
+          ],
+          "requireAny": [
+            [
+              "vatten"
+            ]
+          ],
+          "next": "bread",
+          "slips": [
+            {
+              "id": "slip_en_glas",
+              "triggers": [
+                "en glas"
+              ],
+              "correctedNodeId": "correct_ett",
+              "targetWord": "ett"
+            }
+          ]
+        },
+        {
+          "id": "r_coffee",
+          "accept": [
+            "kaffe",
+            "en kaffe tack",
+            "kaffe efteråt"
+          ],
+          "requireAny": [
+            [
+              "kaffe"
+            ]
+          ],
+          "next": "bread"
+        }
+      ]
+    },
+    {
+      "id": "correct_ett",
+      "line": {
+        "speaker": "emma",
+        "simple": "Ett glas vatten, javisst.",
+        "standard": "Ett glas vatten, javisst. Bröd och sallad ingår.",
+        "english": "A glass of water, of course. Bread and salad are included.",
+        "emphasize": "Ett",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "water"
+          },
+          {
+            "type": "highlight",
+            "word": "Ett"
+          }
+        ]
+      },
+      "autoAdvanceTo": "pay"
+    },
+    {
+      "id": "bread",
+      "line": {
+        "speaker": "emma",
+        "simple": "Bröd och sallad ingår.",
+        "standard": "Perfekt. Bröd och sallad ingår i lunchen.",
+        "english": "Perfect. Bread and salad are included in the lunch.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "bread"
+          },
+          {
+            "type": "highlight",
+            "word": "ingår"
+          }
+        ]
+      },
+      "autoAdvanceTo": "pay"
+    },
+    {
+      "id": "pay",
+      "line": {
+        "speaker": "emma",
+        "simple": "Det blir hundrafemtio kronor.",
+        "standard": "Det blir hundrafemtio kronor. Kort går bra.",
+        "english": "That's a hundred and fifty kronor. Card is fine.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_pay",
+          "accept": [
+            "här",
+            "varsågod",
+            "med kort tack"
+          ],
+          "requireAny": [
+            [
+              "här",
+              "varsågod",
+              "kort"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "emma",
+        "simple": "Tack! Smaklig måltid!",
+        "standard": "Tack så mycket! Smaklig måltid!",
+        "english": "Thank you so much! Enjoy your meal!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "emma",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, vad sa du? Det är så mycket folk på torget.",
+        "english": "Sorry, what did you say? The square is so busy."
+      }
+    },
+    {
+      "id": "fb_veg",
+      "keywords": [
+        "vegetarisk",
+        "vegan",
+        "kött"
+      ],
+      "line": {
+        "speaker": "emma",
+        "simple": "Vi har vegetariskt också.",
+        "standard": "Vi har vegetariska köttbullar också.",
+        "english": "We have vegetarian meatballs too."
+      }
+    }
+  ]
+}

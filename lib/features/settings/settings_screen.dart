@@ -8,6 +8,7 @@ import '../../state/session.dart';
 import '../../theme/palette.dart';
 import '../../widgets/responsive.dart';
 import '../../widgets/voxel_ui.dart';
+import 'update_panel.dart';
 
 /// Text support is off by default and lives entirely here — the app is
 /// audio-first, and written help is a choice, not a default.
@@ -31,10 +32,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await session.services.tts.speak(
         SpeechRequest(
-          text: '¡Hola! Así es como hablo. ¿Te parece bien esta velocidad?',
+          text: session.world.sampleLine,
           languageTag: session.language.bcp47,
-          voice: const VoiceProfile(pitch: 1.2),
-          characterId: 'sol',
+          voice:
+              session.world.npc(session.world.greeterId)?.voice ??
+              const VoiceProfile(pitch: 1.2),
+          characterId: session.world.greeterId,
           rateScale: pace,
         ),
       );
@@ -64,24 +67,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Row(
                       children: [
                         const Expanded(
-                          child: Text('Speaking speed',
-                              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                          child: Text(
+                            'Speaking speed',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15.5,
+                            ),
+                          ),
                         ),
                         Text(
                           _speedLabel(pace),
-                          style: const TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            color: Palette.inkSoft,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
                     Slider(
-                      value: pace.clamp(AppSettings.minPace, AppSettings.maxPace),
+                      value: pace.clamp(
+                        AppSettings.minPace,
+                        AppSettings.maxPace,
+                      ),
                       min: AppSettings.minPace,
                       max: AppSettings.maxPace,
                       divisions: 8,
                       label: '${(pace * 100).round()}%',
                       onChanged: (v) => setState(() => _draftPace = v),
                       onChangeEnd: (v) async {
-                        await session.updateSettings((s) => s.copyWith(speechPace: v));
+                        await session.updateSettings(
+                          (s) => s.copyWith(speechPace: v),
+                        );
                         if (mounted) setState(() => _draftPace = null);
                       },
                     ),
@@ -90,21 +106,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       materialIcon: Icons.volume_up_rounded,
                       color: Palette.lemonLit,
                       compact: true,
-                      onPressed: _sampling ? null : () => _sample(session, pace),
+                      onPressed: _sampling
+                          ? null
+                          : () => _sample(session, pace),
                     ),
                   ],
                 ),
               ),
               const _Heading('Text help'),
               VoxelPanel(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
                 child: Column(
                   children: [
                     _ToggleRow(
                       title: 'Subtitles',
-                      subtitle: 'Show what people say, in the language you are learning',
+                      subtitle:
+                          'Show what people say, in the language you are learning',
                       value: settings.showSubtitles,
-                      onChanged: (v) => session.updateSettings((s) => s.copyWith(showSubtitles: v)),
+                      onChanged: (v) => session.updateSettings(
+                        (s) => s.copyWith(showSubtitles: v),
+                      ),
                     ),
                     const Divider(height: 1),
                     _ToggleRow(
@@ -113,20 +137,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       value: settings.showMotherTongueClues,
                       // Pointless without subtitles to sit under.
                       enabled: settings.showSubtitles,
-                      onChanged: (v) =>
-                          session.updateSettings((s) => s.copyWith(showMotherTongueClues: v)),
+                      onChanged: (v) => session.updateSettings(
+                        (s) => s.copyWith(showMotherTongueClues: v),
+                      ),
                     ),
                   ],
                 ),
               ),
               const _Heading('Talking'),
               VoxelPanel(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
                 child: _ToggleRow(
                   title: 'Open the mic automatically',
                   subtitle: 'Start listening as soon as the other person stops',
                   value: settings.autoListen,
-                  onChanged: (v) => session.updateSettings((s) => s.copyWith(autoListen: v)),
+                  onChanged: (v) =>
+                      session.updateSettings((s) => s.copyWith(autoListen: v)),
                 ),
               ),
               const _Heading('Language'),
@@ -145,11 +174,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         for (final language in LearningLanguage.values)
                           VoxelButton(
-                            label: language.englishName,
+                            label: language.isAvailable
+                                ? language.englishName
+                                : '${language.englishName} · Coming soon',
                             expand: false,
                             compact: true,
-                            color: session.language == language ? Palette.lemon : Palette.grayLit,
-                            onPressed: session.language == language
+                            color: session.language == language
+                                ? Palette.lemon
+                                : Palette.grayLit,
+                            onPressed:
+                                session.language == language ||
+                                    !language.isAvailable
                                 ? null
                                 : () => _switchLanguage(context, language),
                           ),
@@ -158,6 +193,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
+              if (session.services.updater case final updater?) ...[
+                const _Heading('App updates'),
+                UpdatePanel(updater: updater),
+              ],
             ],
           ),
         ),
@@ -172,18 +211,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return 'Quick';
   }
 
-  Future<void> _switchLanguage(BuildContext context, LearningLanguage language) async {
+  Future<void> _switchLanguage(
+    BuildContext context,
+    LearningLanguage language,
+  ) async {
     final session = context.read<Session>();
     final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     try {
-      await session.updateProfile((p) => p.copyWith(language: language));
+      await session.switchLanguage(language);
+      // A language studied for the first time starts with its own
+      // placement check; the root router shows it once Settings is gone.
+      if (navigator.mounted) navigator.popUntil((route) => route.isFirst);
     } catch (_) {
-      // German content isn't authored yet; say so plainly rather than
-      // leaving the learner on a broken map.
+      // Content that fails to load leaves the learner where they were.
       messenger.showSnackBar(
         SnackBar(content: Text('${language.englishName} is coming soon.')),
       );
-      await session.updateProfile((p) => p.copyWith(language: LearningLanguage.spanish));
     }
   }
 }
@@ -230,9 +274,21 @@ class _ToggleRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15.5,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: const TextStyle(color: Palette.inkSoft, fontSize: 13)),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: Palette.inkSoft,
+                        fontSize: 13,
+                      ),
+                    ),
                   ],
                 ),
               ),

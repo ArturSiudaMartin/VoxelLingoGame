@@ -1,0 +1,314 @@
+{
+  "id": "mal_stadion",
+  "title": "Tickets for Malmö FF",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "oscar",
+        "simple": "Hej! Vill du se Malmö FF spela?",
+        "standard": "Hej! Vill du se Malmö FF spela på lördag?",
+        "english": "Hi! Do you want to see Malmö FF play on Saturday?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Oscar"
+          },
+          {
+            "type": "icon",
+            "icon": "football"
+          },
+          {
+            "type": "highlight",
+            "word": "spela"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "ja gärna",
+          "accept": [
+            "ja gärna",
+            "ja",
+            "ja jag vill ha en biljett"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "biljett"
+            ]
+          ],
+          "next": "ask_how_many"
+        },
+        {
+          "id": "r_when",
+          "accept": [
+            "när är matchen",
+            "vilken tid",
+            "när börjar den"
+          ],
+          "requireAny": [
+            [
+              "när",
+              "tid",
+              "börjar"
+            ]
+          ],
+          "next": "when"
+        }
+      ]
+    },
+    {
+      "id": "when",
+      "line": {
+        "speaker": "oscar",
+        "simple": "På lördag, klockan tre.",
+        "standard": "Matchen är på lördag, klockan tre.",
+        "english": "The match is on Saturday, at three o'clock.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "lördag"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_how_many"
+    },
+    {
+      "id": "ask_how_many",
+      "line": {
+        "speaker": "oscar",
+        "simple": "Hur många biljetter?",
+        "standard": "Hur många biljetter vill du ha?",
+        "english": "How many tickets do you want?",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "ticket"
+          },
+          {
+            "type": "highlight",
+            "word": "biljetter"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_one",
+          "accept": [
+            "en",
+            "en biljett",
+            "en biljett tack"
+          ],
+          "requireAny": [
+            [
+              "en",
+              "ett",
+              "biljett"
+            ]
+          ],
+          "next": "where_sit",
+          "slips": [
+            {
+              "id": "slip_ett_biljett",
+              "triggers": [
+                "ett biljett"
+              ],
+              "correctedNodeId": "correct_en",
+              "targetWord": "en"
+            }
+          ]
+        },
+        {
+          "id": "r_two",
+          "accept": [
+            "två",
+            "två biljetter",
+            "två biljetter tack"
+          ],
+          "requireAny": [
+            [
+              "två",
+              "tre",
+              "fyra"
+            ]
+          ],
+          "next": "where_sit"
+        }
+      ]
+    },
+    {
+      "id": "correct_en",
+      "line": {
+        "speaker": "oscar",
+        "simple": "En biljett, okej.",
+        "standard": "En biljett, okej. Den kostar tvåhundrafemtio kronor.",
+        "english": "One ticket, okay. It costs two hundred and fifty kronor.",
+        "emphasize": "En",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "En"
+          }
+        ]
+      },
+      "autoAdvanceTo": "where_sit"
+    },
+    {
+      "id": "where_sit",
+      "line": {
+        "speaker": "oscar",
+        "simple": "Vill du stå eller sitta?",
+        "standard": "Vill du stå med fansen eller sitta?",
+        "english": "Do you want to stand with the fans or sit?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "sitta"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_stand",
+          "accept": [
+            "stå",
+            "jag vill stå",
+            "med fansen"
+          ],
+          "requireAny": [
+            [
+              "stå",
+              "fansen"
+            ]
+          ],
+          "next": "stand"
+        },
+        {
+          "id": "r_sit",
+          "accept": [
+            "sitta",
+            "jag vill sitta",
+            "sitta tack"
+          ],
+          "requireAny": [
+            [
+              "sitta",
+              "sittplats"
+            ]
+          ],
+          "next": "sit"
+        }
+      ]
+    },
+    {
+      "id": "stand",
+      "line": {
+        "speaker": "oscar",
+        "simple": "Kul! Där sjunger alla.",
+        "standard": "Kul! Där sjunger alla hela matchen.",
+        "english": "Fun! Everyone sings there the whole match.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "sjunger"
+          }
+        ]
+      },
+      "autoAdvanceTo": "pay"
+    },
+    {
+      "id": "sit",
+      "line": {
+        "speaker": "oscar",
+        "simple": "Bra. Du ser allt därifrån.",
+        "standard": "Bra val. Därifrån ser du hela planen.",
+        "english": "Good choice. You can see the whole pitch from there.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "ser"
+          }
+        ]
+      },
+      "autoAdvanceTo": "pay"
+    },
+    {
+      "id": "pay",
+      "line": {
+        "speaker": "oscar",
+        "simple": "Kort eller Swish?",
+        "standard": "Betalar du med kort eller Swish?",
+        "english": "Are you paying by card or Swish?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kort"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_card",
+          "accept": [
+            "kort",
+            "med kort",
+            "kort tack"
+          ],
+          "requireAny": [
+            [
+              "kort",
+              "swish",
+              "telefonen"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "oscar",
+        "simple": "Tack! Heja Malmö!",
+        "standard": "Tack så mycket! Vi ses på lördag. Heja Malmö!",
+        "english": "Thanks a lot! See you Saturday. Come on Malmö!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "oscar",
+        "simple": "Va?",
+        "standard": "Va? Förlåt, en gång till.",
+        "english": "What? Sorry, once more."
+      }
+    },
+    {
+      "id": "fb_blue",
+      "keywords": [
+        "färg",
+        "tröja",
+        "blå"
+      ],
+      "line": {
+        "speaker": "oscar",
+        "simple": "Vi har ljusblått!",
+        "standard": "Malmö FF spelar i ljusblått, kom ihåg det!",
+        "english": "Malmö FF play in light blue, remember that!"
+      }
+    }
+  ]
+}

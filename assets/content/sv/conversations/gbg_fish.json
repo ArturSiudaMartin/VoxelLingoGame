@@ -1,0 +1,350 @@
+{
+  "_comment": "Lasse at the Feskekôrka: one of the two stops that earn the Food badge.",
+  "id": "gbg_fish",
+  "title": "Fish counter",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Hej! Färsk fisk idag!",
+        "standard": "Hej hej! Färsk fisk och räkor idag!",
+        "english": "Hi there! Fresh fish and shrimp today!",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Lasse"
+          },
+          {
+            "type": "icon",
+            "icon": "fish"
+          },
+          {
+            "type": "highlight",
+            "word": "fisk"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_fish",
+          "teaches": "jag vill ha ...",
+          "accept": [
+            "jag vill ha fisk",
+            "lax tack",
+            "vad har du för fisk"
+          ],
+          "requireAny": [
+            [
+              "fisk",
+              "lax",
+              "torsk"
+            ]
+          ],
+          "next": "kind"
+        },
+        {
+          "id": "r_shrimp",
+          "accept": [
+            "räkor",
+            "jag vill ha räkor",
+            "räkor tack"
+          ],
+          "requireAny": [
+            [
+              "räkor"
+            ]
+          ],
+          "next": "shrimp"
+        }
+      ]
+    },
+    {
+      "id": "kind",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Lax eller torsk?",
+        "standard": "Jag har lax och torsk. Vilken vill du ha?",
+        "english": "I have salmon and cod. Which would you like?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "torsk"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_salmon",
+          "teaches": "jag tar ...",
+          "accept": [
+            "lax",
+            "lax tack",
+            "jag tar lax"
+          ],
+          "requireAny": [
+            [
+              "lax"
+            ]
+          ],
+          "next": "weight"
+        },
+        {
+          "id": "r_cod",
+          "accept": [
+            "torsk",
+            "torsk tack",
+            "jag tar torsk"
+          ],
+          "requireAny": [
+            [
+              "torsk"
+            ]
+          ],
+          "next": "weight"
+        }
+      ]
+    },
+    {
+      "id": "shrimp",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Räkor! Hur mycket?",
+        "standard": "Räkor, bra! De är från i morse. Hur mycket vill du ha?",
+        "english": "Shrimp, good! They're from this morning. How much would you like?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "mycket"
+          }
+        ]
+      },
+      "autoAdvanceTo": "weight"
+    },
+    {
+      "id": "weight",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Ett halvt kilo?",
+        "standard": "Vill du ha ett halvt kilo eller ett kilo?",
+        "english": "Would you like half a kilo or a kilo?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kilo"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_half",
+          "accept": [
+            "ett halvt kilo",
+            "ett halvt",
+            "halvt kilo tack"
+          ],
+          "requireAny": [
+            [
+              "halvt"
+            ]
+          ],
+          "next": "price",
+          "slips": [
+            {
+              "id": "slip_en_halv_kilo",
+              "triggers": [
+                "en halv kilo",
+                "en halvt kilo"
+              ],
+              "correctedNodeId": "correct_ett",
+              "targetWord": "ett"
+            }
+          ]
+        },
+        {
+          "id": "r_kilo",
+          "accept": [
+            "ett kilo",
+            "ett helt kilo",
+            "ett kilo tack"
+          ],
+          "requireAny": [
+            [
+              "kilo",
+              "helt"
+            ]
+          ],
+          "next": "price"
+        }
+      ]
+    },
+    {
+      "id": "correct_ett",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Ett halvt kilo, okej.",
+        "standard": "Ett halvt kilo, okej. Det blir hundra kronor.",
+        "english": "Half a kilo, okay. That's a hundred kronor.",
+        "emphasize": "Ett",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Ett"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Det blir hundra kronor.",
+        "standard": "Varsågod. Det blir hundra kronor.",
+        "english": "Here you go. That's a hundred kronor.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "ask_more",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Något mer?",
+        "standard": "Var det något mer?",
+        "english": "Was there anything else?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "mer"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "nej det var allt",
+            "det var allt"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "allt"
+            ]
+          ],
+          "next": "pay_now"
+        },
+        {
+          "id": "r_lemon",
+          "accept": [
+            "en citron",
+            "har du citron",
+            "citron tack"
+          ],
+          "requireAny": [
+            [
+              "citron"
+            ]
+          ],
+          "next": "lemon"
+        }
+      ]
+    },
+    {
+      "id": "lemon",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Citronen är gratis!",
+        "standard": "Citronen får du gratis av mig!",
+        "english": "You get the lemon for free from me!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "gratis"
+          }
+        ]
+      },
+      "autoAdvanceTo": "pay_now"
+    },
+    {
+      "id": "pay_now",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Kort eller Swish?",
+        "standard": "Betalar du med kort eller Swish?",
+        "english": "Are you paying by card or Swish?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kort"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_pay",
+          "accept": [
+            "här",
+            "varsågod",
+            "med kort tack"
+          ],
+          "requireAny": [
+            [
+              "här",
+              "varsågod",
+              "kort",
+              "swish"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Tack! Lycka till i köket!",
+        "standard": "Tack så mycket, och lycka till i köket!",
+        "english": "Thanks a lot, and good luck in the kitchen!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "lasse",
+        "simple": "Va? En gång till!",
+        "standard": "Va? Det är så mycket folk. En gång till!",
+        "english": "What? It's so crowded. Once more!"
+      }
+    },
+    {
+      "id": "fb_cook",
+      "keywords": [
+        "laga",
+        "hur",
+        "recept",
+        "steka"
+      ],
+      "line": {
+        "speaker": "lasse",
+        "simple": "Stek den i smör.",
+        "standard": "Stek laxen i smör, med lite salt. Enkelt!",
+        "english": "Fry the salmon in butter, with a little salt. Easy!"
+      }
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "id": "gbg_saluhallen",
+  "title": "Coffee at Saluhallen",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "pelle",
+        "simple": "Hej! Vad får det vara?",
+        "standard": "Hej och välkommen! Vad får det vara?",
+        "english": "Hi and welcome! What can I get you?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Pelle"
+          },
+          {
+            "type": "icon",
+            "icon": "coffee"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_coffee",
+          "teaches": "en kaffe tack",
+          "accept": [
+            "en kaffe",
+            "en kaffe tack",
+            "jag vill ha en kaffe"
+          ],
+          "requireAny": [
+            [
+              "kaffe"
+            ]
+          ],
+          "next": "milk",
+          "slips": [
+            {
+              "id": "slip_ett_kaffe",
+              "triggers": [
+                "ett kaffe"
+              ],
+              "correctedNodeId": "correct_en",
+              "targetWord": "en"
+            }
+          ]
+        },
+        {
+          "id": "r_tea",
+          "accept": [
+            "ett te",
+            "ett te tack",
+            "te"
+          ],
+          "requireAny": [
+            [
+              "te"
+            ]
+          ],
+          "next": "milk"
+        }
+      ]
+    },
+    {
+      "id": "correct_en",
+      "line": {
+        "speaker": "pelle",
+        "simple": "En kaffe, javisst!",
+        "standard": "En kaffe, javisst! Med mjölk?",
+        "english": "A coffee, of course! With milk?",
+        "emphasize": "En",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "En"
+          }
+        ]
+      },
+      "autoAdvanceTo": "milk"
+    },
+    {
+      "id": "milk",
+      "line": {
+        "speaker": "pelle",
+        "simple": "Med mjölk?",
+        "standard": "Vill du ha mjölk i?",
+        "english": "Would you like milk in it?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "mjölk"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja tack",
+            "ja lite",
+            "lite mjölk"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "lite",
+              "mjölk"
+            ]
+          ],
+          "next": "eat"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "svart",
+            "nej svart tack"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "svart"
+            ]
+          ],
+          "next": "eat"
+        }
+      ]
+    },
+    {
+      "id": "eat",
+      "line": {
+        "speaker": "pelle",
+        "simple": "Något att äta?",
+        "standard": "Vill du ha något att äta till?",
+        "english": "Would you like something to eat with it?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "äta"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_sandwich",
+          "accept": [
+            "en smörgås",
+            "en räksmörgås",
+            "ja en smörgås"
+          ],
+          "requireAny": [
+            [
+              "smörgås",
+              "räksmörgås"
+            ]
+          ],
+          "next": "shrimp"
+        },
+        {
+          "id": "r_nothing",
+          "accept": [
+            "nej tack",
+            "nej det räcker",
+            "bara kaffe"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "räcker",
+              "bara"
+            ]
+          ],
+          "next": "price"
+        }
+      ]
+    },
+    {
+      "id": "shrimp",
+      "line": {
+        "speaker": "pelle",
+        "simple": "Räkor! Det är Göteborg.",
+        "standard": "Räksmörgås, mycket bra val. Det är typiskt Göteborg!",
+        "english": "Shrimp sandwich, very good choice. That's typical Gothenburg!",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "bread"
+          },
+          {
+            "type": "highlight",
+            "word": "Göteborg"
+          }
+        ]
+      },
+      "autoAdvanceTo": "price"
+    },
+    {
+      "id": "price",
+      "line": {
+        "speaker": "pelle",
+        "simple": "Det blir sjuttio kronor.",
+        "standard": "Då blir det sjuttio kronor, tack.",
+        "english": "Then it's seventy kronor, please.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_pay",
+          "accept": [
+            "här",
+            "varsågod",
+            "med kort tack"
+          ],
+          "requireAny": [
+            [
+              "här",
+              "varsågod",
+              "kort",
+              "swish"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "pelle",
+        "simple": "Tack! Smaklig måltid!",
+        "standard": "Tack så mycket, smaklig måltid!",
+        "english": "Thanks a lot, enjoy your meal!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "pelle",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, maskinen låter. Vad sa du?",
+        "english": "Sorry, the machine is loud. What did you say?"
+      }
+    },
+    {
+      "id": "fb_refill",
+      "keywords": [
+        "mer",
+        "påtår",
+        "en till"
+      ],
+      "line": {
+        "speaker": "pelle",
+        "simple": "Påtår är gratis!",
+        "standard": "Påtår är gratis här. Bara säg till!",
+        "english": "The refill is free here. Just say!"
+      }
+    }
+  ]
+}

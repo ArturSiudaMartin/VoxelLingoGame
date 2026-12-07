@@ -85,6 +85,20 @@ class StreetTheme {
       pavement: Color(0xFFF1E6D3),
       skyTop: Color(0xFFA9D7F1),
     ),
+    // Gamla stan and Haga: soft ochre, falu-red, butter and sage plaster
+    // under a cooler northern sky.
+    'nordic' => const StreetTheme(
+      facades: [
+        Color(0xFFF8D9A8),
+        Color(0xFFF2C1B2),
+        Color(0xFFFFEFC4),
+        Color(0xFFDCE8D2),
+      ],
+      awnings: [Color(0xFF8DB8DA), Color(0xFFFFD65C), Color(0xFFE59A8A)],
+      walkway: Color(0xFFE6DDD0),
+      pavement: Color(0xFFEFE9DF),
+      skyTop: Color(0xFF8FC3E8),
+    ),
     _ => const StreetTheme(
       facades: [
         Color(0xFFFFF3DD),

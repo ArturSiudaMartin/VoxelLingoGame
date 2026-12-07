@@ -13,18 +13,20 @@ List<(double, double)> _projected(
 }
 
 final Map<String, List<(double, double)>> countryShapes = {
-  'spain': _projected(spainOutline, MapProjection.spain),
+  for (final g in CountryGeography.all)
+    g.id: _projected(g.outline, g.projection),
 };
 
 List<(double, double)>? countryShape(String countryId) =>
     countryShapes[countryId.toLowerCase()];
 
-/// Where a city sits on the country map, as a 0..1 fraction.
+/// Where a city sits on its country's map, as a 0..1 fraction.
 ///
-/// Falls back to whatever the content file said if we have no real
-/// coordinates for that id, so adding a city to JSON never breaks the map.
-(double, double)? projectedCity(String cityId) {
-  final position = playableCityPositions[cityId];
+/// Null if we have no real coordinates for that id; callers fall back to the
+/// content file's own fraction, so adding a city to JSON never breaks the map.
+(double, double)? projectedCity(String cityId, {String countryId = 'spain'}) {
+  final geography = CountryGeography.of(countryId);
+  final position = geography.cities[cityId];
   if (position == null) return null;
-  return MapProjection.spain.project(position);
+  return geography.projection.project(position);
 }

@@ -1,0 +1,245 @@
+{
+  "id": "sto_hotorget",
+  "title": "Bargains at Hötorget",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Hej! Allt är billigt idag.",
+        "standard": "Hej hej! Titta gärna, allt är billigt idag.",
+        "english": "Hi there! Have a look, everything's cheap today.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Bengt"
+          },
+          {
+            "type": "highlight",
+            "word": "billigt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_want"
+    },
+    {
+      "id": "ask_want",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Vad letar du efter?",
+        "standard": "Vad letar du efter idag?",
+        "english": "What are you looking for today?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "letar"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_fruit",
+          "teaches": "jag letar efter ...",
+          "accept": [
+            "frukt",
+            "jag letar efter frukt",
+            "äpplen"
+          ],
+          "requireAny": [
+            [
+              "frukt",
+              "äpplen",
+              "jordgubbar"
+            ]
+          ],
+          "next": "fruit"
+        },
+        {
+          "id": "r_flowers",
+          "accept": [
+            "blommor",
+            "jag letar efter blommor",
+            "tulpaner"
+          ],
+          "requireAny": [
+            [
+              "blommor",
+              "tulpaner"
+            ]
+          ],
+          "next": "flowers"
+        }
+      ]
+    },
+    {
+      "id": "fruit",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Äpplen! Tjugo kronor kilot.",
+        "standard": "Svenska äpplen! Bara tjugo kronor kilot.",
+        "english": "Swedish apples! Only twenty kronor a kilo.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "kilot"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_how_much"
+    },
+    {
+      "id": "flowers",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Tulpaner! Fem för femtio.",
+        "standard": "Fina tulpaner! Fem för femtio kronor.",
+        "english": "Lovely tulips! Five for fifty kronor.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Fem"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_how_much"
+    },
+    {
+      "id": "ask_how_much",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Hur mycket vill du ha?",
+        "standard": "Hur mycket vill du ha?",
+        "english": "How much would you like?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "mycket"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_some",
+          "accept": [
+            "lite",
+            "ett kilo",
+            "fem tack"
+          ],
+          "requireAny": [
+            [
+              "lite",
+              "kilo",
+              "fem",
+              "en",
+              "ett"
+            ]
+          ],
+          "next": "deal"
+        },
+        {
+          "id": "r_cheaper",
+          "accept": [
+            "kan det vara billigare",
+            "billigare",
+            "går det att pruta"
+          ],
+          "requireAny": [
+            [
+              "billigare",
+              "pruta",
+              "rabatt"
+            ]
+          ],
+          "next": "haggle"
+        }
+      ]
+    },
+    {
+      "id": "haggle",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Okej, lite billigare för dig!",
+        "standard": "Haha, okej. Lite billigare för dig, då!",
+        "english": "Haha, okay. A bit cheaper for you, then!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "billigare"
+          }
+        ]
+      },
+      "autoAdvanceTo": "deal"
+    },
+    {
+      "id": "deal",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Varsågod! Något mer?",
+        "standard": "Varsågod, här har du. Var det något mer?",
+        "english": "Here you go. Was there anything else?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "mer"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "nej det var allt",
+            "det var allt"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "allt"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Tack, ha en bra dag!",
+        "standard": "Tack så mycket, ha en riktigt bra dag!",
+        "english": "Thanks a lot, have a really good day!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "bengt",
+        "simple": "Va? En gång till!",
+        "standard": "Va? Det är så mycket folk här. En gång till!",
+        "english": "What? It's so busy here. Once more!"
+      }
+    },
+    {
+      "id": "fb_card",
+      "keywords": [
+        "kort",
+        "swish",
+        "betala",
+        "kontant"
+      ],
+      "line": {
+        "speaker": "bengt",
+        "simple": "Swish eller kort går bra.",
+        "standard": "Swish eller kort går bra, inga problem.",
+        "english": "Swish or card is fine, no problem."
+      }
+    }
+  ]
+}

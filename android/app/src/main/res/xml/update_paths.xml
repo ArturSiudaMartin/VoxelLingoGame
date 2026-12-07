@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the folder downloaded updates are written to is shared, and only
+     with Android's package installer for the moment it reads the APK. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

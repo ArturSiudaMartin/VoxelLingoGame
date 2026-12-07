@@ -1,0 +1,261 @@
+{
+  "id": "gbg_liseberg",
+  "title": "What time is it?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Ursäkta, vad är klockan?",
+        "standard": "Ursäkta, vet du vad klockan är?",
+        "english": "Excuse me, do you know what time it is?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Sofia"
+          },
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "klockan"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_time",
+          "teaches": "klockan är ...",
+          "accept": [
+            "klockan är tre",
+            "den är tre",
+            "klockan är halv tre"
+          ],
+          "requireAny": [
+            [
+              "klockan",
+              "är",
+              "tre",
+              "halv"
+            ]
+          ],
+          "next": "thanks"
+        },
+        {
+          "id": "r_dont",
+          "accept": [
+            "jag vet inte",
+            "förlåt jag vet inte",
+            "ingen klocka"
+          ],
+          "requireAny": [
+            [
+              "vet",
+              "ingen"
+            ]
+          ],
+          "next": "no_watch"
+        }
+      ]
+    },
+    {
+      "id": "no_watch",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Ingen fara!",
+        "standard": "Ingen fara, jag tittar i telefonen.",
+        "english": "No problem, I'll check my phone."
+      },
+      "autoAdvanceTo": "ask_liseberg"
+    },
+    {
+      "id": "thanks",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Tack! Liseberg öppnar snart.",
+        "standard": "Tack! Då öppnar Liseberg snart.",
+        "english": "Thanks! Then Liseberg opens soon.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Liseberg"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_liseberg"
+    },
+    {
+      "id": "ask_liseberg",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Ska du till Liseberg?",
+        "standard": "Ska du också till Liseberg?",
+        "english": "Are you going to Liseberg too?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Liseberg"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja det ska jag",
+            "vad är Liseberg"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "vad"
+            ]
+          ],
+          "next": "explain"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Det är ett nöjesfält.",
+        "standard": "Det är ett stort nöjesfält, med karuseller och godis.",
+        "english": "It's a big amusement park, with rides and sweets.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "nöjesfält"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_ride"
+    },
+    {
+      "id": "ask_ride",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Gillar du karuseller?",
+        "standard": "Gillar du stora karuseller?",
+        "english": "Do you like big rides?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "karuseller"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja",
+            "ja jättemycket",
+            "ja de stora"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "stora"
+            ]
+          ],
+          "next": "brave"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej jag är rädd",
+            "nej",
+            "bara små"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "rädd",
+              "små"
+            ]
+          ],
+          "next": "small"
+        }
+      ]
+    },
+    {
+      "id": "brave",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Modigt! Ta Helix!",
+        "standard": "Modigt! Då ska du åka Helix, den är snabbast.",
+        "english": "Brave! Then you should ride Helix, it's the fastest.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Helix"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "small",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Pariserhjulet är lugnt.",
+        "standard": "Då är pariserhjulet perfekt. Det är lugnt.",
+        "english": "Then the Ferris wheel is perfect. It's calm.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "lugnt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Ha det kul!",
+        "standard": "Ha det jättekul på Liseberg!",
+        "english": "Have a great time at Liseberg!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "sofia",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, vad sa du? Det är så mycket ljud.",
+        "english": "Sorry, what did you say? It's so noisy."
+      }
+    },
+    {
+      "id": "fb_close",
+      "keywords": [
+        "stänger",
+        "öppet"
+      ],
+      "line": {
+        "speaker": "sofia",
+        "simple": "Det stänger klockan tio.",
+        "standard": "Liseberg stänger klockan tio i kväll.",
+        "english": "Liseberg closes at ten tonight.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

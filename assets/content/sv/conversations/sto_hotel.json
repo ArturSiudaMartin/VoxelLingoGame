@@ -1,0 +1,295 @@
+{
+  "_comment": "Second of the three stops that earn the Travel badge.",
+  "id": "sto_hotel",
+  "title": "Hotel on Drottninggatan",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "God kväll! Välkommen.",
+        "standard": "God kväll och välkommen till Hotell Drottning!",
+        "english": "Good evening and welcome to Hotel Drottning!",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Ingrid"
+          },
+          {
+            "type": "icon",
+            "icon": "hotel"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_booking"
+    },
+    {
+      "id": "ask_booking",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Har du en bokning?",
+        "standard": "Har du en bokning hos oss?",
+        "english": "Do you have a booking with us?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "bokning"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "teaches": "jag har en bokning",
+          "accept": [
+            "ja",
+            "ja jag har en bokning",
+            "ja på mitt namn"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "har"
+            ]
+          ],
+          "next": "ask_name",
+          "slips": [
+            {
+              "id": "slip_ett_bokning",
+              "triggers": [
+                "ett bokning"
+              ],
+              "correctedNodeId": "correct_en",
+              "targetWord": "en"
+            }
+          ]
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej",
+            "nej har ni ett rum",
+            "jag vill ha ett rum"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "rum"
+            ]
+          ],
+          "next": "room_free"
+        }
+      ]
+    },
+    {
+      "id": "correct_en",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "En bokning, bra.",
+        "standard": "En bokning, utmärkt. Vad är namnet?",
+        "english": "A booking, excellent. What's the name?",
+        "emphasize": "En",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "En"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_name"
+    },
+    {
+      "id": "room_free",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Vi har ett rum ledigt.",
+        "standard": "Ingen fara, vi har ett rum ledigt i natt.",
+        "english": "No problem, we have a room free tonight.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "ledigt"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_name"
+    },
+    {
+      "id": "ask_name",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Vilket namn?",
+        "standard": "Vilket namn är bokningen på?",
+        "english": "Which name is the booking under?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "namn"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_name",
+          "accept": [
+            "jag heter",
+            "mitt namn är",
+            "namnet är"
+          ],
+          "requireAny": [
+            [
+              "heter",
+              "namn",
+              "namnet"
+            ]
+          ],
+          "next": "ask_nights"
+        }
+      ]
+    },
+    {
+      "id": "ask_nights",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Hur många nätter?",
+        "standard": "Tack. Hur många nätter stannar du?",
+        "english": "Thanks. How many nights are you staying?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "nätter"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_one",
+          "teaches": "en natt / två nätter",
+          "accept": [
+            "en natt",
+            "bara en natt",
+            "en natt tack"
+          ],
+          "requireAny": [
+            [
+              "en",
+              "natt"
+            ]
+          ],
+          "next": "breakfast"
+        },
+        {
+          "id": "r_more",
+          "accept": [
+            "två nätter",
+            "tre nätter",
+            "en vecka"
+          ],
+          "requireAny": [
+            [
+              "två",
+              "tre",
+              "vecka",
+              "nätter"
+            ]
+          ],
+          "next": "breakfast"
+        }
+      ]
+    },
+    {
+      "id": "breakfast",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Frukosten är klockan sju.",
+        "standard": "Toppen. Frukosten serveras från klockan sju.",
+        "english": "Great. Breakfast is served from seven o'clock.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "coffee"
+          },
+          {
+            "type": "highlight",
+            "word": "Frukosten"
+          }
+        ]
+      },
+      "autoAdvanceTo": "key"
+    },
+    {
+      "id": "key",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Här är nyckeln. Rum tolv.",
+        "standard": "Här är nyckeln. Du har rum tolv, på andra våningen.",
+        "english": "Here's the key. You have room twelve, on the second floor.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "key"
+          },
+          {
+            "type": "highlight",
+            "word": "nyckeln"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "perfekt tack"
+          ],
+          "requireAny": [
+            [
+              "tack",
+              "perfekt"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Sov gott!",
+        "standard": "Varsågod. Sov gott, och välkommen till Stockholm!",
+        "english": "You're welcome. Sleep well, and welcome to Stockholm!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Ursäkta, en gång till?",
+        "standard": "Ursäkta, jag hörde inte riktigt. En gång till?",
+        "english": "Sorry, I didn't quite catch that. Once more?"
+      }
+    },
+    {
+      "id": "fb_wifi",
+      "keywords": [
+        "wifi",
+        "internet",
+        "lösenord"
+      ],
+      "line": {
+        "speaker": "ingrid",
+        "simple": "Lösenordet står på kortet.",
+        "standard": "Wifi är gratis. Lösenordet står på kortet.",
+        "english": "Wifi is free. The password is on the card."
+      }
+    }
+  ]
+}

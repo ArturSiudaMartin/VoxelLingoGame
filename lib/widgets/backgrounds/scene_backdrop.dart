@@ -32,7 +32,7 @@ class SceneBackdrop extends StatelessWidget {
   /// Smaller scenery beside them when there's no landmark.
   final String? prop;
 
-  /// City theme: 'plaza', 'seafront' or 'market'.
+  /// City theme: 'plaza', 'seafront', 'market' or 'nordic'.
   final String theme;
 
   /// Where the ground meets the sky, as a fraction of the height.
@@ -68,16 +68,18 @@ class _ScenePainter extends CustomPainter {
   final double horizon;
 
   Color get _skyTop => switch (theme) {
-        'seafront' => const Color(0xFF9FD3F0),
-        'market' => const Color(0xFFB5DCF2),
-        _ => Palette.sky,
-      };
+    'seafront' => const Color(0xFF9FD3F0),
+    'market' => const Color(0xFFB5DCF2),
+    'nordic' => const Color(0xFF8FC3E8),
+    _ => Palette.sky,
+  };
 
   Color get _ground => switch (theme) {
-        'seafront' => const Color(0xFFF3E6CC),
-        'market' => const Color(0xFFEFE4D6),
-        _ => const Color(0xFFF1E7D8),
-      };
+    'seafront' => const Color(0xFFF3E6CC),
+    'market' => const Color(0xFFEFE4D6),
+    'nordic' => const Color(0xFFECE6DC),
+    _ => const Color(0xFFF1E7D8),
+  };
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -102,13 +104,16 @@ class _ScenePainter extends CustomPainter {
       sun,
       size.width * 0.2,
       Paint()
-        ..shader = ui.Gradient.radial(
-          sun,
-          size.width * 0.2,
-          [const Color(0x66FFE7A3), const Color(0x00FFE7A3)],
-        ),
+        ..shader = ui.Gradient.radial(sun, size.width * 0.2, [
+          const Color(0x66FFE7A3),
+          const Color(0x00FFE7A3),
+        ]),
     );
-    canvas.drawCircle(sun, size.width * 0.055, Paint()..color = const Color(0xFFFFE6A0));
+    canvas.drawCircle(
+      sun,
+      size.width * 0.055,
+      Paint()..color = const Color(0xFFFFE6A0),
+    );
 
     _clouds(canvas, size, h);
     _skyline(canvas, size, h);
@@ -131,15 +136,19 @@ class _ScenePainter extends CustomPainter {
 
     // A soft wash at the bottom, where the dialogue box sits, so text over
     // the ground never fights with paving lines.
-    final wash = Rect.fromLTWH(0, size.height * 0.62, size.width, size.height * 0.38);
+    final wash = Rect.fromLTWH(
+      0,
+      size.height * 0.62,
+      size.width,
+      size.height * 0.38,
+    );
     canvas.drawRect(
       wash,
       Paint()
-        ..shader = ui.Gradient.linear(
-          wash.topCenter,
-          wash.bottomCenter,
-          [Palette.cream.withValues(alpha: 0), Palette.cream.withValues(alpha: 0.92)],
-        ),
+        ..shader = ui.Gradient.linear(wash.topCenter, wash.bottomCenter, [
+          Palette.cream.withValues(alpha: 0),
+          Palette.cream.withValues(alpha: 0.92),
+        ]),
     );
   }
 
@@ -148,12 +157,19 @@ class _ScenePainter extends CustomPainter {
     void cloud(double cx, double cy, double w) {
       final r = Radius.circular(w * 0.25);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: w, height: w * 0.28), r),
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(cx, cy), width: w, height: w * 0.28),
+          r,
+        ),
         paint,
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(cx - w * 0.12, cy - w * 0.12), width: w * 0.5, height: w * 0.28),
+          Rect.fromCenter(
+            center: Offset(cx - w * 0.12, cy - w * 0.12),
+            width: w * 0.5,
+            height: w * 0.28,
+          ),
           r,
         ),
         paint,
@@ -171,19 +187,40 @@ class _ScenePainter extends CustomPainter {
       final (maxHeight, fade, seed) = layer;
       final random = math.Random(seed + theme.length);
       final paint = Paint()
-        ..color = Color.lerp(const Color(0xFFB9B4D6), const Color(0xFFF3EEF8), fade)!;
+        ..color = Color.lerp(
+          const Color(0xFFB9B4D6),
+          const Color(0xFFF3EEF8),
+          fade,
+        )!;
       var x = -10.0;
       while (x < size.width) {
         final w = 18 + random.nextDouble() * 38;
         final bh = h * (0.05 + random.nextDouble() * maxHeight);
         final rect = Rect.fromLTWH(x, h - bh, w + 1, bh + 1);
         canvas.drawRRect(
-          RRect.fromRectAndCorners(rect, topLeft: const Radius.circular(3), topRight: const Radius.circular(3)),
+          RRect.fromRectAndCorners(
+            rect,
+            topLeft: const Radius.circular(3),
+            topRight: const Radius.circular(3),
+          ),
           paint,
         );
-        // The odd dome or spire, so it reads as a Spanish city.
         if (random.nextDouble() < 0.18) {
-          canvas.drawCircle(Offset(x + w / 2, h - bh), w * 0.3, paint);
+          if (theme == 'nordic') {
+            // A thin copper-style spire, so it reads as Stockholm or
+            // Gothenburg rather than Madrid.
+            canvas.drawPath(
+              Path()
+                ..moveTo(x + w * 0.3, h - bh)
+                ..lineTo(x + w / 2, h - bh - w * 1.1)
+                ..lineTo(x + w * 0.7, h - bh)
+                ..close(),
+              paint,
+            );
+          } else {
+            // The odd dome, so it reads as a Spanish city.
+            canvas.drawCircle(Offset(x + w / 2, h - bh), w * 0.3, paint);
+          }
         }
         x += w;
       }
@@ -202,7 +239,10 @@ class _ScenePainter extends CustomPainter {
     final vanish = Offset(size.width / 2, h - size.height * 0.04);
     // Lines running away from you, converging on the horizon.
     for (var i = -6; i <= 6; i++) {
-      final bottom = Offset(size.width / 2 + i * size.width * 0.22, size.height);
+      final bottom = Offset(
+        size.width / 2 + i * size.width * 0.22,
+        size.height,
+      );
       final t = (h - vanish.dy) / (bottom.dy - vanish.dy);
       final start = Offset.lerp(vanish, bottom, t.clamp(0.0, 1.0))!;
       canvas.drawLine(start, bottom, line);
@@ -233,7 +273,11 @@ class _ScenePainter extends CustomPainter {
 
     // Contact shadow so it stands on the ground.
     canvas.drawOval(
-      Rect.fromCenter(center: rect.bottomCenter, width: w * 0.9, height: ht * 0.06),
+      Rect.fromCenter(
+        center: rect.bottomCenter,
+        width: w * 0.9,
+        height: ht * 0.06,
+      ),
       Paint()..color = Palette.shadow,
     );
     if (!isLandmark) {
@@ -245,7 +289,10 @@ class _ScenePainter extends CustomPainter {
     canvas.saveLayer(
       rect.inflate(2),
       Paint()
-        ..colorFilter = const ColorFilter.mode(Color(0x52EAF4FA), BlendMode.srcATop),
+        ..colorFilter = const ColorFilter.mode(
+          Color(0x52EAF4FA),
+          BlendMode.srcATop,
+        ),
     );
     SpritePictures.draw(canvas, art.rows, rect, legend: softSceneryLegend);
     canvas.restore();
@@ -253,5 +300,8 @@ class _ScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
-      old.landmark != landmark || old.prop != prop || old.theme != theme || old.horizon != horizon;
+      old.landmark != landmark ||
+      old.prop != prop ||
+      old.theme != theme ||
+      old.horizon != horizon;
 }

@@ -34,13 +34,15 @@ class CosmeticItem {
   final String? assetKey;
 
   factory CosmeticItem.fromJson(Map<String, dynamic> j) => CosmeticItem(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        slot: CosmeticSlot.fromId(j['slot'] as String?),
-        sprite: j['sprite'] as String? ?? 'badge',
-        colorHex: int.parse((j['color'] as String? ?? '0xFFFFE44D').replaceFirst('#', '0xFF')),
-        assetKey: j['assetKey'] as String?,
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    slot: CosmeticSlot.fromId(j['slot'] as String?),
+    sprite: j['sprite'] as String? ?? 'badge',
+    colorHex: int.parse(
+      (j['color'] as String? ?? '0xFFFFE44D').replaceFirst('#', '0xFF'),
+    ),
+    assetKey: j['assetKey'] as String?,
+  );
 }
 
 /// Badges are the unlock currency: completing stations grants badges, and
@@ -56,11 +58,17 @@ class BadgeDef {
     this.awardedFor = const [],
     this.unlocksCities = const [],
     this.unlocksStations = const [],
+    this.languageCode,
   });
 
   final String id;
   final String name;
   final String description;
+
+  /// The course this badge belongs to (`es`, `sv`). Null = any language.
+  /// Each language has its own Travel and Food badges, so earning one in
+  /// Spain never opens a city in Sweden.
+  final String? languageCode;
 
   /// Icon id understood by the voxel icon painter (e.g. 'suitcase', 'paella').
   final String icon;
@@ -75,13 +83,16 @@ class BadgeDef {
   final List<String> unlocksStations;
 
   factory BadgeDef.fromJson(Map<String, dynamic> j) => BadgeDef(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        description: j['description'] as String? ?? '',
-        icon: j['icon'] as String? ?? 'badge',
-        grantsCosmeticId: j['grantsCosmeticId'] as String?,
-        awardedFor: ((j['awardedFor'] as List?) ?? []).cast<String>(),
-        unlocksCities: ((j['unlocksCities'] as List?) ?? []).cast<String>(),
-        unlocksStations: ((j['unlocksStations'] as List?) ?? []).cast<String>(),
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    description: j['description'] as String? ?? '',
+    icon: j['icon'] as String? ?? 'badge',
+    grantsCosmeticId: j['grantsCosmeticId'] as String?,
+    awardedFor: ((j['awardedFor'] as List?) ?? []).cast<String>(),
+    unlocksCities: ((j['unlocksCities'] as List?) ?? []).cast<String>(),
+    unlocksStations: ((j['unlocksStations'] as List?) ?? []).cast<String>(),
+    languageCode: j['language'] as String?,
+  );
+
+  bool belongsTo(String code) => languageCode == null || languageCode == code;
 }

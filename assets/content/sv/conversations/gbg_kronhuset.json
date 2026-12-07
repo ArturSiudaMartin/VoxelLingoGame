@@ -1,0 +1,214 @@
+{
+  "id": "gbg_kronhuset",
+  "title": "Visiting Kronhuset",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "mikael",
+        "simple": "Hej! Det här är Kronhuset.",
+        "standard": "Hej! Välkommen till Kronhuset, ett av de äldsta husen i stan.",
+        "english": "Hi! Welcome to Kronhuset, one of the oldest buildings in town.",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Mikael"
+          },
+          {
+            "type": "highlight",
+            "word": "Kronhuset"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_what"
+    },
+    {
+      "id": "ask_what",
+      "line": {
+        "speaker": "mikael",
+        "simple": "Vill du veta mer?",
+        "standard": "Vill du veta mer om huset?",
+        "english": "Would you like to know more about the building?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "veta"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja gärna",
+            "ja tack",
+            "ja berätta"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "gärna",
+              "berätta"
+            ]
+          ],
+          "next": "story"
+        },
+        {
+          "id": "r_shop",
+          "accept": [
+            "vad finns här",
+            "finns det affärer",
+            "vad kan man göra"
+          ],
+          "requireAny": [
+            [
+              "vad",
+              "affärer",
+              "göra"
+            ]
+          ],
+          "next": "shops"
+        }
+      ]
+    },
+    {
+      "id": "story",
+      "line": {
+        "speaker": "mikael",
+        "simple": "Det är från sextonhundra.",
+        "standard": "Det byggdes på sextonhundratalet, för kungens soldater.",
+        "english": "It was built in the sixteen hundreds, for the king's soldiers.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Det"
+          }
+        ]
+      },
+      "autoAdvanceTo": "shops"
+    },
+    {
+      "id": "shops",
+      "line": {
+        "speaker": "mikael",
+        "simple": "Här finns små butiker.",
+        "standard": "Runt huset finns små butiker med glas och godis.",
+        "english": "Around the building there are little shops with glass and sweets.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "butiker"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_sweets",
+          "accept": [
+            "godis",
+            "jag vill köpa godis",
+            "var är godiset"
+          ],
+          "requireAny": [
+            [
+              "godis",
+              "godiset"
+            ]
+          ],
+          "next": "sweets"
+        },
+        {
+          "id": "r_glass",
+          "accept": [
+            "glas",
+            "jag vill se glas",
+            "konst"
+          ],
+          "requireAny": [
+            [
+              "glas",
+              "konst"
+            ]
+          ],
+          "next": "glass"
+        }
+      ]
+    },
+    {
+      "id": "sweets",
+      "line": {
+        "speaker": "mikael",
+        "simple": "Polkagrisar! Prova!",
+        "standard": "Prova polkagrisar, randiga godisstänger. Mums!",
+        "english": "Try polkagris, striped candy sticks. Yum!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "polkagrisar"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "glass",
+      "line": {
+        "speaker": "mikael",
+        "simple": "Glaset är handgjort.",
+        "standard": "Glaset är handgjort här, du kan titta när de jobbar.",
+        "english": "The glass is handmade here, you can watch them work.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "handgjort"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "mikael",
+        "simple": "Ha det så bra!",
+        "standard": "Ha en trevlig dag, hej då!",
+        "english": "Have a nice day, bye!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "mikael",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, vad sa du?",
+        "english": "Sorry, what did you say?"
+      }
+    },
+    {
+      "id": "fb_open",
+      "keywords": [
+        "öppet",
+        "stänger",
+        "tid"
+      ],
+      "line": {
+        "speaker": "mikael",
+        "simple": "Butikerna stänger sex.",
+        "standard": "Butikerna stänger klockan sex.",
+        "english": "The shops close at six o'clock.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          }
+        ]
+      }
+    }
+  ]
+}

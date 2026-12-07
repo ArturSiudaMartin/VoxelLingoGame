@@ -1,0 +1,260 @@
+{
+  "_comment": "One of the two stops that earn the Explorer badge.",
+  "id": "mal_directions",
+  "title": "Asking directions",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "erik",
+        "simple": "Hej igen! Det är Erik.",
+        "standard": "Hej igen! Det är jag, Erik. Nu är vi båda i Malmö!",
+        "english": "Hi again! It's me, Erik. Now we're both in Malmö!",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Erik"
+          },
+          {
+            "type": "icon",
+            "icon": "map"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_hi",
+          "accept": [
+            "hej",
+            "hej Erik",
+            "hej igen"
+          ],
+          "requireAny": [
+            [
+              "hej"
+            ]
+          ],
+          "next": "ask_lost"
+        }
+      ]
+    },
+    {
+      "id": "ask_lost",
+      "line": {
+        "speaker": "erik",
+        "simple": "Vart vill du gå?",
+        "standard": "Vart vill du gå idag?",
+        "english": "Where do you want to go today?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Vart"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_castle",
+          "teaches": "var är ...?",
+          "accept": [
+            "till slottet",
+            "till Malmöhus",
+            "var är slottet"
+          ],
+          "requireAny": [
+            [
+              "slottet",
+              "malmöhus"
+            ]
+          ],
+          "next": "castle"
+        },
+        {
+          "id": "r_station",
+          "accept": [
+            "till stationen",
+            "var är stationen",
+            "till centralen"
+          ],
+          "requireAny": [
+            [
+              "stationen",
+              "centralen"
+            ]
+          ],
+          "next": "station"
+        }
+      ]
+    },
+    {
+      "id": "castle",
+      "line": {
+        "speaker": "erik",
+        "simple": "Gå rakt fram och sen vänster.",
+        "standard": "Gå rakt fram, och sen till vänster vid parken.",
+        "english": "Go straight ahead, and then left by the park.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "vänster"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_repeat"
+    },
+    {
+      "id": "station",
+      "line": {
+        "speaker": "erik",
+        "simple": "Gå rakt fram och sen höger.",
+        "standard": "Gå rakt fram, och sen till höger vid kanalen.",
+        "english": "Go straight ahead, and then right by the canal.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "höger"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_repeat"
+    },
+    {
+      "id": "ask_repeat",
+      "line": {
+        "speaker": "erik",
+        "simple": "Förstår du?",
+        "standard": "Förstår du, eller ska jag säga det igen?",
+        "english": "Do you understand, or shall I say it again?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Förstår"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja jag förstår",
+            "ja",
+            "ja tack"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "förstår"
+            ]
+          ],
+          "next": "far"
+        },
+        {
+          "id": "r_again",
+          "accept": [
+            "en gång till",
+            "igen tack",
+            "långsamt tack"
+          ],
+          "requireAny": [
+            [
+              "igen",
+              "gång",
+              "långsamt"
+            ]
+          ],
+          "next": "again"
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "line": {
+        "speaker": "erik",
+        "simple": "Rakt fram. Sen svänger du.",
+        "standard": "Rakt fram först. Sen svänger du vid parken eller kanalen.",
+        "english": "Straight ahead first. Then you turn at the park or the canal.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "svänger"
+          }
+        ]
+      },
+      "autoAdvanceTo": "far"
+    },
+    {
+      "id": "far",
+      "line": {
+        "speaker": "erik",
+        "simple": "Det tar fem minuter.",
+        "standard": "Det är inte långt. Det tar fem minuter att gå.",
+        "english": "It's not far. It's a five-minute walk.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "minuter"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_thanks",
+          "accept": [
+            "tack",
+            "tack så mycket",
+            "tack för hjälpen"
+          ],
+          "requireAny": [
+            [
+              "tack"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "erik",
+        "simple": "Varsågod! Vi ses!",
+        "standard": "Varsågod! Vi ses snart igen!",
+        "english": "You're welcome! See you again soon!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "erik",
+        "simple": "Förlåt?",
+        "standard": "Förlåt, en gång till? Bussen körde förbi.",
+        "english": "Sorry, once more? The bus went past."
+      }
+    },
+    {
+      "id": "fb_map",
+      "keywords": [
+        "karta",
+        "var är vi"
+      ],
+      "line": {
+        "speaker": "erik",
+        "simple": "Titta på kartan.",
+        "standard": "Titta på kartan, här är vi.",
+        "english": "Look at the map, here we are.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "map"
+          }
+        ]
+      }
+    }
+  ]
+}

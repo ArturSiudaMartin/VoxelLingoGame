@@ -1,0 +1,202 @@
+{
+  "id": "gbg_konstmuseum",
+  "title": "Looking for the toilets",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "nora",
+        "simple": "Hej! Kan jag hjälpa dig?",
+        "standard": "Hej! Välkommen. Kan jag hjälpa dig?",
+        "english": "Hi! Welcome. Can I help you?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Nora"
+          },
+          {
+            "type": "highlight",
+            "word": "hjälpa"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_toilet",
+          "teaches": "var är toaletten?",
+          "accept": [
+            "var är toaletten",
+            "toaletten",
+            "var finns toaletten"
+          ],
+          "requireAny": [
+            [
+              "toaletten",
+              "toalett",
+              "toa"
+            ]
+          ],
+          "next": "where"
+        },
+        {
+          "id": "r_ticket",
+          "accept": [
+            "en biljett",
+            "en biljett tack",
+            "vad kostar det"
+          ],
+          "requireAny": [
+            [
+              "biljett",
+              "kostar"
+            ]
+          ],
+          "next": "ticket"
+        }
+      ]
+    },
+    {
+      "id": "ticket",
+      "line": {
+        "speaker": "nora",
+        "simple": "Det kostar åttio kronor.",
+        "standard": "Det kostar åttio kronor. Men toaletten är gratis!",
+        "english": "It costs eighty kronor. But the toilet is free!",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "ticket"
+          },
+          {
+            "type": "highlight",
+            "word": "kronor"
+          }
+        ]
+      },
+      "autoAdvanceTo": "where"
+    },
+    {
+      "id": "where",
+      "line": {
+        "speaker": "nora",
+        "simple": "Toaletten är på nedre plan.",
+        "standard": "Toaletten är en trappa ner, till vänster.",
+        "english": "The toilet is one floor down, on the left.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Toaletten"
+          }
+        ]
+      },
+      "autoAdvanceTo": "ask_more"
+    },
+    {
+      "id": "ask_more",
+      "line": {
+        "speaker": "nora",
+        "simple": "Något annat?",
+        "standard": "Något annat jag kan hjälpa dig med?",
+        "english": "Anything else I can help you with?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "annat"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_lift",
+          "accept": [
+            "finns det hiss",
+            "hiss",
+            "var är hissen"
+          ],
+          "requireAny": [
+            [
+              "hiss",
+              "hissen"
+            ]
+          ],
+          "next": "lift"
+        },
+        {
+          "id": "r_no",
+          "accept": [
+            "nej tack",
+            "nej det var allt",
+            "tack"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "tack"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "lift",
+      "line": {
+        "speaker": "nora",
+        "simple": "Hissen är där.",
+        "standard": "Hissen är där borta, bakom trappan.",
+        "english": "The lift is over there, behind the stairs.",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Hissen"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "nora",
+        "simple": "Varsågod!",
+        "standard": "Varsågod, ha ett trevligt besök!",
+        "english": "You're welcome, have a nice visit!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "nora",
+        "simple": "Förlåt, en gång till?",
+        "standard": "Förlåt, en gång till? Det ekar här.",
+        "english": "Sorry, once more? It echoes here."
+      }
+    },
+    {
+      "id": "fb_bag",
+      "keywords": [
+        "väska",
+        "jacka",
+        "skåp"
+      ],
+      "line": {
+        "speaker": "nora",
+        "simple": "Väskan i skåpet, tack.",
+        "standard": "Lägg väskan i skåpet, tack.",
+        "english": "Put your bag in the locker, please.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "key"
+          }
+        ]
+      }
+    }
+  ]
+}

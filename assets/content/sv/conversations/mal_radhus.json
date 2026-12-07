@@ -1,0 +1,228 @@
+{
+  "id": "mal_radhus",
+  "title": "How old is the Town Hall?",
+  "language": "sv",
+  "level": "a2",
+  "start": "greet",
+  "nodes": [
+    {
+      "id": "greet",
+      "line": {
+        "speaker": "axel",
+        "simple": "Hej! Gillar du gamla hus?",
+        "standard": "Hej! Gillar du gamla hus?",
+        "english": "Hi! Do you like old buildings?",
+        "cues": [
+          {
+            "type": "nameBadge",
+            "badgeText": "Axel"
+          },
+          {
+            "type": "highlight",
+            "word": "gamla"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes",
+          "accept": [
+            "ja",
+            "ja mycket",
+            "ja jag älskar gamla hus"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "älskar",
+              "gillar"
+            ]
+          ],
+          "next": "ask_guess"
+        }
+      ]
+    },
+    {
+      "id": "ask_guess",
+      "line": {
+        "speaker": "axel",
+        "simple": "Hur gammalt är Rådhuset?",
+        "standard": "Gissa! Hur gammalt är Rådhuset?",
+        "english": "Guess! How old is the Town Hall?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "gammalt"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_guess",
+          "teaches": "... år gammalt",
+          "accept": [
+            "hundra år",
+            "kanske tvåhundra år",
+            "femhundra år"
+          ],
+          "requireAny": [
+            [
+              "år",
+              "hundra"
+            ]
+          ],
+          "next": "answer"
+        },
+        {
+          "id": "r_dont",
+          "accept": [
+            "jag vet inte",
+            "ingen aning",
+            "vet inte"
+          ],
+          "requireAny": [
+            [
+              "vet",
+              "aning"
+            ]
+          ],
+          "next": "answer"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "line": {
+        "speaker": "axel",
+        "simple": "Det är från femtonhundra!",
+        "standard": "Det är från femtonhundrafyrtiosex. Nästan femhundra år!",
+        "english": "It's from fifteen forty-six. Almost five hundred years!",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "Det"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_wow",
+          "accept": [
+            "oj",
+            "vad gammalt",
+            "oj vad gammalt"
+          ],
+          "requireAny": [
+            [
+              "oj",
+              "gammalt",
+              "wow"
+            ]
+          ],
+          "next": "ask_inside"
+        }
+      ]
+    },
+    {
+      "id": "ask_inside",
+      "line": {
+        "speaker": "axel",
+        "simple": "Man kan gå in ibland.",
+        "standard": "Man kan gå in på visningar ibland. Vill du veta när?",
+        "english": "You can go in on tours sometimes. Do you want to know when?",
+        "cues": [
+          {
+            "type": "highlight",
+            "word": "ibland"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "r_yes2",
+          "accept": [
+            "ja gärna",
+            "ja när",
+            "ja tack"
+          ],
+          "requireAny": [
+            [
+              "ja",
+              "när"
+            ]
+          ],
+          "next": "when"
+        },
+        {
+          "id": "r_no2",
+          "accept": [
+            "nej tack",
+            "nej",
+            "inte idag"
+          ],
+          "requireAny": [
+            [
+              "nej",
+              "inte"
+            ]
+          ],
+          "next": "bye"
+        }
+      ]
+    },
+    {
+      "id": "when",
+      "line": {
+        "speaker": "axel",
+        "simple": "På lördagar, klockan tolv.",
+        "standard": "Det är visningar på lördagar, klockan tolv.",
+        "english": "There are tours on Saturdays, at twelve o'clock.",
+        "cues": [
+          {
+            "type": "icon",
+            "icon": "clock"
+          },
+          {
+            "type": "highlight",
+            "word": "lördagar"
+          }
+        ]
+      },
+      "autoAdvanceTo": "bye"
+    },
+    {
+      "id": "bye",
+      "line": {
+        "speaker": "axel",
+        "simple": "Ha det bra!",
+        "standard": "Ha det bra, och njut av Malmö!",
+        "english": "Take care, and enjoy Malmö!"
+      },
+      "end": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "fb_repeat",
+      "line": {
+        "speaker": "axel",
+        "simple": "Va? En gång till.",
+        "standard": "Förlåt, en gång till? Spårvagnen.",
+        "english": "Sorry, once more? The tram."
+      }
+    },
+    {
+      "id": "fb_old",
+      "keywords": [
+        "lilla torg",
+        "torg"
+      ],
+      "line": {
+        "speaker": "axel",
+        "simple": "Lilla torg är också gammalt.",
+        "standard": "Lilla torg är också gammalt, från femtonhundratalet.",
+        "english": "Lilla torg is old too, from the sixteenth century."
+      }
+    }
+  ]
+}
