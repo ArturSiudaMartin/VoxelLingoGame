@@ -53,7 +53,6 @@ const _flatCap = ['...GGGGGGG..', '..GGGGGGGG..', '..KKGGGGKK..'];
 // guard's spiked helmet.
 const _blondeHair = ['............', '...YYYYYY...', '..YYYYYYYY..'];
 const _blondeBun = ['.....YY.....', '...YYYYYY...', '..YYYYYYYY..'];
-const _blondeBraids = ['...YYYYYY...', '..YYYYYYYY..', '.YYKKKKKKYY.'];
 const _beanieGray = ['.....WW.....', '...GGGGGG...', '..GGGGGGGG..'];
 const _beanieLemon = ['.....WW.....', '...YYYYYY...', '..YYYYYYYY..'];
 const _souwester = ['...YYYYYY...', '..YYYYYYYY..', 'YYKYYYYYYKYY'];
@@ -255,7 +254,19 @@ final Map<String, VoxelCharacter> voxelCharacters = {
   // Linnea: the greeter who teaches hej / name / age.
   'greeter_linnea': VoxelCharacter(
     key: 'greeter_linnea',
-    rows: _buildCharacter(head: _blondeBraids, body: 'W', legs: 'G'),
+    // Blue and yellow, with her braids falling over her shoulders, so the
+    // first face of the course reads as Swedish at a glance.
+    rows: _buildCharacter(
+      head: const ['...YYYYYY...', '..YYYYYYYY..', '.YYYYYYYYYY.'],
+      body: 'B',
+      legs: 'K',
+      torsoOverride: const [
+        '..YKBBBBKY..',
+        '.YKBBYYBBKY.',
+        '..KBBYYBBK..',
+        '..KBBBBBBK..',
+      ],
+    ),
   ),
   // Erik: the main travel guide (Stockholm). Woolly hat, lanyard.
   'guide_erik': VoxelCharacter(
