@@ -12,8 +12,13 @@ class InstalledApp {
   /// The human version, e.g. `1.1.0`.
   final String version;
 
-  /// The build number Android compares when installing over the top.
+  /// The pubspec build number (the `+N`), as release tags carry it.
   final int build;
+
+  /// Per-ABI APKs (`--split-per-abi`) report `abi * 1000 + build` to Android,
+  /// e.g. 2003 for arm64 build 3. Strip the ABI part so the number compares
+  /// with the `+N` in a release tag.
+  static int buildFromVersionCode(int versionCode) => versionCode % 1000;
 }
 
 /// A newer build the feed offers.
@@ -197,7 +202,9 @@ class AndroidUpdatePlatform implements UpdatePlatform {
     );
     return InstalledApp(
       version: info?['version'] as String? ?? '0.0.0',
-      build: (info?['build'] as num?)?.toInt() ?? 0,
+      build: InstalledApp.buildFromVersionCode(
+        (info?['build'] as num?)?.toInt() ?? 0,
+      ),
     );
   }
 

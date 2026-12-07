@@ -126,6 +126,15 @@ void main() {
         expect(await empty.latest(), isNull);
       },
     );
+
+    test('a per-ABI version code compares as its plain build number', () {
+      // arm64 build 3 installs as 2003, armeabi-v7a as 1003, x86_64 as 4003.
+      expect(InstalledApp.buildFromVersionCode(2003), 3);
+      expect(InstalledApp.buildFromVersionCode(1003), 3);
+      expect(InstalledApp.buildFromVersionCode(4003), 3);
+      expect(InstalledApp.buildFromVersionCode(3), 3);
+      expect(InstalledApp.buildFromVersionCode(2003) < 4, isTrue);
+    });
   });
 
   group('checking', () {
