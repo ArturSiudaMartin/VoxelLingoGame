@@ -1,5 +1,7 @@
 # Voxel Lingo
 
+Early Stage Development 
+
 Learn to speak a language by walking real streets and talking to the people
 you meet. Audio-first: the people speak, you answer out loud, and text is
 there only when you ask for it.
