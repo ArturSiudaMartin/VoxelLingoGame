@@ -7,7 +7,7 @@
 ///
 /// So each body shape ships as two PNGs: the figure itself, with the shading
 /// baked in, and a mask whose red channel says which part of the body each
-/// pixel belongs to (see `tool/segment_avatar.py`). At runtime a sprite is
+/// pixel belongs to (see [AvatarRegion]). At runtime a sprite is
 /// produced for a given [AvatarConfig] by keeping the shading of every pixel
 /// and swapping its base colour for the chosen one. Skin and the face keep
 /// their painted colour.
@@ -25,7 +25,8 @@ import 'package:flutter/services.dart';
 import '../data/models/avatar.dart';
 import 'art_registry.dart';
 
-/// Region ids in the mask's red channel. Must match `segment_avatar.py`.
+/// Region ids in the red channel of the shipped `_mask.png` files, so
+/// renumbering these means redrawing the masks. [fixed] is the face.
 abstract final class AvatarRegion {
   static const int none = 0;
   static const int hair = 1;

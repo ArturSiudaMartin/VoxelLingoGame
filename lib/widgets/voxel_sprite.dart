@@ -38,7 +38,7 @@ class VoxelSprite extends StatelessWidget {
 
   static double _aspectFor(String spriteKey, String? assetKey) {
     final generated = ArtRegistry.instance.pathFor(assetKey ?? spriteKey);
-    // Generated portraits are always square (see assets/art/README.md) — a
+    // Generated portraits are always square (see docs/EDITING.md) — a
     // different shape from the painted 12x14 grid. Sizing the box off the
     // painted aspect would letterbox the square image down to ~86% of its
     // box width, rendering it visibly shorter than the painted fallback (and

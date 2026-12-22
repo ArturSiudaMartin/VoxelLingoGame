@@ -1,6 +1,6 @@
 """Draws detailed voxel-style character sprites as 512x512 PNGs.
 
-The first cast was generated with an image model (see assets/art/README.md).
+The first cast was generated with an image model.
 This draws the rest in the same look - blocky figures with skin tones, faces,
 a little side depth, a pixel texture and a dark outline - so every character
 on screen is equally detailed, without spending generation credits.

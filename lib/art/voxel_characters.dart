@@ -1,10 +1,7 @@
 /// Hand-drawn voxel characters as 12x14 text grids.
 ///
-/// These are the shipped art. They're generated code-side rather than as image
-/// files on purpose: they cost nothing to store, scale to any screen without
-/// blurring, and stay perfectly on-palette. If you later generate nicer art
-/// (see `assets/art/README.md`), drop a PNG in with the matching key and
-/// `VoxelSprite` will prefer it automatically — no code change needed.
+/// These are the fallback for a character with no picture. `VoxelSprite`
+/// prefers `assets/art/<key>.png` when there is one (see `docs/EDITING.md`).
 ///
 /// Legend is in `voxel_palette.dart`.
 library;

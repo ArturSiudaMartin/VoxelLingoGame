@@ -13,36 +13,71 @@ import 'package:voxel_lingo/services/judging/text_normalizer.dart';
 /// person and a conversation, every conversation's links land somewhere,
 /// every word an avatar says can be tapped for its English, and the badges
 /// that gate the cities belong to the right course.
+///
+/// Run it after editing anything in assets/content. Each test lists every
+/// problem it finds, with the file to open.
 void main() {
   final badges =
-      ((jsonDecode(File('assets/content/common/badges.json').readAsStringSync())
-                  as Map)['badges']
-              as List)
+      (_readJson('assets/content/common/badges.json')['badges'] as List)
           .cast<Map<String, dynamic>>();
   for (final code in ['es', 'sv']) {
     group(code, () => _checkCourse(code, badges));
   }
 
   test('badge ids are unique across courses', () {
-    final ids = badges.map((b) => b['id']).toList();
-    expect(ids.toSet().length, ids.length);
+    final seen = <Object?>{};
+    _report([
+      for (final badge in badges)
+        if (!seen.add(badge['id']))
+          'badges.json: the badge id "${badge['id']}" is used twice',
+    ]);
   });
+}
+
+/// Fails with one line per problem.
+void _report(List<String> problems) {
+  if (problems.isEmpty) return;
+  fail('${problems.length} to fix:\n  - ${problems.join('\n  - ')}');
+}
+
+Map<String, dynamic> _readJson(String path) {
+  final file = File(path);
+  if (!file.existsSync()) {
+    throw StateError('$path is missing (is the name in manifest.json right?)');
+  }
+  final text = file.readAsStringSync();
+  try {
+    return (jsonDecode(text) as Map).cast<String, dynamic>();
+  } on FormatException catch (e) {
+    final line = '\n'.allMatches(text.substring(0, e.offset ?? 0)).length + 1;
+    throw StateError(
+      '$path is not valid JSON near line $line: ${e.message}. '
+      'Usually a missing or extra comma, quote or bracket just before it.',
+    );
+  }
+}
+
+Conversation _readConversation(String path) {
+  final json = _readJson(path);
+  try {
+    return Conversation.fromJson(json);
+  } on TypeError catch (e) {
+    throw StateError('$path has a missing or wrongly typed field: $e');
+  }
 }
 
 void _checkCourse(String code, List<Map<String, dynamic>> badges) {
   final root = 'assets/content/$code';
-  Map<String, dynamic> read(String path) =>
-      (jsonDecode(File('$root/$path').readAsStringSync()) as Map)
-          .cast<String, dynamic>();
 
-  final world = WorldDef.fromJson(read('world.json'));
-  final files = (read('manifest.json')['conversations'] as List).cast<String>();
+  final world = WorldDef.fromJson(_readJson('$root/world.json'));
+  final files = (_readJson('$root/manifest.json')['conversations'] as List)
+      .cast<String>();
   final conversations = {
     for (final file in files)
-      file: Conversation.fromJson(read('conversations/$file')),
+      file: _readConversation('$root/conversations/$file'),
   };
   final byId = {for (final c in conversations.values) c.id: c};
-  final glossary = (read('glossary.json')['words'] as Map)
+  final glossary = (_readJson('$root/glossary.json')['words'] as Map)
       .cast<String, dynamic>();
 
   test('every conversation file is in the manifest', () {
@@ -51,45 +86,60 @@ void _checkCourse(String code, List<Map<String, dynamic>> badges) {
         .map((f) => f.uri.pathSegments.last)
         .where((name) => name.endsWith('.json'))
         .toSet();
-    expect(onDisk.difference(files.toSet()), isEmpty);
+    _report([
+      for (final name in onDisk.difference(files.toSet()))
+        '$name is not listed in $code/manifest.json, so the app never loads it',
+    ]);
+  });
+
+  test('conversation ids are unique', () {
+    final seen = <String, String>{};
+    final problems = <String>[];
+    conversations.forEach((file, conversation) {
+      final other = seen[conversation.id];
+      if (other != null) {
+        problems.add('$file and $other share the id "${conversation.id}"');
+      }
+      seen[conversation.id] = file;
+    });
+    _report(problems);
   });
 
   test('every stop has a person, a conversation and known art', () {
+    final problems = <String>[];
     final stationIds = <String>{};
     for (final city in world.cities) {
       for (final station in city.stations) {
-        expect(
-          stationIds.add(station.id),
-          isTrue,
-          reason: 'duplicate ${station.id}',
-        );
+        final at = '$code/world.json, station "${station.id}"';
+        if (!stationIds.add(station.id)) {
+          problems.add('$at: this station id is used twice');
+        }
         final npc = world.npc(station.npcId);
-        expect(npc, isNotNull, reason: '${station.id} npc');
-        // Painted, or generated art bundled under assets/art/.
-        final art = File('assets/art/${npc!.assetKey ?? npc.sprite}.png');
-        expect(
-          voxelCharacters.containsKey(npc.sprite) || art.existsSync(),
-          isTrue,
-          reason: '${npc.id} sprite ${npc.sprite}',
-        );
-        expect(
-          byId.containsKey(station.conversationId),
-          isTrue,
-          reason: '${station.id} conversation',
-        );
-        final landmark = station.landmark;
-        if (landmark != null) {
-          expect(
-            voxelProp(landmark.sprite),
-            isNotNull,
-            reason: '${station.id} landmark',
+        if (npc == null) {
+          problems.add('$at: no person "${station.npcId}" in "npcs"');
+        } else {
+          // Painted, or PNG art bundled under assets/art/.
+          final art = File('assets/art/${npc.assetKey ?? npc.sprite}.png');
+          if (!voxelCharacters.containsKey(npc.sprite) && !art.existsSync()) {
+            problems.add('$at: "${npc.id}" has no art, expected ${art.path}');
+          }
+        }
+        if (!byId.containsKey(station.conversationId)) {
+          problems.add(
+            '$at: no conversation has the id "${station.conversationId}"',
           );
         }
-        if (station.prop != null) {
-          expect(
-            voxelProp(station.prop!),
-            isNotNull,
-            reason: '${station.id} prop',
+        final landmark = station.landmark;
+        if (landmark != null && voxelProp(landmark.sprite) == null) {
+          problems.add(
+            '$at: unknown landmark "${landmark.sprite}" '
+            '(names are in lib/art/voxel_props.dart)',
+          );
+        }
+        if (station.prop != null && voxelProp(station.prop!) == null) {
+          problems.add(
+            '$at: unknown prop "${station.prop}" '
+            '(names are in lib/art/voxel_props.dart)',
           );
         }
         final prerequisite = station.requiresStationId;
@@ -97,193 +147,204 @@ void _checkCourse(String code, List<Map<String, dynamic>> badges) {
           // Prerequisites come earlier on the same street, so walking
           // forward always meets them first.
           final index = city.stations.indexWhere((s) => s.id == prerequisite);
-          expect(
-            index,
-            lessThan(city.stations.indexOf(station)),
-            reason: '${station.id} requires $prerequisite',
-          );
+          if (index < 0 || index >= city.stations.indexOf(station)) {
+            problems.add(
+              '$at: requires "$prerequisite", which must come earlier in '
+              'the same city',
+            );
+          }
         }
       }
     }
+    _report(problems);
   });
 
   test('every link inside a conversation lands on a real node', () {
-    for (final conversation in conversations.values) {
+    final problems = <String>[];
+    conversations.forEach((file, conversation) {
       final nodes = conversation.nodes;
-      final where = conversation.id;
-      expect(
-        nodes.containsKey(conversation.startNodeId),
-        isTrue,
-        reason: '$where start',
-      );
-      expect(
-        nodes.values.any((n) => n.isEnd),
-        isTrue,
-        reason: '$where has no end',
-      );
-      for (final node in nodes.values) {
-        final at = '$where/${node.id}';
-        if (!node.isEnd) {
-          expect(
-            node.autoAdvanceTo != null || node.expected.isNotEmpty,
-            isTrue,
-            reason: '$at goes nowhere',
+      void link(String from, String field, String target) {
+        if (!nodes.containsKey(target)) {
+          problems.add(
+            '$file, $from: "$field" points to "$target", '
+            'which is not a node in this file',
           );
         }
-        if (node.autoAdvanceTo != null) {
-          expect(
-            nodes.containsKey(node.autoAdvanceTo),
-            isTrue,
-            reason: '$at auto',
+      }
+
+      link('top level', 'start', conversation.startNodeId);
+      if (!nodes.values.any((n) => n.isEnd)) {
+        problems.add('$file: no node has "end": true, so it never finishes');
+      }
+      for (final node in nodes.values) {
+        final at = 'node "${node.id}"';
+        if (!node.isEnd &&
+            node.autoAdvanceTo == null &&
+            node.expected.isEmpty) {
+          problems.add(
+            '$file, $at: needs "expected", "autoAdvanceTo" or '
+            '"end": true, or the conversation gets stuck here',
           );
+        }
+        if (node.autoAdvanceTo case final next?) {
+          link(at, 'autoAdvanceTo', next);
         }
         for (final response in node.expected) {
-          expect(
-            nodes.containsKey(response.nextNodeId),
-            isTrue,
-            reason: '$at/${response.id} next',
-          );
+          link('$at, answer "${response.id}"', 'next', response.nextNodeId);
           for (final slip in response.slips) {
-            expect(
-              nodes.containsKey(slip.correctedNodeId),
-              isTrue,
-              reason: '$at/${slip.id} correction',
+            link(
+              '$at, slip "${slip.id}"',
+              'correctedNodeId',
+              slip.correctedNodeId,
             );
           }
         }
       }
       for (final fallback in conversation.fallbacks) {
-        final back = fallback.returnToNodeId;
-        if (back != null) {
-          expect(
-            nodes.containsKey(back),
-            isTrue,
-            reason: '$where/${fallback.id}',
-          );
+        if (fallback.returnToNodeId case final back?) {
+          link('fallback "${fallback.id}"', 'returnTo', back);
         }
       }
-    }
+    });
+    _report(problems);
   });
 
+  List<AvatarLine> linesOf(Conversation conversation) => [
+    for (final node in conversation.nodes.values) node.line,
+    for (final fallback in conversation.fallbacks) fallback.line,
+  ];
+
   test('speakers and icons exist', () {
-    for (final conversation in conversations.values) {
-      final lines = [
-        for (final node in conversation.nodes.values) node.line,
-        for (final fallback in conversation.fallbacks) fallback.line,
-      ];
-      for (final line in lines) {
-        expect(
-          world.npc(line.speakerId),
-          isNotNull,
-          reason: '${conversation.id} speaker ${line.speakerId}',
-        );
+    final problems = <String>[];
+    conversations.forEach((file, conversation) {
+      for (final line in linesOf(conversation)) {
+        final at = '$file, line "${line.standard}"';
+        if (world.npc(line.speakerId) == null) {
+          problems.add(
+            '$at: speaker "${line.speakerId}" is not in $code/world.json',
+          );
+        }
         for (final cue in line.cues) {
-          if (cue.type == CueType.icon) {
-            expect(
-              voxelIcon(cue.icon ?? ''),
-              isNotNull,
-              reason: '${conversation.id} icon ${cue.icon}',
+          if (cue.type == CueType.icon && voxelIcon(cue.icon ?? '') == null) {
+            problems.add(
+              '$at: unknown icon "${cue.icon}" '
+              '(names are in lib/art/voxel_icons.dart)',
             );
           }
         }
       }
-    }
+    });
+    _report(problems);
   });
 
   test('the glossary covers every word an avatar says', () {
-    final missing = <String>{};
-    for (final conversation in conversations.values) {
-      final lines = [
-        for (final node in conversation.nodes.values) node.line,
-        for (final fallback in conversation.fallbacks) fallback.line,
-      ];
-      for (final line in lines) {
+    final missing = <String, String>{};
+    conversations.forEach((file, conversation) {
+      for (final line in linesOf(conversation)) {
         for (final text in [line.simple, line.standard]) {
           for (final word in TextNormalizer.tokenize(
             text,
             dropFillers: false,
           )) {
-            if (!glossary.containsKey(word)) missing.add(word);
+            if (!glossary.containsKey(word)) {
+              missing.putIfAbsent(word, () => file);
+            }
           }
         }
       }
-    }
-    expect(missing.toList()..sort(), isEmpty);
+    });
+    _report([
+      for (final word in missing.keys.toList()..sort())
+        'add "$word" to $code/glossary.json (said in ${missing[word]})',
+    ]);
   });
 
   test("the world, intro and greeter are this course's own", () {
-    expect(world.languageCode, code);
-    expect(byId.containsKey(world.introConversationId), isTrue);
-    expect(world.npc(world.greeterId), isNotNull);
-    for (final c in conversations.values) {
-      expect(c.languageCode, code, reason: c.id);
-    }
+    _report([
+      if (world.languageCode != code)
+        '$code/world.json: "language" should be "$code"',
+      if (!byId.containsKey(world.introConversationId))
+        '$code/world.json: "introConversation" '
+            '"${world.introConversationId}" does not exist',
+      if (world.npc(world.greeterId) == null)
+        '$code/world.json: the greeter "${world.greeterId}" is not in "npcs"',
+      for (final MapEntry(key: file, value: c) in conversations.entries)
+        if (c.languageCode != code) '$file: "language" should be "$code"',
+    ]);
   });
 
   test('badges that gate this course belong to it and can be earned', () {
+    final problems = <String>[];
     final stationIds = {
       for (final city in world.cities)
         for (final station in city.stations) station.id,
     }..add(world.introConversationId);
     final mine = badges.where((b) => b['language'] == code).toList();
-    expect(mine, isNotEmpty);
+    expect(mine, isNotEmpty, reason: 'badges.json has none for "$code"');
     final mineIds = mine.map((b) => b['id']).toSet();
     for (final badge in mine) {
+      final at = 'badges.json, "${badge['id']}"';
       for (final id in (badge['awardedFor'] as List? ?? const [])) {
-        expect(
-          stationIds.contains(id),
-          isTrue,
-          reason: '${badge['id']} needs $id',
-        );
+        if (!stationIds.contains(id)) {
+          problems.add('$at: "awardedFor" names "$id", which is no station');
+        }
       }
       for (final id in (badge['unlocksCities'] as List? ?? const [])) {
-        expect(
-          world.city(id as String),
-          isNotNull,
-          reason: '${badge['id']} opens $id',
-        );
+        if (world.city(id as String) == null) {
+          problems.add('$at: "unlocksCities" names "$id", which is no city');
+        }
       }
     }
-    for (final city in world.cities) {
-      if (city.requiresBadgeId != null) {
-        expect(mineIds.contains(city.requiresBadgeId), isTrue, reason: city.id);
+    void needs(String where, String badgeId) {
+      if (!mineIds.contains(badgeId)) {
+        problems.add('$code/world.json, $where: no "$code" badge "$badgeId"');
       }
+    }
+
+    for (final city in world.cities) {
+      if (city.requiresBadgeId case final id?) needs('city "${city.id}"', id);
       for (final station in city.stations) {
-        if (station.requiresBadgeId != null) {
-          expect(
-            mineIds.contains(station.requiresBadgeId),
-            isTrue,
-            reason: station.id,
-          );
+        if (station.requiresBadgeId case final id?) {
+          needs('station "${station.id}"', id);
         }
       }
     }
     for (final path in world.paths) {
-      expect(mineIds.contains(path.badgeId), isTrue, reason: path.id);
+      needs('path "${path.id}"', path.badgeId);
     }
+    _report(problems);
   });
 
   test('the placement check is well formed', () {
-    final exam = read('exam.json');
-    expect(exam['language'], code);
+    final problems = <String>[];
+    final exam = _readJson('$root/exam.json');
+    if (exam['language'] != code) {
+      problems.add('$code/exam.json: "language" should be "$code"');
+    }
     final questions = (exam['questions'] as List).cast<Map<String, dynamic>>();
-    expect(questions.length, greaterThanOrEqualTo(8));
+    if (questions.length < 8) {
+      problems.add('$code/exam.json: needs at least 8 questions');
+    }
     for (final q in questions) {
+      final at = '$code/exam.json, question "${q['id']}"';
       if (q['type'] == 'spoken') {
-        expect((q['accept'] as List), isNotEmpty, reason: q['id'] as String);
+        if ((q['accept'] as List? ?? const []).isEmpty) {
+          problems.add('$at: "accept" needs at least one answer');
+        }
       } else {
-        final options = q['options'] as List;
-        expect(
-          q['correctIndex'],
-          inInclusiveRange(0, options.length - 1),
-          reason: q['id'] as String,
-        );
-        expect(
-          options.toSet().length,
-          options.length,
-          reason: '${q['id']} duplicate options',
-        );
+        final options = q['options'] as List? ?? const [];
+        final correct = q['correctIndex'];
+        if (correct is! int || correct < 0 || correct >= options.length) {
+          problems.add(
+            '$at: "correctIndex" must be 0 to '
+            '${options.length - 1} (the first option is 0)',
+          );
+        }
+        if (options.toSet().length != options.length) {
+          problems.add('$at: two options are the same');
+        }
       }
     }
+    _report(problems);
   });
 }
