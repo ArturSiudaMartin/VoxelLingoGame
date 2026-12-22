@@ -62,6 +62,11 @@ choose the number.
 release is signed with it. Without it, phones refuse the update, and people
 have to uninstall and lose their progress.
 
+## Google sign-in
+
+[docs/GOOGLE_SIGN_IN.md](docs/GOOGLE_SIGN_IN.md) covers setting up Firebase, what
+is stored online, and what to check if it stops working.
+
 ## Web and iOS builds
 
 `flutter build web --release` and `flutter build ipa --release` (the second

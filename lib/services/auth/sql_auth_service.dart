@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../data/models/avatar.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/store/app_database.dart';
+import '../cloud/cloud_account.dart';
 import 'auth_service.dart';
 import 'password_hasher.dart';
 
@@ -152,14 +153,73 @@ class SqlAuthService implements AuthService {
   }
 
   @override
-  Future<UserProfile> signInWithProvider(AuthProvider provider) async {
-    // Structured, not implemented: needs `google_sign_in` /
-    // `sign_in_with_apple` plus platform config (OAuth client ids, an Apple
-    // capability). Everything downstream already works for any provider.
-    throw AuthFailure(
-      '${provider.name[0].toUpperCase()}${provider.name.substring(1)} '
-      'sign-in is not connected yet. Use email for now.',
+  Future<UserProfile> signInWithCloudUser(CloudUser user) async {
+    final email = AuthInput.email(user.email);
+    final db = _database.db;
+    final rows = await db.query(
+      'accounts',
+      columns: ['user_id', 'cloud_uid'],
+      where: 'cloud_uid = ? OR email = ?',
+      whereArgs: [user.uid, email],
     );
+    final row = rows.where((r) => r['cloud_uid'] == user.uid).firstOrNull ??
+        rows.firstOrNull;
+
+    final UserProfile profile;
+    if (row != null) {
+      if (row['cloud_uid'] != null && row['cloud_uid'] != user.uid) {
+        throw AuthInput.otherAccountEmail;
+      }
+      final stored = await _readProfile(row['user_id'] as String);
+      if (stored == null) throw const AuthFailure('Profile data is missing.');
+      profile = await setCloudUid(stored, user.uid);
+    } else {
+      profile = UserProfile(
+        id: 'u_${DateTime.now().microsecondsSinceEpoch}',
+        email: email,
+        displayName: AuthInput.name(user.displayName, fallbackEmail: email),
+        provider: AuthProvider.google,
+        language: LearningLanguage.spanish,
+        level: ProficiencyLevel.beginner,
+        createdAt: DateTime.now(),
+        cloudUid: user.uid,
+      );
+    }
+
+    await db.transaction((txn) async {
+      if (row == null) {
+        await txn.insert('accounts', {
+          'user_id': profile.id,
+          'email': email,
+          // No password: an empty hash never matches one.
+          'password_salt': '',
+          'password_hash': '',
+          'provider': AuthProvider.google.name,
+          'created_at': profile.createdAt.toIso8601String(),
+          'cloud_uid': user.uid,
+        });
+        await txn.insert('profiles', _profileRow(profile));
+      }
+      await txn.delete('session');
+      await txn.insert('session', {'id': 1, 'user_id': profile.id});
+    });
+    return profile;
+  }
+
+  @override
+  Future<UserProfile> setCloudUid(UserProfile profile, String? uid) async {
+    try {
+      await _database.db.update(
+        'accounts',
+        {'cloud_uid': uid},
+        where: 'user_id = ?',
+        whereArgs: [profile.id],
+      );
+    } on DatabaseException catch (e) {
+      if (e.isUniqueConstraintError()) throw AuthInput.otherGoogleAccount;
+      rethrow;
+    }
+    return profile.withCloudUid(uid);
   }
 
   @override
@@ -203,7 +263,7 @@ class SqlAuthService implements AuthService {
     final db = _database.db;
     final rows = await db.rawQuery(
       '''
-      SELECT p.*, a.email, a.provider, a.created_at
+      SELECT p.*, a.email, a.provider, a.created_at, a.cloud_uid
       FROM profiles p
       JOIN accounts a ON a.user_id = p.user_id
       WHERE p.user_id = ?
@@ -225,6 +285,7 @@ class SqlAuthService implements AuthService {
       language: LearningLanguage.fromCode(row['language'] as String),
       level: ProficiencyLevel.fromId(row['level'] as String),
       createdAt: DateTime.tryParse(row['created_at'] as String? ?? '') ?? DateTime.now(),
+      cloudUid: row['cloud_uid'] as String?,
       avatar: AvatarConfig.fromJson(_jsonMap(row['avatar_json'])),
       settings: AppSettings.fromJson(_jsonMap(row['settings_json'])),
       placementTaken: (row['placement_taken'] as int? ?? 0) == 1,

@@ -30,8 +30,8 @@ class AppDatabase {
 
   Database? _db;
 
-  /// 2 added `conversation_logs`.
-  static const int _version = 2;
+  /// 2 added `conversation_logs`, 3 `accounts.cloud_uid`.
+  static const int _version = 3;
   static const String defaultName = 'voxel_lingo.db';
 
   Database get db {
@@ -100,6 +100,7 @@ class AppDatabase {
     ''');
 
     await _createConversationLogs(db);
+    await _addCloudUid(db);
 
     // Single-row table. The CHECK keeps it that way.
     await db.execute('''
@@ -125,10 +126,20 @@ class AppDatabase {
     ''');
   }
 
-  /// Existing installs keep their accounts and progress; they just gain the
-  /// new table. Dropping and recreating would sign everyone out.
+  /// Existing installs keep their accounts and progress; they just gain
+  /// what's new. Dropping and recreating would sign everyone out.
   Future<void> _upgrade(Database db, int from, int to) async {
     if (from < 2) await _createConversationLogs(db);
+    if (from < 3) await _addCloudUid(db);
+  }
+
+  /// Which Google account, if any, an account is saved online under. An index
+  /// rather than a UNIQUE column because SQLite can't add one of those later.
+  Future<void> _addCloudUid(Database db) async {
+    await db.execute('ALTER TABLE accounts ADD COLUMN cloud_uid TEXT');
+    await db.execute(
+      'CREATE UNIQUE INDEX accounts_cloud_uid ON accounts(cloud_uid)',
+    );
   }
 
   Future<void> close() async {

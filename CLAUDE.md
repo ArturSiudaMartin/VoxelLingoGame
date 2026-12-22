@@ -21,6 +21,10 @@ Flutter app, published to real phones. The owner also edits it by hand, so
   `InstalledApp.buildFromVersionCode` undoes that.
 - `releasesRepository` is public and read without a token. No token goes in
   the app.
+- The phone's database is the main copy. `CloudSave.merge` combines it with the
+  online one and must never lose progress, on either side.
+- `firestore.rules` does nothing until the owner pastes it into the Firebase
+  console, so say so when it changes.
 - A conversation file loads only if it is listed in its course's
   `manifest.json`.
 - `assets/art/` is bundled whole, so keep notes and scratch files out of it.

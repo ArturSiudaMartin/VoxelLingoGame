@@ -152,8 +152,8 @@ class AppSettings {
   }
 }
 
-/// How the account was created. Social values exist so the storage format
-/// doesn't change when the real providers get wired up.
+/// How the account was created. Apple isn't connected yet; its value exists
+/// so the storage format won't change when it is.
 enum AuthProvider { email, google, apple }
 
 class UserProfile {
@@ -165,6 +165,7 @@ class UserProfile {
     required this.language,
     required this.level,
     required this.createdAt,
+    this.cloudUid,
     this.settings = const AppSettings(),
     this.avatar = const AvatarConfig(),
     this.placementTaken = false,
@@ -179,6 +180,10 @@ class UserProfile {
   final LearningLanguage language;
   final ProficiencyLevel level;
   final DateTime createdAt;
+
+  /// The Google account this one is saved online under, or null if it only
+  /// lives on this phone.
+  final String? cloudUid;
   final AppSettings settings;
 
   /// The character the player built. Applies everywhere they appear.
@@ -212,6 +217,7 @@ class UserProfile {
       language: language ?? this.language,
       level: level ?? this.level,
       createdAt: createdAt,
+      cloudUid: cloudUid,
       settings: settings ?? this.settings,
       avatar: avatar ?? this.avatar,
       placementTaken: placementTaken ?? this.placementTaken,
@@ -219,6 +225,10 @@ class UserProfile {
       avatarChosen: avatarChosen ?? this.avatarChosen,
     );
   }
+
+  /// Separate from [copyWith] because this one has to be able to clear it.
+  UserProfile withCloudUid(String? uid) =>
+      UserProfile.fromJson({...toJson(), 'cloudUid': uid});
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -228,6 +238,7 @@ class UserProfile {
     'language': language.code,
     'level': level.id,
     'createdAt': createdAt.toIso8601String(),
+    if (cloudUid != null) 'cloudUid': cloudUid,
     'settings': settings.toJson(),
     'avatar': avatar.toJson(),
     'placementTaken': placementTaken,
@@ -247,6 +258,7 @@ class UserProfile {
     level: ProficiencyLevel.fromId(j['level'] as String?),
     createdAt:
         DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
+    cloudUid: j['cloudUid'] as String?,
     settings: AppSettings.fromJson(
       (j['settings'] as Map?)?.cast<String, dynamic>() ?? const {},
     ),

@@ -11,6 +11,8 @@ import '../data/store/memory_store.dart';
 import 'auth/auth_service.dart';
 import 'auth/local_auth_service.dart';
 import 'auth/sql_auth_service.dart';
+import 'cloud/cloud_account.dart';
+import 'cloud/firebase_cloud_account.dart';
 import 'judging/answer_judge.dart';
 import 'judging/fuzzy_answer_judge.dart';
 import 'speech/device_stt_provider.dart';
@@ -22,8 +24,7 @@ import 'update/update_config.dart';
 /// Every swappable piece of the app is constructed here, once.
 ///
 /// This is the file to edit when you want to change a provider:
-///   * cloud sync         -> replace `SqlAuthService` / `SqlProgressRepository`
-///   * Firebase auth      -> replace `SqlAuthService`
+///   * online accounts    -> replace `FirebaseCloudAccount`
 ///   * Google Cloud speech-> replace the two device providers
 ///   * LLM judging        -> replace `FuzzyAnswerJudge` with `LlmAnswerJudge`
 ///
@@ -40,6 +41,7 @@ class Services {
     this.database,
     this.history,
     this.updater,
+    this.cloud,
   });
 
   final AuthService auth;
@@ -59,6 +61,10 @@ class Services {
   /// only through the App Store.
   final AppUpdater? updater;
 
+  /// Google sign-in and progress saved online. Android only for now, and null
+  /// until `cloud_config.dart` is filled in.
+  final CloudAccount? cloud;
+
   /// Builds a bundle from explicitly supplied parts.
   ///
   /// Used by tests to run the real screens against fake speech and a
@@ -72,8 +78,10 @@ class Services {
     required AnswerJudge judge,
     AppDatabase? database,
     AppUpdater? updater,
+    CloudAccount? cloud,
   }) {
     return Services._(
+      cloud: cloud,
       updater: updater,
       history: database == null ? null : ConversationHistoryRepository(database),
       auth: auth,
@@ -132,6 +140,9 @@ class Services {
               feed: GithubReleaseFeed(releasesRepository),
               platform: AndroidUpdatePlatform(),
             )
+          : null,
+      cloud: !kIsWeb && Platform.isAndroid
+          ? await FirebaseCloudAccount.start()
           : null,
     );
   }

@@ -8,6 +8,7 @@ import 'package:voxel_lingo/data/store/memory_store.dart';
 import 'package:voxel_lingo/services/auth/auth_service.dart';
 import 'package:voxel_lingo/services/auth/local_auth_service.dart';
 import 'package:voxel_lingo/services/auth/password_hasher.dart';
+import 'package:voxel_lingo/services/cloud/cloud_account.dart';
 
 /// Account security: hashing, upgrades, guessing, enumeration and input.
 void main() {
@@ -207,8 +208,16 @@ void main() {
       expect(after.startsWith(r'pbkdf2-sha256$'), isTrue);
     });
 
-    test('social sign-in is honest that it is not connected', () async {
-      await expectLater(auth.signInWithProvider(AuthProvider.google), throwsA(isA<AuthFailure>()));
+    test('an account made with Google has no password that works', () async {
+      await auth.signInWithCloudUser(
+        const CloudUser(uid: 'g1', email: 'ana@example.com', displayName: 'Ana'),
+      );
+      for (final guess in ['', ' ', 'longenough']) {
+        await expectLater(
+          auth.signInWithEmail(email: 'ana@example.com', password: guess),
+          throwsA(isA<AuthFailure>()),
+        );
+      }
     });
   });
 }

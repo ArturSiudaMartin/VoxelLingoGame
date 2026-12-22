@@ -1,0 +1,21 @@
+// Who may read and write people's saved progress. Paste into the Firebase
+// console (Firestore Database > Rules) and publish after any change here.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['data', 'savedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 300000
+        && request.resource.data.savedAt == request.time;
+    }
+    // Everything not matched above is refused.
+  }
+
+  function isOwner(uid) {
+    return request.auth != null && request.auth.uid == uid;
+  }
+}

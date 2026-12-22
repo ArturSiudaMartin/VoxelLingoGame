@@ -141,6 +141,7 @@ class Progress {
     Map<String, String>? equipped,
     Map<String, LanguageState>? languages,
     this.placement,
+    this.choicesChangedAt,
   }) : stations = stations ?? {},
        badges = badges ?? {},
        cosmetics = cosmetics ?? {},
@@ -162,6 +163,11 @@ class Progress {
   /// The placement exam result for the language being studied now, or null
   /// if it was skipped or not yet taken.
   PlacementRecord? placement;
+
+  /// When the learner last changed something that can only be one way: their
+  /// language, character, clothes or settings. Decides which phone's choice
+  /// wins when two copies are combined (see `CloudSave.merge`).
+  DateTime? choicesChangedAt;
 
   /// Language code -> that language's level and onboarding, for every
   /// language the learner has studied and then switched away from.
@@ -217,6 +223,8 @@ class Progress {
     if (languages.isNotEmpty)
       'languages': languages.map((k, v) => MapEntry(k, v.toJson())),
     if (placement != null) 'placement': placement!.toJson(),
+    if (choicesChangedAt != null)
+      'choicesChangedAt': choicesChangedAt!.toUtc().toIso8601String(),
   };
 
   factory Progress.fromJson(Map<String, dynamic> j) => Progress(
@@ -244,5 +252,6 @@ class Progress {
         : PlacementRecord.fromJson(
             (j['placement'] as Map).cast<String, dynamic>(),
           ),
+    choicesChangedAt: DateTime.tryParse(j['choicesChangedAt'] as String? ?? ''),
   );
 }

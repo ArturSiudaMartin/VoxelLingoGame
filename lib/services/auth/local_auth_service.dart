@@ -1,5 +1,6 @@
 import '../../data/models/user_profile.dart';
 import '../../data/store/key_value_store.dart';
+import '../cloud/cloud_account.dart';
 import 'auth_service.dart';
 import 'password_hasher.dart';
 
@@ -107,14 +108,66 @@ class LocalAuthService implements AuthService {
   }
 
   @override
-  Future<UserProfile> signInWithProvider(AuthProvider provider) async {
-    // Structured, not implemented: needs `google_sign_in` /
-    // `sign_in_with_apple` plus platform config (OAuth client ids, an Apple
-    // capability). Everything downstream already works for any provider.
-    throw AuthFailure(
-      '${provider.name[0].toUpperCase()}${provider.name.substring(1)} '
-      'sign-in is not connected yet. Use email for now.',
-    );
+  Future<UserProfile> signInWithCloudUser(CloudUser user) async {
+    final email = AuthInput.email(user.email);
+    final credentials = await _readCredentials();
+
+    var record = credentials.values
+        .cast<Map<String, dynamic>>()
+        .where((r) => r['cloudUid'] == user.uid)
+        .firstOrNull;
+    if (record == null) {
+      record = credentials[email] as Map<String, dynamic>?;
+      if (record?['cloudUid'] != null) throw AuthInput.otherAccountEmail;
+    }
+
+    final UserProfile profile;
+    if (record != null) {
+      final stored = await _store.read(StoreKeys.profile(record['userId'] as String));
+      if (stored == null) throw const AuthFailure('Profile data is missing.');
+      profile = await setCloudUid(UserProfile.fromJson(stored), user.uid);
+    } else {
+      profile = UserProfile(
+        id: 'u_${DateTime.now().microsecondsSinceEpoch}',
+        email: email,
+        displayName: AuthInput.name(user.displayName, fallbackEmail: email),
+        provider: AuthProvider.google,
+        language: LearningLanguage.spanish,
+        level: ProficiencyLevel.beginner,
+        createdAt: DateTime.now(),
+        cloudUid: user.uid,
+      );
+      // No password: an empty hash never matches one.
+      credentials[email] = {
+        'userId': profile.id,
+        'salt': '',
+        'hash': '',
+        'provider': AuthProvider.google.name,
+        'cloudUid': user.uid,
+      };
+      await _store.write(StoreKeys.credentials, credentials);
+      await saveProfile(profile);
+    }
+    await _store.write(StoreKeys.session, {'userId': profile.id});
+    return profile;
+  }
+
+  @override
+  Future<UserProfile> setCloudUid(UserProfile profile, String? uid) async {
+    final credentials = await _readCredentials();
+    for (final record in credentials.values.cast<Map<String, dynamic>>()) {
+      if (uid != null && record['cloudUid'] == uid && record['userId'] != profile.id) {
+        throw AuthInput.otherGoogleAccount;
+      }
+    }
+    credentials.updateAll((_, record) => {
+          ...record as Map<String, dynamic>,
+          if (record['userId'] == profile.id) 'cloudUid': uid,
+        });
+    await _store.write(StoreKeys.credentials, credentials);
+    final updated = profile.withCloudUid(uid);
+    await saveProfile(updated);
+    return updated;
   }
 
   @override

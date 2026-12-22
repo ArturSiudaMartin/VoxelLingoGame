@@ -14,11 +14,14 @@ import 'package:voxel_lingo/features/settings/settings_screen.dart';
 import 'package:voxel_lingo/features/street/street_screen.dart';
 import 'package:voxel_lingo/services/auth/local_auth_service.dart';
 import 'package:voxel_lingo/services/auth/password_hasher.dart';
+import 'package:voxel_lingo/services/cloud/cloud_account.dart';
 import 'package:voxel_lingo/services/judging/fuzzy_answer_judge.dart';
 import 'package:voxel_lingo/services/service_locator.dart';
 import 'package:voxel_lingo/services/speech/speech_provider.dart';
 import 'package:voxel_lingo/state/session.dart';
 import 'package:voxel_lingo/theme/app_theme.dart';
+
+import 'fake_cloud.dart';
 
 class _SilentTts implements TextToSpeechProvider {
   @override
@@ -81,6 +84,7 @@ void main() {
     bool onboarded = true,
     bool avatarChosen = true,
     LearningLanguage language = LearningLanguage.spanish,
+    CloudAccount? cloud,
   }) async {
     final store = MemoryStore();
     final auth = LocalAuthService(
@@ -94,6 +98,7 @@ void main() {
       tts: _SilentTts(),
       stt: _NoMic(),
       judge: const FuzzyAnswerJudge(),
+      cloud: cloud,
     );
     final profile = await auth.signUpWithEmail(
       email: 'test@example.com',
@@ -152,10 +157,12 @@ void main() {
               tts: _SilentTts(),
               stt: _NoMic(),
               judge: const FuzzyAnswerJudge(),
+              cloud: FakeCloud(FakeServer()),
             ),
           ),
         );
         await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('Continue with Google'), findsOneWidget);
         expect(find.text('Voxel Lingo'), findsOneWidget);
         // Switch to sign-up: the extra field must still fit.
         await tester.tap(find.text('Create account'));
@@ -397,7 +404,45 @@ void main() {
         expect(find.text('Speaking speed'), findsOneWidget);
         await tester.drag(find.byType(Slider), const Offset(60, 0));
         await tester.pump(const Duration(milliseconds: 200));
+        // Without Firebase set up, nothing offers what can't work.
+        expect(find.text('Connect Google', skipOffstage: false), findsNothing);
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('connecting Google and deleting the online copy fit', (
+        tester,
+      ) async {
+        await setSize(tester, entry.value);
+        final server = FakeServer();
+        final cloud = FakeCloud(
+          server,
+          picks: const CloudUser(
+            uid: 'g1',
+            email: 'a.rather.long.address.indeed@example-university.com',
+            displayName: 'Tester',
+          ),
+        );
+        final s = await tester.runAsync(() => services(cloud: cloud));
+        await host(tester, s!, const SettingsScreen());
+        Future<void> press(String label) async {
+          await tester.scrollUntilVisible(
+            find.text(label),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+
+        await press('Connect Google');
+        expect(find.text('Saved online'), findsOneWidget);
+        expect(server.saves, hasLength(1));
+        await press('Delete online copy');
+        await press('Delete');
+        expect(find.text('Only on this phone'), findsOneWidget);
+        expect(server.saves, isEmpty);
       });
     });
   }

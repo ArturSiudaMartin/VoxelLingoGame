@@ -8,6 +8,7 @@ import '../../state/session.dart';
 import '../../theme/palette.dart';
 import '../../widgets/responsive.dart';
 import '../../widgets/voxel_ui.dart';
+import 'online_panel.dart';
 import 'update_panel.dart';
 
 /// Text support is off by default and lives entirely here — the app is
@@ -193,6 +194,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
+              if (session.services.cloud != null) ...[
+                const _Heading('Your progress'),
+                const OnlinePanel(),
+              ],
               if (session.services.updater case final updater?) ...[
                 const _Heading('App updates'),
                 UpdatePanel(updater: updater),

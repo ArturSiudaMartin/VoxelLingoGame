@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/models/user_profile.dart';
 import '../../services/auth/auth_service.dart';
+import '../../services/service_locator.dart';
 import '../../state/session.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/palette.dart';
@@ -77,12 +77,17 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  Future<void> _social(AuthProvider provider) async {
-    setState(() => _error = null);
+  Future<void> _google() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
-      await context.read<Session>().signInWithProvider(provider);
+      await context.read<Session>().signInWithGoogle();
     } on AuthFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -275,40 +280,26 @@ class _AuthScreenState extends State<AuthScreen> {
                   label: _busy ? 'One moment…' : (_isSignUp ? 'Create my account' : 'Sign in'),
                   onPressed: _busy ? null : _submit,
                 ),
-                const SizedBox(height: 16),
-                const Row(
-                  children: [
-                    Expanded(child: Divider()),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: Text('or', style: TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w600)),
-                    ),
-                    Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: VoxelButton(
-                        label: 'Google',
-                        color: Palette.grayLit,
-                        compact: true,
-                        onPressed: _busy ? null : () => _social(AuthProvider.google),
+                if (context.read<Services>().cloud != null) ...[
+                  const SizedBox(height: 16),
+                  const Row(
+                    children: [
+                      Expanded(child: Divider()),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10),
+                        child: Text('or', style: TextStyle(color: Palette.inkSoft, fontWeight: FontWeight.w600)),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: VoxelButton(
-                        label: 'Apple',
-                        color: Palette.ink,
-                        textColor: Palette.white,
-                        compact: true,
-                        onPressed: _busy ? null : () => _social(AuthProvider.apple),
-                      ),
-                    ),
-                  ],
-                ),
+                      Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  VoxelButton(
+                    label: 'Continue with Google',
+                    color: Palette.grayLit,
+                    compact: true,
+                    onPressed: _busy ? null : _google,
+                  ),
+                ],
               ],
             ),
           ),

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/models/avatar.dart';
 import '../data/models/progress.dart';
 import '../data/models/user_profile.dart';
 import '../data/models/world.dart';
+import '../services/auth/auth_service.dart';
+import '../services/cloud/cloud_save.dart';
 import '../services/placement_scorer.dart';
 import '../services/progression_service.dart';
 import '../services/service_locator.dart';
@@ -62,6 +66,14 @@ class Session extends ChangeNotifier {
     final restored = await services.auth.restoreSession();
     if (restored != null) {
       await _adopt(restored);
+      // Pick up what another phone did, but don't hold up a slow or offline
+      // start for it: after this, a late answer only adds progress.
+      if (isSavedOnline) {
+        await syncNow().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () => false,
+        );
+      }
     }
     _loading = false;
     notifyListeners();
@@ -90,13 +102,179 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signInWithProvider(AuthProvider provider) async {
-    final profile = await services.auth.signInWithProvider(provider);
-    await _adopt(profile);
+  /// Whether progress is being saved to the Google account it's tied to. An
+  /// account opened with its password isn't, until Google is connected again.
+  bool get isSavedOnline {
+    final uid = _profile?.cloudUid;
+    return uid != null && services.cloud?.current?.uid == uid;
+  }
+
+  /// Signs in with Google and brings back anything saved online. Returns
+  /// false if the person backs out of Google's account picker.
+  Future<bool> signInWithGoogle() async {
+    final cloud = services.cloud!;
+    final user = await cloud.signIn();
+    if (user == null) return false;
+    try {
+      // Read first: if it can't be reached, stop here rather than start
+      // someone who has progress saved from the beginning.
+      final saved = await cloud.read();
+      final profile = await services.auth.signInWithCloudUser(user);
+      final progress = await services.progress.load(profile.id);
+      if (saved != null) {
+        final mine = CloudSave(profile, progress);
+        await _store(mine.merge(CloudSave.decode(saved, owner: profile)));
+      }
+      await _adopt((await services.auth.restoreSession())!);
+    } catch (e) {
+      await cloud.signOut();
+      await services.auth.signOut();
+      throw _readable(e);
+    }
     notifyListeners();
+    unawaited(syncNow());
+    return true;
+  }
+
+  /// Ties the account in use to a Google account, keeping its progress.
+  /// Returns false if the person backs out.
+  Future<bool> connectGoogle() async {
+    final cloud = services.cloud!;
+    final profile = requireProfile;
+    final user = await cloud.signIn();
+    if (user == null) return false;
+    try {
+      if (profile.cloudUid != null && profile.cloudUid != user.uid) {
+        throw const AuthFailure(
+          'This account is connected to a different Google account.',
+        );
+      }
+      final linked = await services.auth.setCloudUid(profile, user.uid);
+      _profile = requireProfile.withCloudUid(linked.cloudUid);
+      if (!await syncNow()) {
+        throw const AuthFailure(
+          "Connected, but your progress isn't saved yet. It will be the next time you're online.",
+        );
+      }
+    } catch (e) {
+      if (!isSavedOnline) await cloud.signOut();
+      throw _readable(e);
+    } finally {
+      notifyListeners();
+    }
+    return true;
+  }
+
+  /// Deletes what's saved online. Everything on this phone stays. Returns
+  /// false if the person backs out.
+  Future<bool> deleteOnlineCopy() async {
+    _syncTimer?.cancel();
+    await _syncing;
+    if (!await services.cloud!.delete()) return false;
+    await services.auth.setCloudUid(requireProfile, null);
+    _profile = requireProfile.withCloudUid(null);
+    notifyListeners();
+    return true;
+  }
+
+  Timer? _syncTimer;
+  Future<bool>? _syncing;
+
+  /// Combines this phone's progress with what's saved online, both ways.
+  /// Returns false if it couldn't; the next change or launch tries again.
+  Future<bool> syncNow() async {
+    _syncTimer?.cancel();
+    // One at a time, and always with the latest progress.
+    while (_syncing != null) {
+      await _syncing;
+    }
+    if (!isSavedOnline) return false;
+    final running = _sync();
+    _syncing = running;
+    try {
+      return await running;
+    } finally {
+      _syncing = null;
+    }
+  }
+
+  Future<bool> _sync() async {
+    final userId = requireProfile.id;
+    try {
+      CloudSave? online;
+      await services.cloud!.update((saved) {
+        final mine = CloudSave(requireProfile, _progress);
+        online = saved == null
+            ? null
+            : CloudSave.decode(saved, owner: requireProfile);
+        return (online == null ? mine : mine.merge(online!)).encode();
+      });
+      // Signed out, or someone else signed in, while waiting.
+      if (_profile?.id != userId) return false;
+      if (online != null) {
+        // Changing language or character under an open screen would be
+        // startling, so those wait for the next launch.
+        final merged = CloudSave(
+          requireProfile,
+          _progress,
+        ).merge(online!, preferMine: !_loading);
+        final language = requireProfile.language;
+        if (merged.profile.language != language) {
+          await services.content.loadLanguage(merged.profile.language);
+        }
+        _profile = merged.profile;
+        _progress = merged.progress;
+        await _store(merged);
+        notifyListeners();
+      }
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Sync failed: $e');
+      return false;
+    }
+  }
+
+  Future<void> _store(CloudSave save) async {
+    await services.auth.saveProfile(save.profile);
+    await services.progress.save(save.profile.id, save.progress);
+  }
+
+  /// Several things often change at once, so saving online waits for a pause.
+  void _syncSoon() {
+    if (!isSavedOnline) return;
+    _syncTimer?.cancel();
+    _syncTimer = Timer(const Duration(seconds: 2), syncNow);
+  }
+
+  static AuthFailure _readable(Object error) => switch (error) {
+    AuthFailure() => error,
+    FormatException() => const AuthFailure(
+      'Your saved progress needs a newer version of the app. Update it, then try again.',
+    ),
+    _ => const AuthFailure('Something went wrong. Please try again.'),
+  };
+
+  Future<void> _saveProgress({bool choice = false}) async {
+    if (choice) _progress.choicesChangedAt = DateTime.now();
+    await services.progress.save(requireProfile.id, _progress);
+    _syncSoon();
+  }
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> signOut() async {
+    if (isSavedOnline) {
+      await syncNow().timeout(
+        const Duration(seconds: 3),
+        onTimeout: () => false,
+      );
+    }
+    _syncTimer?.cancel();
+    await services.cloud?.signOut();
     await services.auth.signOut();
     _profile = null;
     _progress = Progress();
@@ -110,6 +288,7 @@ class Session extends ChangeNotifier {
     final updated = change(current);
     _profile = updated;
     await services.auth.saveProfile(updated);
+    await _saveProgress(choice: true);
 
     // Switching language needs that language's content in memory.
     if (updated.language != current.language) {
@@ -141,7 +320,7 @@ class Session extends ChangeNotifier {
     );
     final saved = _progress.languages.remove(language.code);
     _progress.placement = saved?.placement;
-    await services.progress.save(current.id, _progress);
+    await _saveProgress(choice: true);
 
     await updateProfile(
       (p) => p.copyWith(
@@ -177,7 +356,7 @@ class Session extends ChangeNotifier {
       bands: {for (final e in outcome.bands.entries) e.key.id: e.value},
       takenAt: DateTime.now(),
     );
-    await services.progress.save(profile.id, _progress);
+    await _saveProgress(choice: true);
 
     await updateProfile(
       (p) => p.copyWith(
@@ -212,7 +391,7 @@ class Session extends ChangeNotifier {
       awardedCosmeticId: awardedCosmeticId,
     );
 
-    await services.progress.save(profile.id, _progress);
+    await _saveProgress();
     notifyListeners();
     return reward;
   }
@@ -225,7 +404,7 @@ class Session extends ChangeNotifier {
     } else {
       _progress.equipped[slotId] = cosmeticId;
     }
-    await services.progress.save(profile.id, _progress);
+    await _saveProgress(choice: true);
     notifyListeners();
   }
 
