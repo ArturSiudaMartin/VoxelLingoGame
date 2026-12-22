@@ -1,90 +1,68 @@
 # Voxel Lingo
 
 Learn to speak a language by walking real streets and talking to the people
-you meet. Audio-first: the people speak, you answer out loud, and text is
-there only when you ask for it.
+you meet. Audio-first: they speak, you answer out loud, and text appears only
+when you ask for it. One Flutter codebase for Android, iOS and the web.
 
-Runs on **Android, iOS and the web** from one Flutter codebase.
+| Course | Cities | Paths |
+|---|---|---|
+| Spanish | Madrid, Barcelona, Valencia | Travel, Food |
+| Swedish | Stockholm, Göteborg, Malmö | Travel, Fika & Food |
+| German | Coming soon | |
 
-## Run it
+## Everyday commands
 
-```
-flutter pub get
-flutter run                  # a connected phone or emulator
-flutter run -d chrome        # the web build
-```
+Run these from the project folder.
 
-On the web, accounts last only for the browser tab (there's no SQLite in
-the browser), and microphone support depends on the browser.
+| To | Run |
+|---|---|
+| Fetch packages (first time) | `flutter pub get` |
+| Try the app in a browser | `flutter run -d chrome` |
+| Try it on a connected phone | `flutter run` |
+| Check your content edits | `flutter test test/content_test.dart` |
+| Check everything | `flutter analyze` then `flutter test` |
+| Publish an update | `dart run tool/release.dart "What changed"` |
 
-## Test it
+While `flutter run` is going, press `r` to see a code change and `R` after
+changing content or art. In a browser, accounts last only as long as the tab.
 
-```
-flutter analyze
-flutter test
-```
+## Changing things
 
-`test/screens_test.dart` pumps every screen at five sizes, from a 320 px
-phone to a desktop browser, and fails on any layout overflow.
-
-## Release builds
-
-```
-flutter build apk --release --obfuscate --split-debug-info=build/symbols
-flutter build ipa --release --obfuscate --split-debug-info=build/symbols
-flutter build web --release
-```
-
-When hosting the web build, send the same Content-Security-Policy as
-`web/index.html` as a real header, plus `X-Content-Type-Options: nosniff`
-and `frame-ancestors 'none'`.
-
-## Languages
-
-| Language | Starter city | Other cities | Paths |
-|---|---|---|---|
-| Spanish | Madrid | Barcelona, Valencia | Travel, Food |
-| Swedish | Stockholm | Göteborg, Malmö | Travel, Fika & Food |
-| German | Coming soon | | |
-
-Each course is a folder under `assets/content/<code>/`: `world.json` (cities,
-stations, cast), `exam.json` (the beginner check), `glossary.json`, and one
-JSON file per conversation. Badges for every course live in
-`assets/content/common/badges.json`, tagged with their `language`. Adding a
-course means adding a folder, its badges, a `LearningLanguage` entry and a
-`CountryGeography` (map outline, cities, landmarks). `test/content_test.dart`
-checks every course the same way.
-
-Progress is one record per learner. Switching language in Settings parks the
-current course's level and beginner check and restores (or starts) the
-other's.
-
-## In-app updates (Android)
-
-Settings → **App updates** checks the latest release of the public releases
-repository named in `lib/services/update/update_config.dart`. An update under
-60 MB downloads inside the app, is checked against the sha256 digest GitHub
-publishes for it, and is handed to Android's installer, which asks the person
-to confirm. A bigger one gets a link to the release page instead.
-
-To publish an update:
-
-1. Bump `version:` in `pubspec.yaml` (the `+build` number must go up).
-2. `flutter build apk --release --split-per-abi`
-3. Create a release tagged `v<version>+<build>` (e.g. `v1.1.0+2`) in the
-   releases repository and attach `app-arm64-v8a-release.apk`.
-
-Android only installs an update signed with the same key as the installed
-app, so always build releases on the same machine (or with the same keystore).
-
-## Where things live
+[docs/EDITING.md](docs/EDITING.md) has step-by-step instructions for
+conversations and words, characters, and screens and colours.
 
 | Folder | What's in it |
 |---|---|
-| `lib/features/` | Screens: auth, onboarding, map, street, conversation, profile, settings |
-| `lib/engine/` | The conversation engine (speak → listen → judge → branch) |
-| `lib/services/` | Speech (voice casting), judging, auth (hashing, throttling), progression |
-| `lib/theme/` | The "soft voxel" palette and theme |
-| `lib/widgets/` | Shared UI: buttons, cards, mic, cues, sprites, backgrounds |
-| `assets/content/` | All dialogue, the world, badges and the exam, as JSON |
-| `docs/FABLE_REDESIGN_PLAN.md` | The redesign: what was found, what changed, security, tests |
+| `assets/content/` | Every word in the app: dialogue, cities, exams, glossaries, badges |
+| `assets/art/` | Character pictures |
+| `lib/features/` | Screens, one folder each |
+| `lib/widgets/`, `lib/theme/` | Shared buttons and cards; colours and fonts |
+| `lib/engine/`, `lib/services/` | How a conversation runs; speech, answer checking, accounts, updates |
+| `lib/data/` | Loading content, saving progress |
+| `lib/art/` | Character, icon and scenery drawings made in code |
+| `test/`, `tool/` | Checks; the release and character-drawing scripts |
+
+## Publishing an update
+
+Commit your work on `main`, then:
+
+```powershell
+dart run tool/release.dart "What changed"
+```
+
+It raises the version, runs every check, builds the app, pushes, and publishes
+to the [releases repository](https://github.com/ArturSiudaMartin/voxel_lingo-releases).
+Phones then offer it in Settings → App updates. Add `--dry-run` to do
+everything except push and publish, or a version such as `1.2.0` at the end to
+choose the number.
+
+**Back up `C:\Users\<you>\.android\debug.keystore`** somewhere private. Every
+release is signed with it. Without it, phones refuse the update, and people
+have to uninstall and lose their progress.
+
+## Web and iOS builds
+
+`flutter build web --release` and `flutter build ipa --release` (the second
+needs a Mac). When hosting the web build, send the Content-Security-Policy in
+`web/index.html` as a real header, plus `X-Content-Type-Options: nosniff` and
+`frame-ancestors 'none'`.

@@ -3,7 +3,7 @@
 /// These are the shipped art. They're generated code-side rather than as image
 /// files on purpose: they cost nothing to store, scale to any screen without
 /// blurring, and stay perfectly on-palette. If you later generate nicer art
-/// (see `assets/art/README.md`), drop a PNG in with the matching key and
+/// (see `docs/EDITING.md`), drop a PNG in with the matching key and
 /// `VoxelSprite` will prefer it automatically — no code change needed.
 ///
 /// Legend is in `voxel_palette.dart`.

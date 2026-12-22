@@ -2,7 +2,7 @@ name: voxel_lingo
 description: "Voxel-style speaking & listening language learning app."
 publish_to: 'none'
 
-# Recovered from the debug build on the phone (Flutter stable, Dart 3.12.2).
+# tool/release.dart raises this. The number after + must always go up.
 version: 1.1.2+4
 
 environment:
@@ -11,7 +11,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
   crypto: ^3.0.7
   flutter_tts: ^4.2.5
   provider: ^6.1.5+1
@@ -36,7 +35,7 @@ flutter:
 
   # Nunito (SIL Open Font License, see assets/fonts/OFL.txt): rounded
   # letterforms that match the soft UI. Latin subset, which covers every
-  # Spanish and German character the app uses.
+  # Spanish, Swedish and German character the app uses.
   fonts:
     - family: Nunito
       fonts:

@@ -20,8 +20,8 @@ import '../services/judging/text_normalizer.dart';
 ///   assets/content/<code>/manifest.json    list of conversation files
 ///   assets/content/<code>/conversations/*.json
 ///
-/// Adding a language (Swedish was added this way) is copying the `es` folder, translating the strings, and
-/// adding `de` to [LearningLanguage] — no code changes here. The manifest
+/// Adding a language is a new folder here, its badges, a [LearningLanguage]
+/// value and a `CountryGeography` — no code changes in this file. The manifest
 /// exists because an app can't list an asset directory at runtime.
 class ContentRepository {
   ContentRepository({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;

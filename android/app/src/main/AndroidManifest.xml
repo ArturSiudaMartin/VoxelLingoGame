@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Recovered from the installed APK: mic for speech practice, network for speech services. -->
+    <!-- Mic for speech practice, network for speech services. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- In-app updates: hand a downloaded APK to Android's installer, which still asks the person. -->

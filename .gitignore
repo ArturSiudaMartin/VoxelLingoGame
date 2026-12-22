@@ -30,3 +30,7 @@ ios/Flutter/flutter_export_environment.sh
 # OS
 .DS_Store
 Thumbs.db
+
+# Claude Code, personal to one machine
+.claude/settings.local.json
+CLAUDE.local.md
