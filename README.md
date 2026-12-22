@@ -1,5 +1,7 @@
 # Voxel Lingo
 
+## **In Early Stage Development**
+
 Learn to speak a language by walking real streets and talking to the people
 you meet. Audio-first: they speak, you answer out loud, and text appears only
 when you ask for it. One Flutter codebase for Android, iOS and the web.
